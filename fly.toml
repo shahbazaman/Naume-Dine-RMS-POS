@@ -1,0 +1,58 @@
+# Fly.io configuration pinned to Mumbai (bom) with persistent SQLite volume at /data.
+app = "restaurant-pos-app"
+primary_region = "bom"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3001"
+  KDS_PORT = "3002"
+  SERVER_APP_PORT = "3003"
+  FLO_DEV_USER_DATA = "/data"
+
+[mounts]
+  source = "flocafe_data"
+  destination = "/data"
+
+[[services]]
+  internal_port = 3001
+  protocol = "tcp"
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[services.ports]]
+    port = 80
+    handlers = ["http"]
+    force_https = true
+
+  [[services.ports]]
+    port = 443
+    handlers = ["tls", "http"]
+
+  [[services.http_checks]]
+    interval = "30s"
+    timeout = "5s"
+    path = "/api/health"
+
+[[services]]
+  internal_port = 3002
+  protocol = "tcp"
+
+  [[services.ports]]
+    port = 3002
+    handlers = ["tls", "http"]
+
+[[services]]
+  internal_port = 3003
+  protocol = "tcp"
+
+  [[services.ports]]
+    port = 3003
+    handlers = ["tls", "http"]
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"

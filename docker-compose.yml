@@ -1,0 +1,28 @@
+services:
+  pos:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: restaurant-pos
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      KDS_PORT: "3002"
+      SERVER_APP_PORT: "3003"
+      FLO_DEV_USER_DATA: /data
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env before starting}
+    ports:
+      - "3001:3001"
+      - "3002:3002"
+      - "3003:3003"
+    volumes:
+      - flocafe_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  flocafe_data:
