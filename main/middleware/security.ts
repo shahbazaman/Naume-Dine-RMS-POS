@@ -660,7 +660,30 @@ export function isBlockedSsrfTarget(ip: string): boolean {
   return true; // unparseable — fail closed
 }
 
-export function isAllowedOrigin(origin: string | undefined): boolean {
+function configuredAllowedOrigins(): Set<string> {
+  const raw = process.env.ALLOWED_ORIGINS || '';
+  const out = new Set<string>();
+  for (const item of raw.split(',')) {
+    const trimmed = item.trim().toLowerCase().replace(/\/+$/, '');
+    if (trimmed) out.add(trimmed);
+  }
+  return out;
+}
+
+export function normalizeHostHeader(value: string | string[] | undefined): string {
+  const first = Array.isArray(value) ? value[0] : value;
+  if (!first) return '';
+  const host = first.split(',')[0].trim().toLowerCase();
+  // Strip optional port, preserving bracketed IPv6 literals.
+  if (host.startsWith('[')) {
+    const end = host.indexOf(']');
+    return end >= 0 ? host.slice(1, end) : host;
+  }
+  const colon = host.lastIndexOf(':');
+  return colon >= 0 ? host.slice(0, colon) : host;
+}
+
+export function isAllowedOrigin(origin: string | undefined, requestHost?: string): boolean {
   if (!origin) return true;
 
   try {
@@ -671,28 +694,60 @@ export function isAllowedOrigin(origin: string | undefined): boolean {
         ? rawHostname.slice(1, -1)
         : rawHostname;
 
-    return hostname === 'localhost' || hostname.endsWith('.local') || isAllowedPrivateIp(hostname);
+    if (hostname === 'localhost' || hostname.endsWith('.local') || isAllowedPrivateIp(hostname)) {
+      return true;
+    }
+
+    const normalizedOrigin = parsedOrigin.origin.toLowerCase().replace(/\/+$/, '');
+    if (configuredAllowedOrigins().has(normalizedOrigin)) {
+      return true;
+    }
+
+    // Allow strictly same-origin requests when hosted on a public HTTPS domain (e.g. cloud containers).
+    if (requestHost && hostname === requestHost.toLowerCase()) {
+      return true;
+    }
+
+    return false;
   } catch {
     return false;
   }
 }
 
-export const corsOptions = {
-  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
-    if (!origin) return callback(null, true);
+export const corsOptions = (
+  req: Request,
+  callback: (
+    err: Error | null,
+    options?: {
+      origin: (
+        origin: string | undefined,
+        originCallback: (err: Error | null, allow?: boolean) => void,
+      ) => void;
+    },
+  ) => void,
+) => {
+  const requestHost =
+    normalizeHostHeader(req.headers['x-forwarded-host']) || normalizeHostHeader(req.headers.host);
+  callback(null, {
+    origin: (
+      origin: string | undefined,
+      originCallback: (err: Error | null, allow?: boolean) => void,
+    ) => {
+      if (!origin) return originCallback(null, true);
 
-    try {
-      new URL(origin);
-    } catch {
-      return callback(new Error('Invalid origin format'));
-    }
+      try {
+        new URL(origin);
+      } catch {
+        return originCallback(new Error('Invalid origin format'));
+      }
 
-    if (isAllowedOrigin(origin)) {
-      return callback(null, true);
-    }
+      if (isAllowedOrigin(origin, requestHost)) {
+        return originCallback(null, true);
+      }
 
-    callback(new Error('Not allowed by CORS'));
-  },
+      originCallback(new Error('Not allowed by CORS'));
+    },
+  });
 };
 
 /** The single password policy shared by backend routes and frontend forms. */

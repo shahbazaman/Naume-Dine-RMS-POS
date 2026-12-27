@@ -34,6 +34,7 @@ import { parseCategoryIds } from '../routes/auth';
 import {
   getUserAuthStatus,
   isAllowedOrigin,
+  normalizeHostHeader,
   isTokenRevoked,
   isTokenStale,
   normalizeIpForRateLimit,
@@ -95,15 +96,12 @@ export type KdsWebSocketAdmission =
     };
 
 export function checkKdsWebSocketAdmission(
-  req?: {
-    headers?: { origin?: string | string[] };
-    socket?: { remoteAddress?: string | null };
-  } | null,
+  req?: { headers?: { origin?: string | string[]; host?: string | string[]; 'x-forwarded-host'?: string | string[] }; socket?: { remoteAddress?: string | null } } | null,
 ): KdsWebSocketAdmission {
   pruneClosedKdsClients();
-  const rawOrigin = req?.headers?.origin;
-  const origin = Array.isArray(rawOrigin) ? rawOrigin[0] : rawOrigin;
-  if (!isAllowedOrigin(origin)) {
+  const origin = Array.isArray(req?.headers?.origin) ? req.headers.origin[0] : req?.headers?.origin;
+  const host = normalizeHostHeader(req?.headers?.['x-forwarded-host']) || normalizeHostHeader(req?.headers?.host);
+  if (!isAllowedOrigin(origin, host)) {
     return {
       allowed: false,
       statusCode: 403,
