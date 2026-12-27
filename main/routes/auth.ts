@@ -1678,7 +1678,7 @@ router.post(
   '/setup/restore',
   authRateLimit(),
   asyncHandler(async (req: Request, res: Response) => {
-    if (!requireLocalSetup(req, res)) return;
+    if (process.env.ALLOW_REMOTE_SETUP !== 'true' && !requireLocalSetup(req, res)) return;
     if (getUserCount(getDatabase()) > 0) {
       return res.status(403).json({ error: 'Sign in to restore a backup on an existing install.' });
     }
@@ -1691,7 +1691,7 @@ router.post(
 
 router.post('/setup/initialize', (req: Request, res: Response) => {
   try {
-    if (!requireLocalSetup(req, res)) return;
+    if (process.env.ALLOW_REMOTE_SETUP !== 'true' && !requireLocalSetup(req, res)) return;
 
     // Reject request if setup is already complete before running payload validation.
     const db = getDatabase();
