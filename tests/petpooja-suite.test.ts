@@ -35,12 +35,13 @@ const { suiteDiscountsRoutes } = require('../main/routes/suite-discounts');
 const { suiteFinanceOpsRoutes } = require('../main/routes/suite-finance-ops');
 const { suiteExtrasRoutes } = require('../main/routes/suite-extras');
 const { suiteInsightsRoutes } = require('../main/routes/suite-insights');
+const { suiteBranchesRoutes, buildLocalSnapshot } = require('../main/routes/suite-branches');
 
 function invokeRoute(
   router: any,
   method: string,
   routePath: string,
-  opts: { body?: any; query?: any; params?: any; userId?: string } = {},
+  opts: { body?: any; query?: any; params?: any; headers?: Record<string, string>; userId?: string } = {},
 ) {
   const layer = router.stack.find(
     (l: any) => l.route && l.route.path === routePath && l.route.methods[method.toLowerCase()],
@@ -72,13 +73,14 @@ function invokeRoute(
     body: opts.body || {},
     query: opts.query || {},
     params: opts.params || {},
+    headers: opts.headers || {},
     user: { userId: opts.userId || 'owner-1', role: 'owner' },
   };
   handler(req, res, () => {});
   return { statusCode, payload, headers };
 }
 
-function main() {
+async function main() {
   const original = MIGRATIONS.slice();
   assertOrThrow(
     original.some((m: any) => m.version === 166),
@@ -239,9 +241,79 @@ function main() {
   const ins = invokeRoute(suiteInsightsRoutes, 'GET', '/insights');
   assertEqualOrThrow(ins.payload.series.length, 6, 'insights returns 6 time-slot buckets');
 
+  // Multi-branch reports: local label, key rotation, dual-auth snapshot, SSRF URL validation, key revocation
+  const setName = invokeRoute(suiteBranchesRoutes, 'PUT', '/local-name', {
+    body: { name: 'Branch 1 - MG Road' },
+  });
+  assertEqualOrThrow(setName.statusCode, 200, 'local branch name saved');
+  const keyRot = invokeRoute(suiteBranchesRoutes, 'POST', '/key/rotate');
+  assertEqualOrThrow(keyRot.statusCode, 200, 'branch key rotated');
+  const reportKey = String(keyRot.payload.reportKey || '');
+  assertEqualOrThrow(reportKey.length, 48, 'branch report key is 48 hex chars');
+
+  const cfgBefore = invokeRoute(suiteBranchesRoutes, 'GET', '/config');
+  assertEqualOrThrow(cfgBefore.payload.localBranchName, 'Branch 1 - MG Road', 'config returns local branch name');
+  assertEqualOrThrow(cfgBefore.payload.hasReportKey, true, 'config marks key active');
+  assertEqualOrThrow(cfgBefore.payload.reportKey, undefined, 'config never exposes raw report key');
+
+  const badKeySnap = invokeRoute(suiteBranchesRoutes, 'GET', '/snapshot', {
+    headers: { 'x-branch-key': 'wrong-key-value-123456' },
+  });
+  assertEqualOrThrow(badKeySnap.statusCode, 403, 'wrong branch key rejected');
+
+  const goodKeySnap = invokeRoute(suiteBranchesRoutes, 'GET', '/snapshot', {
+    headers: { 'x-branch-key': reportKey },
+  });
+  assertEqualOrThrow(goodKeySnap.statusCode, 200, 'valid branch key returns snapshot');
+  assertEqualOrThrow(goodKeySnap.payload.branchName, 'Branch 1 - MG Road', 'snapshot includes branch name');
+
+  const today = new Date().toISOString().slice(0, 10);
+  const directSnap = buildLocalSnapshot({ from: today, to: today, preset: 'today' });
+  assertEqualOrThrow(directSnap.branchName, 'Branch 1 - MG Road', 'direct snapshot works');
+
+  const badUrl1 = invokeRoute(suiteBranchesRoutes, 'POST', '/', {
+    body: { name: 'Evil', url: 'http://169.254.169.254/latest/meta-data', apiKey: '1234567890abcdef123456' },
+  });
+  assertEqualOrThrow(badUrl1.statusCode, 400, 'cloud metadata IP rejected');
+
+  const added = invokeRoute(suiteBranchesRoutes, 'POST', '/', {
+    body: { name: 'Branch 2 - Airport', url: 'https://branch2.example.com/', apiKey: 'abcdef1234567890abcdef123456' },
+  });
+  assertEqualOrThrow(added.statusCode, 201, 'valid remote branch added');
+  assertEqualOrThrow(added.payload.url, 'https://branch2.example.com', 'trailing slash trimmed');
+  assertEqualOrThrow(added.payload.apiKey, undefined, 'remote apiKey masked on create');
+
+  const cfgWithBranch = invokeRoute(suiteBranchesRoutes, 'GET', '/config');
+  assertEqualOrThrow(cfgWithBranch.payload.branches.length, 1, 'config lists linked branch');
+  assertEqualOrThrow(cfgWithBranch.payload.branches[0].apiKey, undefined, 'config never exposes remote apiKey');
+
+  invokeRoute(suiteBranchesRoutes, 'DELETE', '/:id', { params: { id: added.payload.id } });
+  const revoked = invokeRoute(suiteBranchesRoutes, 'DELETE', '/key');
+  assertEqualOrThrow(revoked.statusCode, 200, 'branch key revoked');
+  const afterRevoke = invokeRoute(suiteBranchesRoutes, 'GET', '/snapshot', {
+    headers: { 'x-branch-key': reportKey },
+  });
+  assertEqualOrThrow(afterRevoke.statusCode, 403, 'revoked branch key rejected');
+
+  const combinedLayer = suiteBranchesRoutes.stack.find(
+    (l: any) => l.route && l.route.path === '/combined' && l.route.methods.get,
+  );
+  assertOrThrow(combinedLayer, 'GET /combined route exists');
+  let combinedPayload: any;
+  await combinedLayer.route.stack[combinedLayer.route.stack.length - 1].handle(
+    { method: 'GET', query: { preset: 'today' }, headers: {}, user: { userId: 'owner-1', role: 'owner' } },
+    { status: () => ({ json: (d: any) => { combinedPayload = d; } }), json: (d: any) => { combinedPayload = d; } },
+    () => {},
+  );
+  assertEqualOrThrow(combinedPayload.combined.totalCount, 1, 'combined reports includes local branch');
+  assertEqualOrThrow(combinedPayload.combined.onlineCount, 1, 'combined reports marks local branch online');
+
   closeDatabase();
   fs.rmSync(testDir, { recursive: true, force: true });
   console.log('ALL PETPOOJA SUITE CHECKS PASSED!');
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

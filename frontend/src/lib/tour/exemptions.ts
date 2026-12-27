@@ -19,4 +19,5 @@ export const TOUR_EXEMPTIONS: readonly TourExemption[] = [
   { route: '/accounting', reason: 'Optional double-entry accounting & Tally XML export module.' },
   { route: '/menu-extras', reason: 'Optional extended item metadata, feedback, and quick links.' },
   { route: '/branding', reason: 'Optional client logo and restaurant name branding page.' },
+  { route: '/branches', reason: 'Optional multi-branch consolidated admin reports page.' },
 ];

@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
   Bookmark,
   Palette,
+  Building2,
 } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
@@ -36,6 +37,7 @@ const SUITE_ITEMS: Array<{ href: string; label: string; icon: typeof TrendingUp;
   { href: '/procurement', label: 'Procurement & Stock', icon: Truck, permission: 'inventory.view' },
   { href: '/finance-ops', label: 'Due & Cash Ops', icon: Banknote, permission: 'expenses.view' },
   { href: '/accounting', label: 'Accounting & Tally', icon: BookOpen, permission: 'reports.view' },
+  { href: '/branches', label: 'Multi-Branch Reports', icon: Building2, permission: 'reports.view' },
   { href: '/menu-extras', label: 'Menu & Guest Extras', icon: SlidersHorizontal, permission: 'catalog.manage' },
   { href: '/branding', label: 'Client Branding', icon: Palette, permission: 'settings.manage' },
 ];

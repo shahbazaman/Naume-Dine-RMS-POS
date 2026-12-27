@@ -82,6 +82,7 @@ import { suiteDiscountsRoutes } from './suite-discounts';
 import { suiteFinanceOpsRoutes } from './suite-finance-ops';
 import { suiteAccountingRoutes } from './suite-accounting';
 import { suiteExtrasRoutes } from './suite-extras';
+import { suiteBranchesRoutes } from './suite-branches';
 
 const inlineCustomerLookupRateLimit = expressRateLimit({
   windowMs: 60 * 1000,
@@ -166,6 +167,7 @@ export function registerRoutes(app: Express): void {
   app.use('/api/suite/finance-ops', suiteFinanceOpsRoutes);
   app.use('/api/suite/accounting', suiteAccountingRoutes);
   app.use('/api/suite/extras', suiteExtrasRoutes);
+  app.use('/api/suite/branches', suiteBranchesRoutes);
   app.use('/api/kds', kdsRoutes);
   app.use('/api/customer-display', customerDisplayFeedRoutes);
   app.use('/api/kds-info', kdsInfoRoutes);

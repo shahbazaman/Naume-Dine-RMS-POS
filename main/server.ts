@@ -96,6 +96,16 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
     next();
     return;
   }
+  // Remote branch report snapshots verify x-branch-key in the handler (exact GET path).
+  if (
+    req.method === 'GET' &&
+    reqPath === '/api/suite/branches/snapshot' &&
+    typeof req.headers['x-branch-key'] === 'string' &&
+    req.headers['x-branch-key'].trim().length > 0
+  ) {
+    next();
+    return;
+  }
   // Outside systems present an API key, which the integration router checks.
   if (isIntegrationApiRoute(req.method, reqPath)) {
     next();
