@@ -76,6 +76,12 @@ import { integrationRoutes } from './integrations';
 import { aiRoutes } from './ai';
 import { aiMcpRoutes } from './ai-mcp';
 import { onlinePaymentRoutes } from './online-payments';
+import { suiteInsightsRoutes } from './suite-insights';
+import { suiteProcurementRoutes } from './suite-procurement';
+import { suiteDiscountsRoutes } from './suite-discounts';
+import { suiteFinanceOpsRoutes } from './suite-finance-ops';
+import { suiteAccountingRoutes } from './suite-accounting';
+import { suiteExtrasRoutes } from './suite-extras';
 
 const inlineCustomerLookupRateLimit = expressRateLimit({
   windowMs: 60 * 1000,
@@ -154,6 +160,12 @@ export function registerRoutes(app: Express): void {
   app.use('/api/reports/order-types', orderTypeReportRoutes);
   app.use('/api/reports/partners', partnerReportRoutes);
   app.use('/api/reports', reportRoutes);
+  app.use('/api/suite', suiteInsightsRoutes);
+  app.use('/api/suite/procurement', suiteProcurementRoutes);
+  app.use('/api/suite/discounts', suiteDiscountsRoutes);
+  app.use('/api/suite/finance-ops', suiteFinanceOpsRoutes);
+  app.use('/api/suite/accounting', suiteAccountingRoutes);
+  app.use('/api/suite/extras', suiteExtrasRoutes);
   app.use('/api/kds', kdsRoutes);
   app.use('/api/customer-display', customerDisplayFeedRoutes);
   app.use('/api/kds-info', kdsInfoRoutes);

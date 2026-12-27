@@ -714,6 +714,10 @@ export function startServerApp(): Promise<void> {
           next();
         });
       }
+      app.use((req: Request, res: Response, next: NextFunction) => {
+        if (/^\/auth\/login(\/|$)/.test(req.path)) return res.redirect('/server-standalone');
+        next();
+      });
       app.use(express.static(staticDir, { dotfiles: 'allow', index: false }));
       app.get('/', (_req: Request, res: Response) => res.redirect('/server-standalone'));
       app.get('/*splat', staticRouteRateLimit(), (req: Request, res: Response) => {

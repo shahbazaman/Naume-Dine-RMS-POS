@@ -28,13 +28,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Flo',
-  description: 'Smart Point of Sale for restaurants',
+  title: 'Naume RMS and POS',
+  description: 'Naume RMS and POS — Smart Restaurant Management, Billing, Inventory & Accounting',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Flo',
+    title: 'Naume RMS and POS',
   },
   icons: {
     icon: [

@@ -55,6 +55,8 @@ import { useDriveThroughConfig } from '@/lib/pos-order-types';
 import { AccentThemePicker } from '@/components/layout/AccentTheme';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { AccountCredentialsDialog } from '@/components/auth/AccountCredentialsDialog';
+import { PetpoojaSuiteNav } from '@/components/layout/PetpoojaSuiteNav';
+import { useClientBranding } from '@/components/suite/ClientBrandHeader';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -240,6 +242,7 @@ export default function AppSidebar() {
   };
   const tSettings = useTranslations('settings');
   const tTour = useTranslations('tour');
+  const branding = useClientBranding();
   const demo = useSyncExternalStore(subscribeDemoMode, isDemoMode, () => false);
   const { mode: themeMode, cycle: cycleThemeMode } = useThemeModeToggle();
   const themeModeIcon = themeMode === 'light' ? Sun : themeMode === 'dark' ? Moon : Monitor;
@@ -361,12 +364,21 @@ export default function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link href={homeHref}>
-                <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground font-semibold">
-                  {(currentTenant?.business_name || tCommon('brandName')).charAt(0).toUpperCase()}
-                </div>
+                {branding.client_logo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={branding.client_logo}
+                    alt={branding.client_name || currentTenant?.business_name || branding.software_name}
+                    className="aspect-square size-8 shrink-0 rounded-md border border-border bg-white object-contain p-0.5"
+                  />
+                ) : (
+                  <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground font-semibold">
+                    {(branding.client_name || currentTenant?.business_name || branding.software_name || tCommon('brandName')).charAt(0).toUpperCase()}
+                  </div>
+                )}
                 <div className="flex flex-col gap-0.5 min-w-0 leading-none">
                   <span className="font-semibold truncate">
-                    {currentTenant?.business_name || tCommon('brandName')}
+                    {branding.client_name || currentTenant?.business_name || branding.software_name || tCommon('brandName')}
                   </span>
                 </div>
               </Link>
@@ -439,6 +451,7 @@ export default function AppSidebar() {
             </nav>
           </SidebarGroupContent>
         </SidebarGroup>
+        <PetpoojaSuiteNav onNavigate={closeMobile} />
       </SidebarContent>
 
       <SidebarFooter>

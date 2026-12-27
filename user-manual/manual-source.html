@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Naume RMS and POS — Complete A–Z User, Setup &amp; Deployment Manual</title>
+<style>
+  :root {
+    --primary: #1770ee;
+    --primary-dark: #1055b8;
+    --primary-soft: #eef5ff;
+    --primary-border: #c6dcff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --line: #e2e8f0;
+    --bg-soft: #f8fafc;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --warn-border: #fde68a;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+    --danger-border: #fecaca;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 9pt;
+    line-height: 1.44;
+    color: var(--ink);
+    background: #fff;
+  }
+
+  @page {
+    size: A4;
+    margin: 16mm 13mm 15mm 13mm;
+    @top-left {
+      content: "Naume RMS and POS — Complete A–Z User & Deployment Manual";
+      font-size: 7pt;
+      color: #64748b;
+      border-bottom: 0.5pt solid #e2e8f0;
+      padding-bottom: 3pt;
+      margin-bottom: 6pt;
+    }
+    @top-right {
+      content: "Schema v166 · Dec 2026";
+      font-size: 7pt;
+      color: #64748b;
+      border-bottom: 0.5pt solid #e2e8f0;
+      padding-bottom: 3pt;
+      margin-bottom: 6pt;
+    }
+    @bottom-left {
+      content: "Offline-First Restaurant POS · MIT Base + India GST + Extended Suite";
+      font-size: 7pt;
+      color: #64748b;
+      border-top: 0.5pt solid #e2e8f0;
+      padding-top: 3pt;
+    }
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-size: 7pt;
+      font-weight: 600;
+      color: #475569;
+      border-top: 0.5pt solid #e2e8f0;
+      padding-top: 3pt;
+    }
+  }
+  @page :first {
+    margin: 0;
+    @top-left { content: none; border: none; }
+    @top-right { content: none; border: none; }
+    @bottom-left { content: none; border: none; }
+    @bottom-right { content: none; border: none; }
+  }
+
+  /* Cover Page */
+  .cover {
+    width: 210mm;
+    min-height: 296mm;
+    padding: 26mm 20mm 20mm 20mm;
+    background: linear-gradient(160deg, #0f172a 0%, #172554 55%, #1770ee 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: always;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 8.5pt;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .cover h1 {
+    font-size: 30pt;
+    line-height: 1.12;
+    margin: 18px 0 12px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .cover-sub {
+    font-size: 12.5pt;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.88);
+    max-width: 520px;
+    margin: 0 0 28px;
+  }
+  .cover-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .cover-stat {
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .cover-stat .val { font-size: 15pt; font-weight: 800; }
+  .cover-stat .lbl { font-size: 7.5pt; color: rgba(255,255,255,0.78); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .cover-footer {
+    border-top: 1px solid rgba(255,255,255,0.22);
+    padding-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5pt;
+    color: rgba(255,255,255,0.82);
+  }
+
+  /* Headings & Sections */
+  .part-banner {
+    background: var(--primary-soft);
+    border-left: 4px solid var(--primary);
+    border-radius: 0 8px 8px 0;
+    padding: 9px 14px;
+    margin: 22px 0 12px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .part-banner .part-label {
+    font-size: 7.5pt;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .part-banner .part-title {
+    font-size: 13pt;
+    font-weight: 800;
+    color: var(--ink);
+    margin: 1px 0 0;
+  }
+
+  h2 {
+    font-size: 13.5pt;
+    font-weight: 800;
+    color: var(--ink);
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 4px;
+    margin: 18px 0 10px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h2 .ch-num {
+    color: var(--primary);
+    margin-right: 6px;
+  }
+  h3 {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin: 12px 0 5px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h4 {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 9px 0 3px;
+    break-after: avoid;
+  }
+  p { margin: 0 0 6px; color: #1e293b; }
+  ul, ol { margin: 4px 0 8px; padding-left: 18px; }
+  li { margin: 1.6px 0; }
+
+  .page-break { page-break-before: always; break-before: page; }
+
+  /* Code */
+  code {
+    font-family: "Cascadia Code", "Consolas", "SFMono-Regular", Menlo, monospace;
+    font-size: 8.2pt;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 3px;
+    padding: 0.5px 4px;
+    color: #0f172a;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-family: "Cascadia Code", "Consolas", "SFMono-Regular", Menlo, monospace;
+    font-size: 7.9pt;
+    line-height: 1.45;
+    overflow-x: auto;
+    margin: 6px 0 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  pre code { background: none; border: none; color: inherit; padding: 0; font-size: inherit; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 5px 0 8px;
+    font-size: 7.9pt;
+    break-inside: auto;
+  }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  th {
+    background: var(--primary-soft);
+    color: var(--ink);
+    font-weight: 700;
+    text-align: left;
+    border: 1px solid var(--primary-border);
+    padding: 4px 6px;
+    font-size: 7.6pt;
+  }
+  td {
+    border: 1px solid var(--line);
+    padding: 3.6px 6px;
+    vertical-align: top;
+    color: #1e293b;
+  }
+  tbody tr:nth-child(even) td { background: var(--bg-soft); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bold-row td { background: #eef5ff !important; font-weight: 700; }
+
+  /* Callouts & Cards */
+  .callout {
+    border-radius: 7px;
+    padding: 8px 11px;
+    margin: 8px 0 10px;
+    font-size: 8.6pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .callout.info { background: var(--primary-soft); border: 1px solid var(--primary-border); border-left: 4px solid var(--primary); }
+  .callout.ok { background: var(--ok-soft); border: 1px solid #a7f3d0; border-left: 4px solid var(--ok); }
+  .callout.warn { background: var(--warn-soft); border: 1px solid var(--warn-border); border-left: 4px solid var(--warn); }
+  .callout.danger { background: var(--danger-soft); border: 1px solid var(--danger-border); border-left: 4px solid var(--danger); }
+  .callout strong.ctitle { display: block; margin-bottom: 2px; font-size: 8.6pt; }
+
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    padding-left: 0;
+    margin: 6px 0 10px;
+  }
+  .steps > li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 26px;
+    margin: 4px 0;
+    break-inside: avoid;
+  }
+  .steps > li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 8pt;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 7px 0 10px;
+  }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 11px;
+    background: #fff;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .card h4 { margin-top: 0; color: var(--primary-dark); }
+
+  .toc { margin: 8px 0 12px; }
+  .toc-part { font-weight: 800; font-size: 9pt; color: var(--primary); margin: 9px 0 3px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .toc a {
+    display: flex;
+    justify-content: space-between;
+    text-decoration: none;
+    color: var(--ink);
+    padding: 2.5px 4px;
+    border-bottom: 1px dotted #cbd5e1;
+    font-size: 8.8pt;
+  }
+  .toc a span.desc { color: var(--subtle); font-size: 7.9pt; }
+
+  .badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 7.2pt;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .badge-core { background: #e2e8f0; color: #334155; }
+  .badge-new { background: #dbeafe; color: #1d4ed8; }
+  .badge-free { background: #d1fae5; color: #065f46; }
+  .badge-paid { background: #fef3c7; color: #92400e; }
+
+  .diagram-box {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+    background: var(--bg-soft);
+    margin: 8px 0 12px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    text-align: center;
+  }
+  .diagram-cap { font-size: 7.8pt; color: var(--subtle); margin-top: 5px; }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 8px 0 11px;
+    break-inside: avoid;
+  }
+  .kpi {
+    border: 1px solid var(--primary-border);
+    background: var(--primary-soft);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .kpi .k-val { font-size: 13pt; font-weight: 800; color: var(--primary-dark); }
+  .kpi .k-lbl { font-size: 7.4pt; color: var(--muted); }
+  .small { font-size: 7.8pt; color: var(--subtle); }
+  .checklist li { list-style: none; margin-left: -14px; }
+  .checklist li::before { content: "☐ "; color: var(--primary); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER PAGE ============================ -->
+<section class="cover">
+  <div>
+    <span class="cover-badge">Complete A–Z Operations, Database &amp; Cloud Manual</span>
+    <h1>Naume RMS and POS<br/>User &amp; Deployment Manual</h1>
+    <p class="cover-sub">
+      End-to-end step-by-step guide from fresh installation and India GST setup to daily counter billing,
+      KDS/Waiter apps, inventory, procurement, double-entry accounting, Tally XML export, database
+      connection, cloud deployment, and complete INR cost planning.
+    </p>
+    <div class="cover-stats">
+      <div class="cover-stat"><div class="val">30+</div><div class="lbl">Integrated Modules</div></div>
+      <div class="cover-stat"><div class="val">₹0</div><div class="lbl">Software &amp; Per-User Fee</div></div>
+      <div class="cover-stat"><div class="val">v166</div><div class="lbl">SQLite Schema</div></div>
+      <div class="cover-stat"><div class="val">3 Ports</div><div class="lbl">POS · KDS · Waiter</div></div>
+    </div>
+  </div>
+
+  <div>
+    <div style="background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.22); border-radius:10px; padding:12px 14px; font-size:8.6pt; margin-bottom:18px;">
+      <strong>Edition &amp; Licensing Note:</strong> Built on <em>FreeOpenSourcePOS/FloCafe v3.19.5</em> (<strong>MIT License</strong>) with the custom India GST Tax Pack (<code>community-india@1.0.0</code>), compact Rule 46 FY invoice numbering (<code>INV-2627-0001</code>), and the strictly additive <strong>Extended Petpooja-Parity Suite</strong>. Retain the original MIT <code>LICENSE</code> notice when distributing or rebranding.
+    </div>
+    <div class="cover-footer">
+      <div><strong>Document Date:</strong> December 2026 &nbsp;|&nbsp; <strong>FX Ref:</strong> 1 USD ≈ ₹92.65</div>
+      <div><strong>Offline-First Architecture</strong> &nbsp;|&nbsp; Local-Safe Reference</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ TABLE OF CONTENTS ============================ -->
+<h2><span class="ch-num">Contents</span> Quick Navigation Guide</h2>
+<p class="small">Follow Parts I through VI in order for a fresh store setup, or jump directly to the module you need during daily operations.</p>
+<div class="toc">
+  <div class="toc-part">Part I — System Overview &amp; Requirements</div>
+  <a href="#ch1"><span>Chapter 1. System Architecture &amp; Module Map</span><span class="desc">3 servers, SQLite v166, Core vs Extended</span></a>
+  <a href="#ch2"><span>Chapter 2. Hardware &amp; Software Requirements</span><span class="desc">PC, printers, tablets, Wi-Fi, Node.js</span></a>
+
+  <div class="toc-part">Part II — First-Time Installation &amp; Store Setup (First → Last)</div>
+  <a href="#ch3"><span>Chapter 3. Local Installation &amp; First Launch</span><span class="desc">Commands, .env, JWT_SECRET, health checks</span></a>
+  <a href="#ch4"><span>Chapter 4. Setup Wizard, Login, PINs &amp; Staff Roles (RBAC)</span><span class="desc">Owner setup, Demo mode, permissions matrix</span></a>
+  <a href="#ch5"><span>Chapter 5. Store Settings, India GST Pack &amp; Thermal Printers</span><span class="desc">SAC 9963, Rule 46 numbering, 80mm bills &amp; QR</span></a>
+  <a href="#ch6"><span>Chapter 6. Menu, Categories, Modifiers &amp; Short Codes</span><span class="desc">Veg/Non-Veg badges, HSN, recipes, CSV</span></a>
+  <a href="#ch7"><span>Chapter 7. Floor Plan, Kitchen Stations &amp; Standalone Apps</span><span class="desc">Tables, KDS :3002, Waiter :3003, LAN pairing</span></a>
+
+  <div class="toc-part">Part III — Daily Restaurant Operations (Opening → Closing)</div>
+  <a href="#ch8"><span>Chapter 8. Opening Shift &amp; Daily Workflow Flowchart</span><span class="desc">End-to-end daily restaurant cycle</span></a>
+  <a href="#ch9"><span>Chapter 9. POS Billing, Orders, Split Bills &amp; Online Inbox</span><span class="desc">Dine-in, Takeaway, Delivery, shortcuts</span></a>
+  <a href="#ch10"><span>Chapter 10. Kitchen Display (KDS) &amp; Waiter Operations</span><span class="desc">Tickets, timers, troubleshooting connection</span></a>
+  <a href="#ch11"><span>Chapter 11. Customers, Loyalty, WhatsApp &amp; Feedback</span><span class="desc">CRM, opt-out, masked phones, quick links</span></a>
+  <a href="#ch12"><span>Chapter 12. Core Inventory, Expenses &amp; Shift Cash Close</span><span class="desc">Supplies, waste, Z-report, variance, audit</span></a>
+
+  <div class="toc-part">Part IV — Extended Petpooja-Parity Suite (8 New Modules)</div>
+  <a href="#ch13"><span>Chapter 13. Insights, 9-Area Leakage Watch &amp; Report Hub</span><span class="desc">SVG charts, KOT duration, HSN, FCR, reprints</span></a>
+  <a href="#ch14"><span>Chapter 14. Discounts, Procurement, Due Bills &amp; Cash Ops</span><span class="desc">3-step wizard, 1–31 stock heatmap, GST bills</span></a>
+  <a href="#ch15"><span>Chapter 15. Double-Entry Accounting &amp; Tally Prime XML</span><span class="desc">COA, journals, Trial Balance, P&amp;L, Tally import</span></a>
+
+  <div class="toc-part">Part V — Database Connection, Hosting &amp; Deployment</div>
+  <a href="#ch16"><span>Chapter 16. Connecting to the Database &amp; Backups</span><span class="desc">SQLite flo.db, restore safety, optional Neon</span></a>
+  <a href="#ch17"><span>Chapter 17. Hosting &amp; Step-by-Step Deployment Guides</span><span class="desc">Local LAN, Docker VPS, Fly.io, Northflank</span></a>
+
+  <div class="toc-part">Part VI — Complete INR Pricing &amp; Reference Appendices</div>
+  <a href="#ch18"><span>Chapter 18. Monthly, Yearly &amp; Per-User Cost Guide (INR)</span><span class="desc">Hosting, DB, domain, WhatsApp, hardware</span></a>
+  <a href="#appA"><span>Appendix A. Complete Route, Port &amp; API Reference</span><span class="desc">All 30+ pages &amp; /api/suite/* endpoints</span></a>
+  <a href="#appB"><span>Appendix B. Troubleshooting &amp; Maintenance Checklists</span><span class="desc">EADDRINUSE, KDS fix, daily/monthly ops</span></a>
+  <a href="#appC"><span>Appendix C. Security, Licensing &amp; Rebranding Checklist</span><span class="desc">MIT, GPL-3.0 WhatsApp note, white-labeling</span></a>
+</div>
+
+<div class="callout info">
+  <strong class="ctitle">How to Read This Manual</strong>
+  <span class="badge badge-core">CORE</span> marks built-in FloCafe features. <span class="badge badge-new">EXTENDED</span> marks the newly added Petpooja-parity modules mounted under <strong>Extended Suite</strong> in the sidebar and <code>/api/suite/*</code> on the backend. Nothing in the core POS was removed or altered when adding the Extended Suite.
+</div>
+
+<!-- ============================ PART I ============================ -->
+<div class="part-banner page-break">
+  <div class="part-label">Part I</div>
+  <div class="part-title">System Overview &amp; Hardware / Software Requirements</div>
+</div>
+
+<h2 id="ch1"><span class="ch-num">1.</span> System Architecture &amp; Module Map</h2>
+<p><strong>Naume RMS and POS</strong> is an <strong>offline-first restaurant POS, KDS, inventory, procurement, and accounting platform</strong>. Core billing, kitchen routing, printing, and reports run completely without internet access using a local SQLite database (<code>flo.db</code>) with WAL journaling and automatic pre-migration backups.</p>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 740 220" width="100%" style="max-width:700px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System Architecture Diagram">
+    <defs>
+      <style>
+        .box { fill:#ffffff; stroke:#1770ee; stroke-width:1.6; rx:8; }
+        .box-dark { fill:#0f172a; stroke:#0f172a; rx:8; }
+        .box-opt { fill:#f8fafc; stroke:#64748b; stroke-width:1.3; stroke-dasharray:5 3; rx:8; }
+        .lbl { font: 700 11px sans-serif; fill:#0f172a; }
+        .lbl-w { font: 700 11px sans-serif; fill:#ffffff; }
+        .sub { font: 400 9.2px sans-serif; fill:#475569; }
+        .sub-w { font: 400 9px sans-serif; fill:#cbd5e1; }
+        .arr { stroke:#1770ee; stroke-width:1.5; fill:none; marker-end:url(#a); }
+        .arr-g { stroke:#64748b; stroke-width:1.3; stroke-dasharray:4 3; fill:none; marker-end:url(#ag); }
+      </style>
+      <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1770ee"/></marker>
+      <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/></marker>
+    </defs>
+
+    <!-- Client Layer -->
+    <rect x="14" y="18" width="155" height="54" class="box"/>
+    <text x="91" y="39" text-anchor="middle" class="lbl">Cashier / Admin PC</text>
+    <text x="91" y="55" text-anchor="middle" class="sub">Browser / Electron · :3001</text>
+
+    <rect x="14" y="86" width="155" height="54" class="box"/>
+    <text x="91" y="107" text-anchor="middle" class="lbl">Kitchen Display (KDS)</text>
+    <text x="91" y="123" text-anchor="middle" class="sub">Tablet / TV · :3002</text>
+
+    <rect x="14" y="154" width="155" height="54" class="box"/>
+    <text x="91" y="175" text-anchor="middle" class="lbl">Waiter / Server App</text>
+    <text x="91" y="191" text-anchor="middle" class="sub">Smartphones · :3003</text>
+
+    <!-- Server Layer -->
+    <rect x="235" y="42" width="195" height="140" class="box-dark"/>
+    <text x="332" y="69" text-anchor="middle" class="lbl-w">Node.js Backend Host</text>
+    <text x="332" y="85" text-anchor="middle" class="sub-w">dev-server.js (LAN / Docker)</text>
+    <rect x="251" y="97" width="163" height="22" rx="4" fill="#1770ee"/>
+    <text x="332" y="112" text-anchor="middle" style="font:600 9px monospace;fill:#fff">Express API + WS (:3001)</text>
+    <rect x="251" y="124" width="163" height="22" rx="4" fill="#1e3a8a"/>
+    <text x="332" y="139" text-anchor="middle" style="font:600 9px monospace;fill:#fff">KDS Server + WS (:3002)</text>
+    <rect x="251" y="151" width="163" height="22" rx="4" fill="#1e3a8a"/>
+    <text x="332" y="166" text-anchor="middle" style="font:600 9px monospace;fill:#fff">Server App (:3003)</text>
+
+    <!-- Data & Printers -->
+    <rect x="495" y="18" width="230" height="58" class="box"/>
+    <text x="610" y="38" text-anchor="middle" class="lbl">SQLite Database (flo.db)</text>
+    <text x="610" y="53" text-anchor="middle" class="sub">Schema v166 · WAL · 125+ Core + 26 pp_* tables</text>
+    <text x="610" y="66" text-anchor="middle" class="sub">Auto pre-migration backup → backups/</text>
+
+    <rect x="495" y="88" width="230" height="44" class="box"/>
+    <text x="610" y="107" text-anchor="middle" class="lbl">Thermal Printers (ESC/POS)</text>
+    <text x="610" y="122" text-anchor="middle" class="sub">80mm / 58mm · USB / LAN / Bluetooth</text>
+
+    <rect x="495" y="144" width="230" height="62" class="box-opt"/>
+    <text x="610" y="163" text-anchor="middle" class="lbl">Optional Cloud &amp; Exports</text>
+    <text x="610" y="178" text-anchor="middle" class="sub">Google Drive / Dropbox Backups · WhatsApp</text>
+    <text x="610" y="192" text-anchor="middle" class="sub">Tally Prime XML · GSTR-1 CSV · Future Neon PG</text>
+
+    <!-- Arrows -->
+    <line x1="169" y1="45" x2="235" y2="95" class="arr"/>
+    <line x1="169" y1="113" x2="235" y2="115" class="arr"/>
+    <line x1="169" y1="181" x2="235" y2="155" class="arr"/>
+    <line x1="430" y1="78" x2="495" y2="48" class="arr"/>
+    <line x1="430" y1="112" x2="495" y2="110" class="arr"/>
+    <line x1="430" y1="150" x2="495" y2="173" class="arr-g"/>
+  </svg>
+  <div class="diagram-cap">Figure 1 — Offline-first three-server architecture. Solid blue lines work locally with zero internet; dashed lines are optional.</div>
+</div>
+
+<table>
+  <thead>
+    <tr><th style="width:20%">Module Group</th><th style="width:12%">Tier</th><th style="width:68%">What It Handles</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>POS &amp; Order Management</strong></td><td><span class="badge badge-core">CORE</span></td><td>Dine-in, Takeaway, Delivery, Drive-Through, split checks, hold/resume, table moves, quick tender, online channel inbox (<code>/pos</code>, <code>/orders</code>, <code>/channel-orders</code>, <code>/drive-through</code>).</td></tr>
+    <tr><td><strong>Kitchen &amp; Floor</strong></td><td><span class="badge badge-core">CORE</span></td><td>Tables &amp; floor plan (<code>/tables</code>), kitchen station routing, live KDS board (<code>/kds</code> &amp; <code>:3002</code>), Waiter mobile app (<code>:3003</code>).</td></tr>
+    <tr><td><strong>Menu &amp; India GST</strong></td><td><span class="badge badge-core">CORE</span></td><td>Categories, products, variants, add-on groups, HSN/SAC (<code>9963</code>), Veg/Non-Veg badges, <code>community-india@1.0.0</code> tax pack, compact <code>INV-2627-0001</code> numbering.</td></tr>
+    <tr><td><strong>CRM, Inventory &amp; Cash</strong></td><td><span class="badge badge-core">CORE</span></td><td>Customers, loyalty wallet, WhatsApp opt-out, supplies, recipes, auto-depletion, expenses, cash sessions, Z-reports, variance review, audit logs.</td></tr>
+    <tr><td><strong>Insights &amp; Leakage Watch</strong></td><td><span class="badge badge-new">EXTENDED</span></td><td>Column/Area/Line 4-hr sales charts, tender bar, Missing Cash formula, 9-area Risk Analysis &amp; staff attribution (<code>/insights</code>, <code>/risk-analysis</code>).</td></tr>
+    <tr><td><strong>Report Hub</strong></td><td><span class="badge badge-new">EXTENDED</span></td><td>Star-favorite searchable catalog, KOT History &amp; prep duration, HSN/SAC GSTR-1 summary, Food Costing Report (FCR), Bill Reprint Audit (<code>/reports-hub</code>).</td></tr>
+    <tr><td><strong>Discounts &amp; Coupons</strong></td><td><span class="badge badge-new">EXTENDED</span></td><td>Master-detail rule list, 3-step Discount Wizard (<code>Percentage</code>, <code>Fixed</code>, <code>BOGO</code>, <code>Flat Price</code>), coupon codes (<code>/discounts</code>).</td></tr>
+    <tr><td><strong>Procurement &amp; Closing</strong></td><td><span class="badge badge-new">EXTENDED</span></td><td>1–31 Daily Stock Closing accuracy heatmap, Vendors, POs, GST Purchase Bills (CGST/SGST/IGST + stock receive), Debit Notes, Wastage, Transfers, Inventory Rules (<code>/procurement</code>).</td></tr>
+    <tr><td><strong>Due Bills &amp; Cash Ops</strong></td><td><span class="badge badge-new">EXTENDED</span></td><td>Party credit/Due Payment ledger with partial/full settle, note/coin Cash Denomination calculator, Withdrawals &amp; Top-Ups, Sub-Order Types (<code>/finance-ops</code>).</td></tr>
+    <tr><td><strong>Double-Entry Accounting</strong></td><td><span class="badge badge-new">EXTENDED</span></td><td>23-account Indian Restaurant COA, balanced journal vouchers, one-click POS sales sync, Trial Balance, P&amp;L, Balance Sheet, <strong>Tally Prime XML export</strong> (<code>/accounting</code>).</td></tr>
+    <tr><td><strong>Menu &amp; Guest Extras</strong></td><td><span class="badge badge-new">EXTENDED</span></td><td>Short codes, SAP code, packing charge, billing behaviour checkboxes, Menu Groupings (Food/Liquor), Order Preferences/Allergens, masked Feedback, 5-slot Quick Links (<code>/menu-extras</code>).</td></tr>
+  </tbody>
+</table>
+
+<h2 id="ch2"><span class="ch-num">2.</span> Hardware &amp; Software Requirements</h2>
+<div class="grid-2">
+  <div class="card">
+    <h4>Software Prerequisites</h4>
+    <ul>
+      <li><strong>OS:</strong> Windows 10/11 (64-bit), macOS 12+, or Linux (Ubuntu 22.04/24.04).</li>
+      <li><strong>Node.js:</strong> Version <strong>22.12.0 or later</strong> (Node 22/24 LTS recommended).</li>
+      <li><strong>Browser:</strong> Chrome, Edge, Firefox, or Safari (latest version).</li>
+      <li><strong>Docker (Cloud/VPS only):</strong> Docker Engine 24+ &amp; Compose v2.</li>
+      <li><strong>Internet:</strong> Optional — only needed for initial install, Google Drive/Dropbox backups, WhatsApp, and cloud hosting.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>Recommended Outlet Hardware</h4>
+    <ul>
+      <li><strong>Main Billing Host / PC:</strong> Intel i3 / Ryzen 3+, <strong>8 GB RAM</strong> (16 GB preferred), 256 GB SSD, Ethernet to router.</li>
+      <li><strong>Printer:</strong> 80mm ESC/POS thermal printer (USB + LAN recommended; auto-cutter saves paper/time).</li>
+      <li><strong>KDS Screen:</strong> Any 10"–24" Android/iPad tablet or smart monitor on the same Wi-Fi/LAN.</li>
+      <li><strong>Waiter Devices:</strong> Existing Android/iOS phones on store Wi-Fi.</li>
+      <li><strong>Optional:</strong> RJ11 Cash Drawer (connects to printer), USB Barcode Scanner, 600VA UPS for power cuts.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================ PART II ============================ -->
+<div class="part-banner page-break">
+  <div class="part-label">Part II</div>
+  <div class="part-title">First-Time Installation, Account &amp; Store Setup (First → Last Step)</div>
+</div>
+
+<h2 id="ch3"><span class="ch-num">3.</span> Local Installation &amp; First Launch</h2>
+<p>Follow these exact steps inside <strong>PowerShell</strong> (Windows) or <strong>Terminal</strong> (macOS/Linux) from the project folder:</p>
+<ol class="steps">
+  <li><strong>Verify Node.js version:</strong> Run <code>node -v</code>. It must report <code>v22.12.0</code> or higher.</li>
+  <li><strong>Install dependencies safely</strong> (using <code>--ignore-scripts</code> avoids needing Visual Studio C++ build tools on Windows because <code>better-sqlite3</code> ships prebuilt N-API binaries):
+    <pre><code>npm ci --ignore-scripts --no-audit --no-fund
+npm --prefix frontend ci --no-audit --no-fund</code></pre>
+  </li>
+  <li><strong>Create your <code>.env</code> file</strong> from <code>.env.example</code> and generate a strong 96-character <code>JWT_SECRET</code>:
+    <pre><code># Windows PowerShell
+Copy-Item .env.example .env
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+# Paste the output into .env as: JWT_SECRET=&lt;your-generated-hex&gt;</code></pre>
+  </li>
+  <li><strong>Build the backend &amp; static frontend:</strong>
+    <pre><code>npm run build
+npm run build:frontend</code></pre>
+  </li>
+  <li><strong>Launch all three servers:</strong>
+    <pre><code>node dev-server.js</code></pre>
+    Leave this window running while operating the restaurant. (Or use <code>npm run dev</code> to launch the Electron desktop wrapper.)
+  </li>
+  <li><strong>Confirm all three services are healthy:</strong>
+    <table>
+      <thead><tr><th>Service</th><th>Local URL</th><th>Health Check</th></tr></thead>
+      <tbody>
+        <tr><td>Main POS, Admin &amp; Extended Suite</td><td><code>http://localhost:3001</code></td><td><code>http://localhost:3001/api/health</code> → <code>200 OK</code></td></tr>
+        <tr><td>Standalone Kitchen Display (KDS)</td><td><code>http://localhost:3002/kds-standalone</code></td><td><code>http://localhost:3002/api/health</code> → <code>200 OK</code></td></tr>
+        <tr><td>Standalone Waiter / Server App</td><td><code>http://localhost:3003/server-standalone</code></td><td><code>http://localhost:3003/api/health</code> → <code>200 OK</code></td></tr>
+      </tbody>
+    </table>
+  </li>
+</ol>
+
+<div class="callout warn">
+  <strong class="ctitle">Port Already In Use (<code>EADDRINUSE</code>)?</strong>
+  Run <code>npm run clean</code> (which executes <code>node kill-ports.js 3001 3002 3003</code>) to release stuck processes, then start <code>node dev-server.js</code> again.
+</div>
+
+<h2 id="ch4"><span class="ch-num">4.</span> Setup Wizard, Login, PINs &amp; Staff Roles (RBAC)</h2>
+<ol class="steps">
+  <li>Open <code>http://localhost:3001</code> in your browser. On a fresh database, the <strong>First-Run Setup Wizard</strong> appears automatically.</li>
+  <li>Enter your <strong>Restaurant / Business Name</strong>, <strong>Owner Name</strong>, <strong>Email</strong> (e.g. <code>owner@yourcafe.com</code>), and a strong <strong>Password</strong>.</li>
+  <li>Choose <strong>Business Type: Restaurant</strong>, <strong>Country: India</strong>, <strong>Currency: INR (₹)</strong>, and <strong>Timezone: Asia/Kolkata (IST)</strong>.</li>
+  <li><em>Optional:</em> Select <strong>Demo Mode</strong> only if you want sample dishes/orders for training; choose <strong>Clean Setup</strong> for a live restaurant.</li>
+  <li>After login, set a <strong>4–6 digit Staff PIN</strong> from the bottom-left User menu → <em>Change Password &amp; PIN</em> so cashiers can switch shifts or unlock the terminal quickly.</li>
+  <li>Add team members under <strong>Staff</strong> (<code>/staff</code>): assign each person their role, email/password, optional PIN, and kitchen station categories (for Chefs).</li>
+</ol>
+
+<table>
+  <thead><tr><th>Role</th><th>Typical Access</th><th>Key Restrictions / Notes</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Owner</strong></td><td>Full access: Billing, Reports, Accounting, Settings, Staff, Backup/Restore, Tax Packs.</td><td>Always keep at least one active Owner account.</td></tr>
+    <tr><td><strong>Manager</strong></td><td>POS, Orders, Refunds, Discounts, Inventory, Expenses, Reports, KDS, Variance Review.</td><td>Cannot drop database or remove the last Owner.</td></tr>
+    <tr><td><strong>Cashier</strong></td><td>POS Billing, Orders, Split/Hold, Payments, Customers, Own Shift Report (<code>/my-reports</code>).</td><td>No Tax/System Settings or Staff Role management.</td></tr>
+    <tr><td><strong>Server / Waiter</strong></td><td>Waiter App (<code>:3003</code>), Tables, Creating/Updating Dine-In Orders, Sending KOTs.</td><td>Cannot process cash refunds or edit store settings.</td></tr>
+    <tr><td><strong>Chef / Kitchen</strong></td><td>KDS (<code>/kds</code> &amp; <code>:3002</code>), Moving ticket items Preparing → Ready → Served.</td><td>Scoped to assigned kitchen stations/categories.</td></tr>
+  </tbody>
+</table>
+<div class="callout info">
+  <strong class="ctitle">Open Order Visibility Invariant</strong>
+  Orders are <strong>never ownership-gated</strong> between staff members — any authorized waiter, cashier, or manager can view and assist on any active table/order regardless of who punched it. Accountability is enforced through the <strong>Audit Log</strong> (<code>/audit</code>), which records every write against the logged-in user.
+</div>
+
+<h2 id="ch5"><span class="ch-num">5.</span> Store Settings, India GST Tax Pack &amp; Thermal Printers</h2>
+<p>Open <strong>Settings</strong> (<code>/settings</code>) and complete these tabs in order before taking your first live bill:</p>
+<ol class="steps">
+  <li><strong>General / Business Profile:</strong> Enter legal business name, address, phone, <strong>15-character GSTIN</strong>, <strong>FSSAI license number</strong>, footer thank-you message, and <strong>Business Day Start Time</strong> (e.g. <code>04:00</code> for late-night cafes so 1 AM bills count in the prior business day!).</li>
+  <li><strong>Invoice Numbering (GST Rule 46):</strong> Set Reset Period to <strong>Financial Year (April–March)</strong>. For India, invoices automatically generate in compact ≤16-character format: <code>INV-2627-0001</code> (resets to <code>0001</code> on April 1).</li>
+  <li><strong>Tax Configuration — Activate India GST Pack:</strong> Ensure <code>community-india@1.0.0</code> is active (0%, <strong>5% default SAC <code>9963</code> = CGST 2.5% + SGST 2.5%</strong> / IGST 5%, 12%, 18%; rounding <code>half_up</code> with <code>largest_remainder</code> allocation; tax-inclusive default enabled for restaurants).</li>
+  <li><strong>Payment Methods:</strong> Verify Cash, Card, UPI/QR, and any custom aggregator/wallet methods you accept.</li>
+  <li><strong>Printers &amp; Print Templates:</strong> Add your 80mm or 58mm receipt printer (USB, LAN IP <code>9100</code>, or Bluetooth), add a separate KOT kitchen printer if used, and run <strong>Print Test</strong> (<code>/print-test</code>). Configure bill templates to include:
+    <ul>
+      <li>Business <strong>Logo</strong>, legal name, address, <strong>GSTIN &amp; FSSAI Number</strong></li>
+      <li><strong>Token / Order Number</strong> &amp; timestamp (in store timezone IST)</li>
+      <li>Itemized <strong>Qty × Price = Amount</strong>, <strong>Sub-total, Discount, CGST/SGST Break-up, Round-off &amp; Grand Total</strong></li>
+      <li><strong>UPI Payment QR Code</strong> on the footer for instant customer scans</li>
+    </ul>
+  </li>
+  <li><strong>Optional Integrations:</strong> Configure Google Drive / Dropbox backup OAuth keys in <code>.env</code> (see Chapter 16), WhatsApp alerts, and Table QR menu links if needed.</li>
+</ol>
+<div class="card" style="max-width:300px; font-family:Consolas,monospace; font-size:7.6pt; background:#fffdfa; border-style:dashed; margin:8px auto;">
+  <div style="text-align:center; font-weight:700; font-size:8.6pt;">[YOUR LOGO] &nbsp; YOUR RESTAURANT NAME</div>
+  <div style="text-align:center; color:#475569;">Retail / Tax Invoice · INV-2627-0001<br/>GSTIN: &lt;15-char GSTIN&gt; · FSSAI: &lt;14-digit FSSAI&gt;</div>
+  <div style="border-top:1px dashed #94a3b8; margin:4px 0;"></div>
+  <div style="display:flex; justify-content:space-between;"><span><b>Token No. 7</b></span><span>IST Date &amp; Time</span></div>
+  <div style="border-top:1px dashed #94a3b8; margin:4px 0;"></div>
+  <div style="display:flex; justify-content:space-between; font-weight:700;"><span>Item</span><span>Qty &nbsp; Price &nbsp; Amt</span></div>
+  <div style="display:flex; justify-content:space-between;"><span>1. Laccha Paratha</span><span>1 &nbsp; ₹90 &nbsp; ₹90.00</span></div>
+  <div style="display:flex; justify-content:space-between;"><span>2. Tandoori Chicken</span><span>1 &nbsp; ₹180 &nbsp; ₹180.00</span></div>
+  <div style="border-top:1px dashed #94a3b8; margin:4px 0;"></div>
+  <div style="display:flex; justify-content:space-between;"><span>Sub-total (incl. GST)</span><span>₹270.00</span></div>
+  <div style="display:flex; justify-content:space-between; color:#059669;"><span>Discount</span><span>-₹30.00</span></div>
+  <div style="display:flex; justify-content:space-between; color:#475569;"><span>CGST 2.5% + SGST 2.5%</span><span>₹11.42 (incl.)</span></div>
+  <div style="display:flex; justify-content:space-between; font-weight:800; font-size:8.8pt; border-top:1px solid #0f172a; padding-top:2px; margin-top:2px;"><span>Grand Total</span><span>₹240.00</span></div>
+  <div style="text-align:center; color:#475569; margin-top:4px;">[ UPI PAYMENT QR CODE ]<br/>Thank you — Visit Again!</div>
+</div>
+
+<h2 id="ch6"><span class="ch-num">6.</span> Menu, Categories, Modifiers &amp; Short Codes</h2>
+<ol class="steps">
+  <li><strong>Create Categories</strong> (<code>/products</code>): e.g., <em>Starters, Main Course, Breads, Shawarma, Shakes, Mojitos, Desserts</em>. Assign display order and optional color/image.</li>
+  <li><strong>Create Add-On Groups &amp; Variants</strong> (<code>/addon-groups</code>): e.g., <em>Portion Size (Half/Full)</em>, <em>Extra Toppings</em>, <em>Crust Options</em> with min/max selection rules.</li>
+  <li><strong>Add Menu Products</strong> (<code>/products</code>): Set name, category, selling price, cost (for margin tracking), tax category (<code>gst_5</code> default), <strong>HSN/SAC Code</strong> (<code>9963</code> for restaurant service), and <strong>Dietary Badge</strong> (Veg / Non-Veg / Egg / Jain).</li>
+  <li><strong>Bulk Import (Optional):</strong> Use CSV Menu Import inside <code>/products</code> if migrating dozens or hundreds of items from Excel/Petpooja.</li>
+  <li><strong>Extended Menu Metadata</strong> (<code>/menu-extras</code> <span class="badge badge-new">EXTENDED</span>):
+    <ul>
+      <li><strong>Short Codes &amp; Flags tab:</strong> Assign fast billing short codes (e.g. <code>BC</code> → Butter Chicken), SAP code, packing charge (₹), minimum prep time (min), and <strong>Billing Behaviour checkboxes</strong> (<em>Ignore Tax, Ignore Discount, Ignore Packing Charge, Ask quantity at billing, Ask price at billing</em>).</li>
+      <li><strong>Menu Groupings tab:</strong> Create groups like <code>Food</code>, <code>Beverage</code>, or <code>Liquor</code> with KOT prefixes (e.g. <code>BAR</code>).</li>
+      <li><strong>Order Preferences tab:</strong> Pre-populate <em>Item Notes</em> (Less spicy, Jain), <em>Cooking Preferences</em>, <em>Order Notes</em>, and <em>Allergens</em>.</li>
+    </ul>
+  </li>
+</ol>
+
+<h2 id="ch7"><span class="ch-num">7.</span> Floor Plan, Kitchen Stations &amp; Standalone Apps</h2>
+<ol class="steps">
+  <li><strong>Set up Tables &amp; Areas</strong> (<code>/tables</code>): Enable Dine-In tables in Settings if needed, then create tables (<code>T1</code>, <code>T2</code>, …, seat capacity). Optionally add <strong>Sub-Order Types</strong> (<code>AC Hall</code>, <code>Non-AC</code>, <code>Garden</code>, <code>Bar</code>) under <strong>Due &amp; Cash Ops</strong> (<code>/finance-ops</code>).</li>
+  <li><strong>Configure Kitchen Stations</strong> (<code>/settings</code> → Kitchen Stations): e.g., <em>Hot Kitchen</em>, <em>Tandoor</em>, <em>Juice Bar</em>. Route categories or specific products to each station so KDS screens show only relevant tickets.</li>
+  <li><strong>Pair Standalone KDS Tablet (<code>:3002</code>):</strong> Find your main PC's LAN IP (Windows: run <code>ipconfig</code> → IPv4 Address, e.g. <code>192.168.1.25</code>). On the kitchen tablet browser open:
+    <pre><code>http://192.168.1.25:3002/kds-standalone</code></pre>
+    Sign in with a <strong>Chef / Manager / Owner</strong> account or PIN. <em>(Visiting <code>/auth/login</code> on port 3002 automatically redirects to <code>/kds-standalone</code>.)</em></li>
+  <li><strong>Pair Waiter Smartphones (<code>:3003</code>):</strong> On each waiter's phone browser connected to store Wi-Fi, open:
+    <pre><code>http://192.168.1.25:3003/server-standalone</code></pre>
+    Bookmark to the phone home screen for one-tap full-screen launching.</li>
+</ol>
+
+<!-- ============================ PART III ============================ -->
+<div class="part-banner page-break">
+  <div class="part-label">Part III</div>
+  <div class="part-title">Daily Restaurant Operations (Opening Shift to Closing Day)</div>
+</div>
+
+<h2 id="ch8"><span class="ch-num">8.</span> Opening Shift &amp; Daily Workflow</h2>
+<div class="diagram-box">
+  <svg viewBox="0 0 740 82" width="100%" style="max-width:710px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Daily Operations Flowchart">
+    <defs>
+      <style>
+        .s { fill:#eef5ff; stroke:#1770ee; stroke-width:1.4; rx:7; }
+        .sd { fill:#0f172a; stroke:#0f172a; rx:7; }
+        .t { font: 700 9.2px sans-serif; fill:#0f172a; }
+        .tw { font: 700 9.2px sans-serif; fill:#ffffff; }
+        .st { font: 400 7.6px sans-serif; fill:#475569; }
+        .stw { font: 400 7.6px sans-serif; fill:#cbd5e1; }
+        .ar { stroke:#1770ee; stroke-width:1.6; fill:none; marker-end:url(#fa); }
+      </style>
+      <marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#1770ee"/></marker>
+    </defs>
+    <rect x="4" y="14" width="90" height="52" class="sd"/><text x="49" y="36" text-anchor="middle" class="tw">1. Open Shift</text><text x="49" y="50" text-anchor="middle" class="stw">Float &amp; printers</text>
+    <line x1="94" y1="40" x2="110" y2="40" class="ar"/>
+    <rect x="112" y="14" width="90" height="52" class="s"/><text x="157" y="36" text-anchor="middle" class="t">2. Take Order</text><text x="157" y="50" text-anchor="middle" class="st">POS / Waiter</text>
+    <line x1="202" y1="40" x2="218" y2="40" class="ar"/>
+    <rect x="220" y="14" width="90" height="52" class="s"/><text x="265" y="36" text-anchor="middle" class="t">3. Fire KOT</text><text x="265" y="50" text-anchor="middle" class="st">Kitchen / Bar</text>
+    <line x1="310" y1="40" x2="326" y2="40" class="ar"/>
+    <rect x="328" y="14" width="90" height="52" class="s"/><text x="373" y="36" text-anchor="middle" class="t">4. Prep &amp; Ready</text><text x="373" y="50" text-anchor="middle" class="st">KDS :3002</text>
+    <line x1="418" y1="40" x2="434" y2="40" class="ar"/>
+    <rect x="436" y="14" width="90" height="52" class="s"/><text x="481" y="36" text-anchor="middle" class="t">5. Bill &amp; Settle</text><text x="481" y="50" text-anchor="middle" class="st">Cash/UPI/Card</text>
+    <line x1="526" y1="40" x2="542" y2="40" class="ar"/>
+    <rect x="544" y="14" width="90" height="52" class="s"/><text x="589" y="36" text-anchor="middle" class="t">6. Day End</text><text x="589" y="50" text-anchor="middle" class="st">Cash &amp; stock</text>
+    <line x1="634" y1="40" x2="650" y2="40" class="ar"/>
+    <rect x="652" y="14" width="84" height="52" class="sd"/><text x="694" y="36" text-anchor="middle" class="tw">7. Backup</text><text x="694" y="50" text-anchor="middle" class="stw">Sync &amp; Tally</text>
+  </svg>
+  <div class="diagram-cap">Figure 2 — Recommended daily operating rhythm from opening cash float to end-of-day backup and accounting sync.</div>
+</div>
+
+<p><strong>Morning Opening Checklist (5 minutes):</strong></p>
+<ul class="checklist">
+  <li>Power on main billing PC, Wi-Fi router, thermal printers (check paper rolls), and KDS tablet.</li>
+  <li>Verify <code>node dev-server.js</code> (or desktop app) is running and open <code>http://localhost:3001</code>.</li>
+  <li>Sign in, open <strong>Cash Session</strong>, and record your <strong>Opening Cash Float</strong> (e.g. ₹2,000 in small notes/coins).</li>
+  <li>Check <strong>Inventory</strong> low-stock alerts and <strong>Procurement → Stock Closing</strong> (<code>/procurement</code>) if any morning deliveries arrived.</li>
+</ul>
+
+<h2 id="ch9"><span class="ch-num">9.</span> POS Billing, Orders &amp; Online Inbox (<code>/pos</code>, <code>/orders</code>)</h2>
+<ol class="steps">
+  <li><strong>Choose Order Type:</strong> Select <em>Dine-In</em> (pick a table), <em>Takeaway / Pick Up</em>, <em>Delivery</em> (enter address/note), or <em>Drive-Through</em>.</li>
+  <li><strong>Add Items:</strong> Tap category pills or search by name/SKU/barcode. For items with variants or add-on groups, pick options in the popup and add kitchen notes (e.g., <em>No onion, extra spicy</em>).</li>
+  <li><strong>Review Cart &amp; Fire KOT:</strong> Confirm quantities, optional customer attachment (phone search), and click <strong>Send to Kitchen / Save</strong> to push a real-time KOT ticket to KDS (<code>:3002</code>) and kitchen printer.</li>
+  <li><strong>Hold / Resume / Move / Split:</strong>
+    <ul>
+      <li><strong>Hold Bill:</strong> Park an unfinished counter order and resume it later from Held Orders.</li>
+      <li><strong>Move Table:</strong> Transfer an active dine-in order to another open table from <code>/tables</code> or <code>/orders</code>.</li>
+      <li><strong>Split Check:</strong> Divide items or amounts across multiple guests/bills before payment.</li>
+    </ul>
+  </li>
+  <li><strong>Discounts, Price Overrides &amp; Voids:</strong> Manager/authorized cashiers can apply bill/item discounts with reason, override an item price, or cancel/void items (every action writes to <code>order_audit_log</code> and surfaces inside <strong>Leakage Watch</strong>).</li>
+  <li><strong>Settle &amp; Print GST Bill:</strong> Click <strong>Pay / Settle</strong> → choose <em>Cash</em> (quick tender buttons calculate change), <em>Card</em> (enter transaction ref), <em>UPI / QR</em>, or <strong>Split Tender</strong> (e.g., ₹500 Cash + ₹740 UPI). Confirm to mark paid and print the 80mm GST invoice (<code>INV-2627-XXXX</code>).</li>
+  <li><strong>Online / Aggregator Orders (<code>/channel-orders</code>):</strong> Accept, track, and manage incoming configured channel orders from one inbox with sidebar badge counts.</li>
+  <li><strong>Refunds:</strong> Open a completed order in <code>/orders</code> → <em>Refund</em> (requires manager permission; restores/adjusts totals accurately and logs audit trail).</li>
+</ol>
+<h3>Verified POS Keyboard Shortcuts Cheat Sheet (Press <code>?</code> or <code>F1</code> Anytime)</h3>
+<table>
+  <thead><tr><th>Category</th><th>Shortcut Key(s)</th><th>Action</th><th>Shortcut Key(s)</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Cashier</strong></td><td><code>Space</code></td><td>Quick tender / settle</td><td><code>F4</code> or <code>Alt + 4</code></td><td>Open Checkout</td></tr>
+    <tr><td><strong>Floor / Hold</strong></td><td><code>F2</code> or <code>Alt + 2</code></td><td>Open Tables view</td><td><code>F8</code></td><td>Hold current bill</td></tr>
+    <tr><td><strong>Search</strong></td><td><code>/</code> or <code>Ctrl/⌘ + K</code></td><td>Search products / Palette</td><td><code>3*</code> or <code>3x</code></td><td>Quantity multiplier search</td></tr>
+    <tr><td><strong>Guest / Cart</strong></td><td><code>F6</code></td><td>Attach customer</td><td><code>+</code> / <code>-</code> / <code>Alt + ⌫</code></td><td>Qty ±1 / Clear cart</td></tr>
+    <tr><td><strong>Navigation</strong></td><td><code>F3</code> / <code>F11</code></td><td>Cash movement / Fullscreen</td><td><code>Esc</code> / <code>?</code> / <code>F1</code></td><td>Close modal / Shortcuts</td></tr>
+  </tbody>
+</table>
+
+<h2 id="ch10"><span class="ch-num">10.</span> Kitchen Display System (KDS) &amp; Waiter Operations</h2>
+<ul>
+  <li><strong>Ticket Lifecycle:</strong> Incoming KOTs appear on <code>/kds</code> and <code>:3002/kds-standalone</code> with order number, table/type, item quantities, variants, add-ons, special notes, and a live <strong>elapsed prep timer</strong>.</li>
+  <li><strong>Stage Transitions:</strong> Tap ticket/items to progress <strong>Pending → Preparing → Ready → Served</strong>. Station filters isolate Tandoor / Hot Kitchen / Bar queues.</li>
+  <li><strong>Waiter Mobile Flow (<code>:3003/server-standalone</code>):</strong> Waiters pick a table, punch new items or append rounds to an existing order, view ready alerts, and send updates straight to KDS — no walking back to the billing counter.</li>
+</ul>
+<div class="callout ok">
+  <strong class="ctitle">Standalone Login Fix Already Built-In</strong>
+  If someone accidentally opens <code>http://localhost:3002/auth/login/</code> or <code>:3003/auth/login/</code>, the server automatically sends a <code>302</code> redirect to <code>/kds-standalone</code> or <code>/server-standalone</code>, preventing the old <em>"Could not reach the server"</em> error.
+</div>
+
+<h2 id="ch11"><span class="ch-num">11.</span> Customers, Loyalty, WhatsApp &amp; Feedback</h2>
+<ul>
+  <li><strong>CRM &amp; Loyalty (<code>/customers</code>):</strong> Save guest name, phone (E.164 validated &amp; fast digit search), email, birthday, anniversary, and dietary notes. Loyalty points accrue and redeem automatically when enabled in Settings.</li>
+  <li><strong>WhatsApp Integration (<code>/whatsapp</code>):</strong> Optional. Supports order status alerts and digital receipts with built-in opt-out/blocklist controls. <em>(Read Appendix C regarding the GPL-3.0 <code>libsignal</code> library before distributing closed-source installers!)</em></li>
+  <li><strong>Feedback &amp; Complaints (<code>/menu-extras</code> → Feedback tab <span class="badge badge-new">EXTENDED</span>):</strong> Log Feedback, Complaints, or Ratings linked to customer name/order. Customer phone numbers are <strong>auto-masked</strong> (e.g. <code>******3210</code>) in API responses and UI lists for staff privacy.</li>
+  <li><strong>5-Slot Pinned Quick Links (<code>/menu-extras</code> → Quick Links tab <span class="badge badge-new">EXTENDED</span>):</strong> Each staff user can pin up to <strong>5 favorite shortcuts</strong> that appear right at the top of the sidebar under <em>Quick Links</em>.</li>
+</ul>
+
+<h2 id="ch12"><span class="ch-num">12.</span> Core Inventory, Expenses &amp; Shift Cash Close</h2>
+<ol class="steps">
+  <li><strong>Raw Material Supplies (<code>/inventory</code>):</strong> Track ingredients (flour, milk, chicken, oil, packaging) with base units (<code>kg</code>, <code>g</code>, <code>l</code>, <code>ml</code>, <code>each</code>), unit cost, and low-stock thresholds. Link supplies to menu items via <strong>Recipes</strong> so every paid order auto-depletes stock!</li>
+  <li><strong>Manual Stock Movements:</strong> Record <em>Receive</em>, <em>Count</em>, <em>Adjustment</em>, or <em>Waste</em> with mandatory reason and actor attribution.</li>
+  <li><strong>Daily Expenses (<code>/expenses</code>):</strong> Record Gas, Milk, Staff Tea, Delivery Fuel, Petty Cash, Rent, etc. with categories, payee, payment method, and void/replace safety (never silently deletes financial rows).</li>
+  <li><strong>End-of-Day Cash Closure (Z-Report):</strong> Close the active cash session, enter counted cash, review <strong>Expected vs. Counted Variance</strong>, payment-method totals, tax components, and refunds. Flagged variances appear under <strong>Variance Review</strong> (<code>/variance-review</code>) for Owner/Manager sign-off.</li>
+  <li><strong>Audit Log (<code>/audit</code>):</strong> Filterable chronological record of sensitive actions (cancellations, voids, discounts, overrides, settings changes, cash closures).</li>
+</ol>
+<div class="callout info">
+  <strong class="ctitle">Worked Example — End-of-Day Cash Reconciliation</strong>
+  Opening Float <strong>₹2,000</strong> + Cash Bills Collected <strong>₹6,500</strong> − Cash Petty Expenses Paid Out <strong>₹500</strong> = <strong>Expected Drawer Cash ₹8,000</strong>. If physical note/coin count equals <strong>₹7,900</strong>, the shift logs a <strong>−₹100 Variance (Short)</strong> and flags it for Manager sign-off in <strong>Variance Review</strong> (<code>/variance-review</code>).
+</div>
+
+<!-- ============================ PART IV ============================ -->
+<div class="part-banner page-break">
+  <div class="part-label">Part IV</div>
+  <div class="part-title">Extended Petpooja-Parity Suite (All 8 New Additive Modules)</div>
+</div>
+<p>Find all 8 modules in the left sidebar under the <strong>Extended Suite</strong> section. Every chart renders offline via crisp inline SVG (zero internet or external CDN required).</p>
+
+<h2 id="ch13"><span class="ch-num">13.</span> Insights, Leakage Watch &amp; Report Hub</h2>
+<div class="grid-2">
+  <div class="card">
+    <h4>Sales Insights (<code>/insights</code>)</h4>
+    <ul>
+      <li><strong>Date Presets:</strong> Today, Yesterday, Last 7 Days, Last 30 Days, This Month, Last Month.</li>
+      <li><strong>Chart Switcher:</strong> Toggle <strong>Column</strong> (stacked), <strong>Area</strong>, or <strong>Line</strong> across 6 four-hour business-day slots (<code>04:00am–04:00am</code>) split by Dine In / Pick Up / Delivery.</li>
+      <li><strong>Stacked Tender Bar:</strong> Cash, Card, UPI, Other, Due Payment, Not Paid + Online total.</li>
+      <li><strong>Order Status Pills:</strong> Successful, Complimentary, Cancelled counts.</li>
+      <li><strong>Missing Cash Formula:</strong> <code>Opening Float + Cash Bills − Counted Closing</code>.</li>
+      <li><strong>Top / Low Items</strong> &amp; live <strong>Risk Radar</strong> summary card.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>9-Area Leakage Watch (<code>/risk-analysis</code>)</h4>
+    <p>Automatically audits existing orders, bills, expenses, and audit logs across <strong>9 theft/leakage vectors</strong>:</p>
+    <ol style="font-size:8pt; padding-left:16px;">
+      <li>Unverified / Cash Payments</li>
+      <li>Discounts Applied</li>
+      <li>Cash / Petty Expenses</li>
+      <li>Cancelled / Voided Orders</li>
+      <li>Complimentary / NC Bills</li>
+      <li>Orders / KOT Without Bill</li>
+      <li>Bill Reprints</li>
+      <li>Item Price Overrides</li>
+      <li>Partial / Waived Balances</li>
+    </ol>
+    <p style="font-size:8pt;">Click any card to read <strong>What We Noticed</strong>, <strong>Why This Matters</strong>, and <strong>What You Can Do</strong>, alongside ranked <strong>Staff Attribution</strong>.</p>
+  </div>
+</div>
+
+<h3>Report Hub (<code>/reports-hub</code>)</h3>
+<p>Searchable report directory with <strong>category filters</strong>, <strong>Star Favorites</strong> (saved per store in SQLite), and one-click <strong>CSV Export</strong>:</p>
+<ul>
+  <li><strong>KOT History &amp; Prep Duration:</strong> Order #, type, items summary, bill linkage (<em>Unbilled</em> flagged), <strong>prep duration (minutes)</strong>, and status.</li>
+  <li><strong>HSN / SAC Summary (GSTR-1):</strong> Groups sold items by HSN/SAC code (default <code>9963</code>) with Qty, Taxable Value, CGST, SGST, IGST, and Invoice Total.</li>
+  <li><strong>Food Costing Report (FCR):</strong> Theoretical recipe ingredient cost vs. actual sales value, gross margin (₹), and <strong>FCR %</strong> per dish.</li>
+  <li><strong>Bill Reprint Audit:</strong> Chronological log of every print/reprint action attributed to staff member to deter receipt reuse.</li>
+  <li><strong>Quick Launchers:</strong> Direct links to Executive Sales Dashboard, Z-Reports, Cash Variance Review, and Accounting Statements.</li>
+</ul>
+
+<h2 id="ch14"><span class="ch-num">14.</span> Discounts, Procurement, Due Bills &amp; Cash Ops</h2>
+
+<h3>A. Smart Discounts &amp; Coupons (<code>/discounts</code>)</h3>
+<p>Master-detail rule list on the left; live summary, Activate/Deactivate, Duplicate, Delete, and Coupon assignment on the right. Click <strong>Create Discount</strong> to launch the <strong>3-Step Wizard</strong>:</p>
+<ol class="steps">
+  <li><strong>Step 1 — Discount Details:</strong> Name, Type (<em>Percentage, Fixed Amount, BOGO, Flat Price</em>), Trigger (<em>Automatic</em> or <em>Coupon Required</em>), Base (<em>Add on Core</em> or <em>Add on Total</em>), and eligible channels (<em>Dine In, Takeaway, Delivery</em>).</li>
+  <li><strong>Step 2 — Amount &amp; Items:</strong> Quick presets (<code>10% / 20% / 30% / 40%</code> or custom), Scope (<em>Any Item, Specific Categories, Specific Items</em>), and optional <strong>Max Discount Cap (₹)</strong>.</li>
+  <li><strong>Step 3 — Validity:</strong> Active weekdays (Sun–Sat), optional Date Range (blank = lifetime), optional Time Window (blank = whole day), description, and T&amp;C. Save as <strong>Draft</strong> or <strong>Activate</strong> immediately.</li>
+</ol>
+
+<h3>B. Procurement &amp; Daily Stock Closing (<code>/procurement</code>)</h3>
+<ul>
+  <li><strong>Stock Closing Tracker (1–31 Heatmap):</strong> Shows monthly closing <strong>% Update Accuracy</strong> bar and a 1–31 calendar grid (Green = updated, Red = missed day, Grey = upcoming). Log daily closing quantities right below.</li>
+  <li><strong>Vendors &amp; Suppliers:</strong> Store supplier name, GSTIN, phone, address, and opening balance.</li>
+  <li><strong>Purchase Orders (PO):</strong> Create POs and convert them into Purchase Bills when stock arrives.</li>
+  <li><strong>GST Purchase Bills:</strong> Record vendor invoices with per-line <strong>CGST % / SGST % / IGST %</strong>, automatic round-off, and optional stock-receive directly into FloCafe's core <code>supplies</code> ledger (with automatic <code>supply_movements</code> audit entry).</li>
+  <li><strong>Debit Notes, Vendor Payments, Wastage Log &amp; Transfer Challans:</strong> Track purchase returns, partial/full supplier payments, spoilage reasons, and inter-kitchen stock transfers.</li>
+  <li><strong>Inventory Settings Tab:</strong> Toggle auto-consumption, below-par alerts, reverse consumption on online cancel, PO tax/MoQ rules, custom document labels, rounding mode, cess, crate weight, and physical stock audit.</li>
+</ul>
+
+<h3>C. Due Payments, Cash Denominations &amp; Sub-Orders (<code>/finance-ops</code>)</h3>
+<ul>
+  <li><strong>Cash Denomination Calculator:</strong> Enter counts for Indian notes &amp; coins (<code>₹500, ₹200, ₹100, ₹50, ₹20, ₹10, ₹5, ₹2, ₹1</code>), Opening Float, and Cash Bills. Automatically computes <code>Expected Closing</code>, <code>Counted Cash</code>, and <strong>Missing Amount</strong> (red if short, green if balanced/over) and logs history.</li>
+  <li><strong>Due Payment Ledger:</strong> Track credit/party bills (corporate lunches, regular customers). Supports <strong>partial and full settlements</strong> with method and reference log.</li>
+  <li><strong>Withdrawals &amp; Cash Top-Ups:</strong> Track Owner Withdrawals, Safe Drops, and Petty Cash Float Top-Ups separately from expenses.</li>
+  <li><strong>Sub-Order Types:</strong> Create &amp; toggle area tags (e.g., <em>AC Hall, Non-AC, Garden, Bar</em>).</li>
+</ul>
+
+<h2 id="ch15"><span class="ch-num">15.</span> Double-Entry Accounting &amp; Tally Prime XML (<code>/accounting</code>)</h2>
+<p>Unlike Petpooja's web portal (which tracks expenses and risk without full double-entry books), Naume RMS and POS includes a <strong>real balanced double-entry accounting ledger</strong> with 23 pre-seeded Indian restaurant accounts (Cash, Bank, Card/UPI Clearing, Input/Output CGST/SGST/IGST, Inventory, Payables, Receivables, Equity, Sales, Discounts, Food Cost, Gas, Salaries, Rent, Petty Cash, Wastage).</p>
+<ol class="steps">
+  <li><strong>One-Click Daily Sales Posting:</strong> Click <strong>Sync Today's POS Sales</strong>. This idempotently creates one balanced Journal Entry debiting <em>Card/UPI Clearing (1020)</em> and crediting <em>F&amp;B Sales (4000)</em>, <em>Output CGST (2100)</em>, and <em>Output SGST (2110)</em>. Running it twice on the same day never duplicates entries!</li>
+  <li><strong>Post Manual Journal Vouchers:</strong> Go to the <em>Journal Entry</em> tab, enter narration (e.g. <em>LPG cylinder refill</em>), amount, Debit account, and Credit account. The backend enforces <strong>Debit = Credit</strong> inside an atomic SQLite transaction and rejects unbalanced vouchers with HTTP <code>400</code>.</li>
+  <li><strong>Review Live Financial Statements:</strong> Switch between <strong>Trial Balance</strong> (verifies <code>Balanced</code> badge), <strong>Profit &amp; Loss</strong> (Income, Expenses, Net Profit/Loss), <strong>Balance Sheet</strong> (Assets, Liabilities, Equity incl. P&amp;L), and <strong>Chart of Accounts</strong>.</li>
+  <li><strong>Export to Tally Prime XML:</strong> Click <strong>Export Tally XML</strong> (or call <code>GET /api/suite/accounting/tally-xml</code>) to download <code>tally-vouchers.xml</code>. To import into Tally Prime: open your company → <em>Gateway of Tally → Alt+O (Import) → Transactions / Vouchers → Select <code>tally-vouchers.xml</code></em>. Share the XML + Report Hub HSN CSV directly with your CA every month for GSTR-1 &amp; GSTR-3B filing!</li>
+</ol>
+
+<!-- ============================ PART V ============================ -->
+<div class="part-banner page-break">
+  <div class="part-label">Part V</div>
+  <div class="part-title">Database Connection, Hosting Platforms &amp; Step-by-Step Deployment</div>
+</div>
+
+<h2 id="ch16"><span class="ch-num">16.</span> Database Connection, Backups &amp; Optional Cloud DB</h2>
+<h3>How the Active Database Works (SQLite <code>flo.db</code>)</h3>
+<ul>
+  <li><strong>Engine:</strong> Embedded SQLite via <code>better-sqlite3</code> (WAL mode, zero external DB server needed).</li>
+  <li><strong>Location:</strong> On local runs, <code>flo.db</code> sits in the project root (or Electron <code>userData</code> folder). In Docker/Cloud deployments, set <code>FLO_DEV_USER_DATA=/data</code> and mount a <strong>persistent volume at <code>/data</code></strong> so customer data survives container restarts &amp; upgrades!</li>
+  <li><strong>Schema Version:</strong> <code>v166</code> (125+ core FloCafe tables + 26 additive <code>pp_*</code> suite tables).</li>
+  <li><strong>Automatic Pre-Migration Safety Backups:</strong> Every schema upgrade creates a timestamped copy inside <code>backups/</code> automatically before applying forward-only migrations.</li>
+</ul>
+
+<h3>How to Connect &amp; Inspect <code>flo.db</code> Safely (Read-Only!)</h3>
+<ol class="steps">
+  <li><strong>Option 1 — DB Browser for SQLite (GUI):</strong> Download free from <code>sqlitebrowser.org</code> → <em>File → Open Database (Read-Only)</em> → select <code>flo.db</code> to inspect tables or export CSVs safely without locking writes.</li>
+  <li><strong>Option 2 — Quick Terminal Read-Only Query (Python):</strong>
+    <pre><code>python -c "import sqlite3; c=sqlite3.connect('file:flo.db?mode=ro',uri=True); print('Schema:', c.execute('PRAGMA user_version').fetchone()[0]); print('Integrity:', c.execute('PRAGMA integrity_check').fetchone()[0]); print('Bills:', c.execute('SELECT COUNT(*) FROM bills').fetchone()[0]); c.close()"</code></pre>
+  </li>
+  <li><strong>Backup &amp; Disaster Restore:</strong> Use <strong>Settings → Database / Backup</strong> inside the app (creates verified SQLite snapshots; restore automatically saves a pre-restore copy, validates integrity/schema, runs forward migrations, and invalidates stale sessions/pairing tokens). For a quick manual Windows copy while stopped:
+    <pre><code>Copy-Item .\flo.db ".\backups\flo-manual-$(Get-Date -Format yyyyMMdd-HHmm).db"</code></pre>
+    Copy <code>backups/</code> off-device daily to Google Drive, Dropbox, or an external USB drive.</li>
+</ol>
+<p class="small"><strong>Key Extended Suite Tables (Migration v166, prefix <code>pp_*</code>):</strong> <code>pp_vendors</code>, <code>pp_purchase_orders</code>, <code>pp_purchase_bills</code>, <code>pp_purchase_bill_items</code>, <code>pp_debit_notes</code>, <code>pp_vendor_payments</code>, <code>pp_wastage_logs</code>, <code>pp_transfer_challans</code>, <code>pp_daily_stock_closings</code>, <code>pp_inventory_settings</code>, <code>pp_discounts</code>, <code>pp_coupons</code>, <code>pp_sub_order_types</code>, <code>pp_due_payments</code>, <code>pp_due_settlements</code>, <code>pp_cash_denominations</code>, <code>pp_cash_transfers</code>, <code>pp_accounts</code>, <code>pp_journal_entries</code>, <code>pp_journal_lines</code>, <code>pp_product_meta</code>, <code>pp_menu_groups</code>, <code>pp_order_preferences</code>, <code>pp_feedback</code>, <code>pp_user_quick_links</code>, <code>pp_report_favorites</code>.</p>
+
+<div class="callout danger">
+  <strong class="ctitle">Why Vercel Cannot Host This Backend Directly</strong>
+  Vercel is serverless (read-only filesystem, short function timeouts, no persistent TCP sockets). FloCafe/Naume RMS and POS requires a <strong>persistent filesystem volume for SQLite (<code>flo.db</code>)</strong> plus <strong>three long-running HTTP/WebSocket servers</strong> (<code>:3001</code>, <code>:3002</code>, <code>:3003</code>). Always deploy to a <strong>container host with a persistent disk</strong> (VPS/Docker, Fly.io, or Northflank) or run locally on your store PC.
+</div>
+
+<h3>Optional Future Cloud Database: Connecting Neon Postgres (Multi-Outlet HQ Sync)</h3>
+<p><em>Note:</em> Core single-outlet billing always stays on local SQLite (offline-first). When you later build multi-outlet HQ Sync (Phase D), connect a managed <strong>Neon Postgres</strong> database:</p>
+<ol class="steps">
+  <li>Sign in at <code>console.neon.tech</code> → click <strong>Create Project</strong> → choose closest region (e.g. <em>Asia Pacific — Singapore</em>).</li>
+  <li>Click <strong>Connect</strong> → copy both URLs into your HQ sync service's <code>.env</code> (<strong>never commit them!</strong>):
+    <pre><code># App runtime (pooled via PgBouncer)
+DATABASE_URL=postgresql://&lt;user&gt;:&lt;password&gt;@&lt;endpoint&gt;-pooler.aws.neon.tech/&lt;db&gt;?sslmode=require
+# Schema migrations only (direct connection)
+DATABASE_URL_UNPOOLED=postgresql://&lt;user&gt;:&lt;password&gt;@&lt;endpoint&gt;.aws.neon.tech/&lt;db&gt;?sslmode=require</code></pre>
+  </li>
+  <li>Verify TLS (<code>sslmode=require</code>) and restrict IP access or rotate passwords from the Neon console.</li>
+</ol>
+
+<h2 id="ch17"><span class="ch-num">17.</span> Step-by-Step Deployment Guides (4 Options)</h2>
+
+<h3>Option A — Local Outlet Server + Store Wi-Fi <span class="badge badge-free">₹0 / mo · BEST FOR OFFLINE</span></h3>
+<ol class="steps">
+  <li>Install on the main billing PC (Chapter 3) and assign it a <strong>static LAN IP</strong> in your Wi-Fi router DHCP settings (e.g. <code>192.168.1.25</code>).</li>
+  <li>Allow TCP ports <code>3001</code>, <code>3002</code>, and <code>3003</code> on your <strong>Private</strong> Windows/Linux Firewall profile (never expose directly to public internet without HTTPS).</li>
+  <li>Run <code>node dev-server.js</code> on startup (Windows Task Scheduler / PM2 / systemd service).</li>
+  <li>Open <code>http://192.168.1.25:3001</code> on Cashier PCs, <code>:3002/kds-standalone</code> on Kitchen tablets, and <code>:3003/server-standalone</code> on Waiter phones.</li>
+</ol>
+
+<h3>Option B — Docker Compose on a Cloud VPS (Hostinger India / DigitalOcean BLR1) <span class="badge badge-paid">RECOMMENDED CLOUD</span></h3>
+<ol class="steps">
+  <li>Provision an <strong>Ubuntu 24.04 VPS</strong> (minimum 1 vCPU, 1–4 GB RAM; Hostinger KVM 1 India or DigitalOcean Bangalore <code>BLR1</code>).</li>
+  <li>SSH into the server, install Docker &amp; firewall basics:
+    <pre><code>sudo apt update &amp;&amp; sudo apt install -y git ufw
+curl -fsSL https://get.docker.com | sh
+sudo ufw allow OpenSSH &amp;&amp; sudo ufw allow 80,443/tcp &amp;&amp; sudo ufw enable</code></pre>
+  </li>
+  <li>Clone your GitHub repository and create the production <code>.env</code>:
+    <pre><code>git clone https://github.com/&lt;your-org&gt;/Naume-Dine-RMS-POS.git
+cd Naume-Dine-RMS-POS
+echo "JWT_SECRET=$(node -e "console.log(require('crypto').randomBytes(48).toString('hex'))" 2>/dev/null || openssl rand -hex 48)" &gt; .env</code></pre>
+  </li>
+  <li>Start the production container (the repo's <code>Dockerfile</code> &amp; <code>docker-compose.yml</code> build the static frontend, compile backend, run as non-root <code>node</code> user, and persist SQLite inside named volume <code>flocafe_data:/data</code>):
+    <pre><code>docker compose up -d --build
+docker compose ps
+curl http://127.0.0.1:3001/api/health</code></pre>
+  </li>
+  <li>Point your domain (e.g. <code>pos.yourdomain.in</code>) via <strong>Cloudflare DNS</strong> or put <strong>Caddy / Nginx + Let's Encrypt HTTPS</strong> in front of ports <code>3001</code> (main), <code>kds.yourdomain.in → 3002</code>, and <code>waiter.yourdomain.in → 3003</code>. Keep ports 3001–3003 firewalled from direct public HTTP!</li>
+  <li>Schedule a daily SQLite backup cron copying <code>/data/flo.db</code> via safe SQLite <code>.backup</code> command to off-site storage.</li>
+</ol>
+
+<h3>Option C — Fly.io (Mumbai <code>bom</code> Region — Uses Included <code>fly.toml</code>)</h3>
+<ol class="steps">
+  <li>Install Fly CLI (<code>flyctl</code>) and run <code>fly auth login</code>.</li>
+  <li>Create the app name (update <code>app = "..."</code> in <code>fly.toml</code> to a globally unique name) and create the persistent SQLite volume in Mumbai:
+    <pre><code>fly apps create &lt;your-unique-app-name&gt;
+fly volumes create flocafe_data --size 1 --region bom</code></pre>
+  </li>
+  <li>Set your secret (never put <code>JWT_SECRET</code> in <code>fly.toml</code>!):
+    <pre><code>fly secrets set JWT_SECRET="&lt;96-char-random-hex&gt;"</code></pre>
+  </li>
+  <li>Deploy:
+    <pre><code>fly deploy
+fly status
+fly logs</code></pre>
+    Fly.io automatically terminates HTTPS on ports 443/3002/3003 and mounts <code>/data</code> persistently!</li>
+</ol>
+
+<h3>Option D — Northflank Cloud (Container Platform)</h3>
+<ol class="steps">
+  <li>Sign in to Northflank (requires a payment card for account verification, even for the $0 Developer Sandbox).</li>
+  <li>Open your project → <strong>Create New Service → Combined Service</strong> → connect your GitHub repository (<code>main</code> branch).</li>
+  <li>Build type: <strong>Dockerfile</strong> (path <code>/Dockerfile</code>).</li>
+  <li>Add Ports: <code>3001</code> (HTTP public), <code>3002</code> (HTTP public KDS), <code>3003</code> (HTTP public Waiter).</li>
+  <li>Add Environment Secrets: <code>NODE_ENV=production</code>, <code>FLO_DEV_USER_DATA=/data</code>, <code>JWT_SECRET=&lt;96-char-hex&gt;</code>.</li>
+  <li>Attach a <strong>Persistent Volume</strong> (1–5 GB) mounted to <code>/data</code>, then click <strong>Create &amp; Deploy</strong>.</li>
+</ol>
+
+<div class="callout warn">
+  <strong class="ctitle">Critical GitHub Repository Hygiene &amp; Multi-Outlet Scaling</strong>
+  <strong>Multi-Outlet Setup:</strong> Deploy <strong>one isolated container + <code>/data</code> volume per outlet</strong> (keeps offline billing &amp; FY invoice series cleanly separated per GSTIN/branch). Later, link all outlets via optional Neon Postgres HQ Sync (Phase D).<br/>
+  <strong>Git Hygiene:</strong> <strong>Never commit</strong> <code>.env</code>, <code>*.db</code> / <code>flo.db*</code>, <code>backups/</code>, <code>whatsapp-auth/</code>, API keys, card details, or large local captures like <code>reference/*.zip</code> (221 MB containing real outlet HTML). Add <code>reference/</code> to <code>.gitignore</code> if you keep local audit archives inside the repo folder.
+</div>
+
+<!-- ============================ PART VI ============================ -->
+<div class="part-banner page-break">
+  <div class="part-label">Part VI</div>
+  <div class="part-title">Complete Cost Breakdown in INR (Monthly, Yearly &amp; Per-User) &amp; Appendices</div>
+</div>
+
+<h2 id="ch18"><span class="ch-num">18.</span> Complete Pricing Guide in Indian Rupees (INR)</h2>
+<p class="small"><strong>Pricing Basis (December 2026):</strong> USD conversions use the December 2026 average rate of <strong>1 USD ≈ ₹92.65</strong>. Indian domestic providers (Hostinger India, BigRock, Meta WhatsApp India) add <strong>18% GST</strong>. Foreign USD-billed providers (Fly.io, Cloudflare Registrar, Neon) bill in USD (no Indian GST on card invoice, though your bank may charge ~1–3.5% forex markup). Exact provider prices can change over time — always verify at checkout before paying.</p>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="k-val">₹0 / mo</div><div class="k-lbl">Software License Fee</div></div>
+  <div class="kpi"><div class="k-val">₹0 / user</div><div class="k-lbl">Unlimited Staff, KDS &amp; Waiters</div></div>
+  <div class="kpi"><div class="k-val">₹0 / mo</div><div class="k-lbl">Offline Local-LAN Mode</div></div>
+  <div class="kpi"><div class="k-val">~₹723–₹1,403</div><div class="k-lbl">Typical Cloud Outlet / mo</div></div>
+</div>
+
+<h3>A. Software License &amp; Per-User Fees</h3>
+<table>
+  <thead><tr><th>Item</th><th class="num">Per Month</th><th class="num">Per Year</th><th class="num">Per User / Staff</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr class="bold-row"><td>Naume RMS and POS (MIT Base + Extended Suite)</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0 (Unlimited)</td><td>Self-hosted open-source; no SaaS seat fees or forced renewals.</td></tr>
+    <tr><td>SQLite Database (<code>flo.db</code>)</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td>Embedded local DB, unlimited orders/bills/products.</td></tr>
+    <tr><td>Cloudflare DNS + Free SSL + DDoS Protection</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td>Free plan covers custom domains &amp; HTTPS certificates.</td></tr>
+    <tr><td>Google Drive / Dropbox Backups (Personal 15 GB / 2 GB)</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td>Free storage easily holds years of SQLite snapshots.</td></tr>
+  </tbody>
+</table>
+
+<h3>B. Hosting &amp; Cloud Platform Pricing (Pick One — Per Outlet / Server)</h3>
+<table>
+  <thead>
+    <tr><th>Platform &amp; Plan</th><th class="num">Base / Mo</th><th class="num">Mo (+18% GST)</th><th class="num">Year (Excl. GST)</th><th class="num">Year (+18% GST)</th><th>Per User &amp; Billing Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr class="bold-row"><td><strong>Local Outlet PC / LAN</strong></td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td>₹0/user. Electricity only; best offline reliability.</td></tr>
+    <tr><td><strong>Fly.io</strong> — <code>shared-cpu-1x</code>, 512 MB + 1 GB vol (~$4.19/mo)</td><td class="num">~₹388</td><td class="num">n/a (USD)</td><td class="num">~₹4,658</td><td class="num">n/a (USD)</td><td>Usage-billed/sec. Mumbai <code>bom</code> slightly higher than US.</td></tr>
+    <tr><td><strong>Fly.io</strong> — <code>shared-cpu-1x</code>, <strong>1 GB</strong> + 1 GB vol ($6.85/mo)*</td><td class="num">~₹635</td><td class="num">n/a (USD)</td><td class="num">~₹7,616</td><td class="num">n/a (USD)</td><td>*Matches included <code>fly.toml</code>. Dedicated IPv4 +$2 (~₹185)/mo optional.</td></tr>
+    <tr><td><strong>Northflank</strong> — Developer Sandbox (≤$20 credit)</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td>Requires Stripe card verification. PAYG after cap: ~$18.15/mo (~₹1,682) for 1 vCPU/1 GB.</td></tr>
+    <tr><td><strong>Hostinger India KVM 1</strong> (1 vCPU, 4 GB, 50 GB) — Intro**</td><td class="num">₹599</td><td class="num">₹707</td><td class="num">₹7,188</td><td class="num">₹8,482</td><td>**24-mo upfront: ₹14,376 + GST = ₹16,964 total.</td></tr>
+    <tr><td><strong>Hostinger India KVM 1</strong> — Renewal</td><td class="num">₹999</td><td class="num">₹1,179</td><td class="num">₹11,988</td><td class="num">₹14,146</td><td>Standard renewal after promo period ends.</td></tr>
+    <tr><td><strong>Hostinger India KVM 2</strong> (2 vCPU, 8 GB, 100 GB) — Intro**</td><td class="num">₹799</td><td class="num">₹943</td><td class="num">₹9,588</td><td class="num">₹11,314</td><td>**24-mo upfront: ₹19,176 + GST = ₹22,628 total.</td></tr>
+    <tr><td><strong>Hostinger India KVM 2</strong> — Renewal</td><td class="num">₹1,199</td><td class="num">₹1,415</td><td class="num">₹14,388</td><td class="num">₹16,978</td><td>Standard renewal rate.</td></tr>
+    <tr><td><strong>DigitalOcean Bangalore BLR1</strong> — 1 GB ($6/mo)</td><td class="num">~₹556</td><td class="num">~₹656</td><td class="num">~₹6,671</td><td class="num">~₹7,872</td><td>Predictable monthly cap; backups +20–30%.</td></tr>
+    <tr><td><strong>DigitalOcean Bangalore BLR1</strong> — 2 GB ($12/mo)</td><td class="num">~₹1,112</td><td class="num">~₹1,312</td><td class="num">~₹13,342</td><td class="num">~₹15,743</td><td>Recommended if hosting multiple instances.</td></tr>
+  </tbody>
+</table>
+
+<h3>C. Domain, Optional Cloud DB &amp; Messaging Add-Ons</h3>
+<table>
+  <thead>
+    <tr><th>Service / Add-On</th><th class="num">Per Month</th><th class="num">Per Year</th><th class="num">Incl. 18% GST</th><th>Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong><code>.in</code> Domain</strong> (BigRock / Hostinger India renewal)</td><td class="num">~₹75</td><td class="num">₹899</td><td class="num">₹1,061/yr (~₹88/mo)</td><td>First-year promos often ₹1–₹549. Point NS to free Cloudflare.</td></tr>
+    <tr><td><strong><code>.com</code> Domain</strong> (Cloudflare Registrar, $11.17/yr)</td><td class="num">~₹86</td><td class="num">~₹1,035</td><td class="num">n/a (USD billed)</td><td>Wholesale zero-markup renewal.</td></tr>
+    <tr><td><strong>Neon Postgres Launch</strong> (Optional Phase D HQ Sync)</td><td class="num">₹0 – ₹1,850</td><td class="num">₹0 – ₹22,200</td><td class="num">n/a (USD billed)</td><td>Usage-based: $0.106/CU-hr + $0.35/GB-mo. Sleeps when idle.</td></tr>
+    <tr><td><strong>WhatsApp Utility / Auth API</strong> (Meta India, ₹0.115/msg)</td><td class="num">₹115 / 1k msgs</td><td class="num">₹1,380</td><td class="num">₹136/mo · ₹1,628/yr</td><td>E-receipts &amp; OTPs. Per delivered message only.</td></tr>
+    <tr><td><strong>WhatsApp Marketing API</strong> (Meta India, ₹0.8631/msg)</td><td class="num">₹863 / 1k msgs</td><td class="num">₹10,357</td><td class="num">₹1,018/mo · ₹12,221/yr</td><td>Promotional campaigns. Service msgs free first 1,000/mo.</td></tr>
+    <tr><td><strong>WhatsApp BSP Platform Fee</strong> (Optional — e.g. AiSensy/Wati)</td><td class="num">₹0 – ₹2,500+</td><td class="num">₹0 – ₹30,000+</td><td class="num">+18% GST</td><td>Only needed if using a third-party inbox/chatbot UI.</td></tr>
+  </tbody>
+</table>
+
+<h3>D. Total Budget Scenarios — Monthly, Yearly &amp; Effective Per-User Cost</h3>
+<table>
+  <thead>
+    <tr><th>Scenario</th><th class="num">Total / Mo</th><th class="num">Total / Year</th><th class="num">÷ 5 Staff</th><th class="num">÷ 15 Staff</th><th class="num">÷ 30 Staff</th></tr>
+  </thead>
+  <tbody>
+    <tr class="bold-row"><td><strong>S1. Offline Local Single Outlet</strong> (PC + LAN)</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td></tr>
+    <tr><td><strong>S2. Budget Cloud</strong> (Fly.io 1 GB + <code>.in</code> domain, no WA)</td><td class="num">~₹723</td><td class="num">~₹8,676</td><td class="num">₹145</td><td class="num">₹48</td><td class="num">₹24</td></tr>
+    <tr><td><strong>S3. Recommended VPS — Intro</strong> (KVM 1 + <code>.in</code> + 1k WA)</td><td class="num">~₹931</td><td class="num">~₹11,172</td><td class="num">₹186</td><td class="num">₹62</td><td class="num">₹31</td></tr>
+    <tr><td><strong>S3. Recommended VPS — Renewal</strong> (KVM 1 + <code>.in</code> + 1k WA)</td><td class="num">~₹1,403</td><td class="num">~₹16,836</td><td class="num">₹281</td><td class="num">₹94</td><td class="num">₹47</td></tr>
+    <tr><td><strong>S4. Multi-Outlet Growth — Intro</strong> (KVM 2 + Neon $10 + 3k WA)</td><td class="num">~₹2,364</td><td class="num">~₹28,368</td><td class="num">₹473</td><td class="num">₹158</td><td class="num">₹79</td></tr>
+    <tr><td><strong>S4. Multi-Outlet Growth — Renewal</strong> (KVM 2 + Neon $10 + 3k WA)</td><td class="num">~₹2,836</td><td class="num">~₹34,032</td><td class="num">₹567</td><td class="num">₹189</td><td class="num">₹95</td></tr>
+  </tbody>
+</table>
+<p class="small"><em>Note: Commercial POS software typically charges ₹10,000–₹20,000+ per outlet/year <strong>plus</strong> extra add-on fees for Inventory, Finance, Analytics, and KDS. Self-hosting Naume RMS and POS saves substantially at 100% ownership and unlimited users.</em></p>
+
+<h3>E. One-Time Outlet Hardware Cost Estimate (India, Approx.)</h3>
+<table>
+  <thead><tr><th>Hardware Item</th><th class="num">Est. Price (INR)</th><th>Recommendation</th></tr></thead>
+  <tbody>
+    <tr><td>80mm Thermal Printer (USB + LAN + Bluetooth, auto-cutter)</td><td class="num">₹6,500 – ₹12,500</td><td>Buy 1 for Billing Counter + 1 LAN printer for Kitchen (optional if using KDS).</td></tr>
+    <tr><td>80mm Portable Bluetooth Printer (delivery / tableside)</td><td class="num">₹4,500 – ₹8,900</td><td>Optional for outdoor/food-truck billing.</td></tr>
+    <tr><td>Thermal Paper Rolls (80mm × 50m, box of 50)</td><td class="num">₹2,000 – ₹3,500</td><td>Consumable (lasts ~2–4 months for a busy cafe).</td></tr>
+    <tr><td>RJ11 Steel Cash Drawer (5-note / 8-coin)</td><td class="num">₹2,500 – ₹4,500</td><td>Plugs directly into thermal printer kick-out port.</td></tr>
+    <tr><td>Kitchen Display Tablet (10" Android) + Wall Mount</td><td class="num">₹10,000 – ₹18,000</td><td>Replaces paper KOT rolls and tracks prep duration live!</td></tr>
+    <tr><td>POS Counter Laptop / PC (8 GB RAM, SSD) + 600VA UPS</td><td class="num">₹25,000 – ₹45,000</td><td>Existing PC/laptop works fine to start.</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================ APPENDICES ============================ -->
+<h2 id="appA" class="page-break"><span class="ch-num">Appendix A.</span> Complete Route, Port &amp; API Reference</h2>
+<table>
+  <thead><tr><th style="width:28%">Route / Endpoint</th><th style="width:12%">Tier</th><th style="width:60%">Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>/pos</code>, <code>/orders</code>, <code>/channel-orders</code>, <code>/drive-through</code></td><td><span class="badge badge-core">CORE</span></td><td>Counter billing, order history, online inbox, drive-through queue.</td></tr>
+    <tr><td><code>/tables</code>, <code>/kds</code>, <code>:3002/kds-standalone</code>, <code>:3003/server-standalone</code></td><td><span class="badge badge-core">CORE</span></td><td>Floor plan, live kitchen board, standalone KDS &amp; Waiter apps.</td></tr>
+    <tr><td><code>/products</code>, <code>/addon-groups</code>, <code>/inventory</code>, <code>/expenses</code></td><td><span class="badge badge-core">CORE</span></td><td>Menu, modifiers, supplies/recipes, expenses &amp; categories.</td></tr>
+    <tr><td><code>/dashboard</code>, <code>/my-reports</code>, <code>/staff-comparison</code>, <code>/variance-review</code></td><td><span class="badge badge-core">CORE</span></td><td>Core KPIs, CSV/XLSX/PDF exports, shift reports, register variances.</td></tr>
+    <tr><td><code>/customers</code>, <code>/whatsapp</code>, <code>/staff</code>, <code>/audit</code>, <code>/settings</code></td><td><span class="badge badge-core">CORE</span></td><td>CRM/loyalty, WhatsApp, RBAC staff, audit trail, GST/printer/backup settings.</td></tr>
+    <tr><td><code>/print-test</code>, <code>/support</code></td><td><span class="badge badge-core">CORE</span></td><td>Printer diagnostics &amp; support ticket utilities.</td></tr>
+    <tr><td><code>/insights</code> → <code>GET /api/suite/insights</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>Sales Statistics SVG charts, tender mix, Missing Cash, Top/Low items.</td></tr>
+    <tr><td><code>/risk-analysis</code> → <code>GET /api/suite/risk-analysis</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>9-Area Leakage Watch &amp; staff attribution.</td></tr>
+    <tr><td><code>/reports-hub</code> → <code>/api/suite/reports/*</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>Star favorites, KOT History, HSN/SAC GSTR-1, FCR, Reprint Audit, CSV.</td></tr>
+    <tr><td><code>/discounts</code> → <code>/api/suite/discounts/*</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>3-step Discount Wizard, duplicate/toggle, Coupon codes.</td></tr>
+    <tr><td><code>/procurement</code> → <code>/api/suite/procurement/*</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>1–31 stock heatmap, Vendors, POs, GST Purchase Bills, Debit Notes, Wastage, Transfers, Inventory Rules.</td></tr>
+    <tr><td><code>/finance-ops</code> → <code>/api/suite/finance-ops/*</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>Due Payments &amp; settlements, Cash Denominations, Withdrawals/Top-Ups, Sub-Order Types.</td></tr>
+    <tr><td><code>/accounting</code> → <code>/api/suite/accounting/*</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>COA, balanced journals, POS sales sync, Trial Balance, P&amp;L, Balance Sheet, Tally XML.</td></tr>
+    <tr><td><code>/branding</code> → <code>/api/suite/extras/branding</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>Upload Client Logo (PNG/JPG/WebP/URL), Client Name &amp; Software Name (shown in sidebar &amp; dashboards).</td></tr>
+    <tr><td><code>/menu-extras</code> → <code>/api/suite/extras/*</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>Short codes, billing flags, Menu Groupings, Order Prefs, masked Feedback, 5-slot Quick Links.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="appB"><span class="ch-num">Appendix B.</span> Troubleshooting &amp; Maintenance Checklists</h2>
+<table>
+  <thead><tr><th style="width:28%">Symptom / Error</th><th style="width:72%">Exact Fix</th></tr></thead>
+  <tbody>
+    <tr><td><code>EADDRINUSE</code> on 3001/3002/3003</td><td>Run <code>npm run clean</code> to kill leftover Node processes, then restart <code>node dev-server.js</code>.</td></tr>
+    <tr><td>Standalone KDS: <em>"Could not reach the server"</em></td><td>Ensure you open <code>http://&lt;HOST-IP&gt;:3002/kds-standalone</code> (not <code>/auth/login</code>; current build auto-redirects <code>/auth/login</code>). Check firewall permits TCP 3002 on Private Wi-Fi.</td></tr>
+    <tr><td><code>better-sqlite3</code> compile fail on Windows</td><td>Always run <code>npm ci --ignore-scripts --no-audit --no-fund</code> so it uses the shipped prebuilt N-API binary.</td></tr>
+    <tr><td>Forgot Staff PIN or Password</td><td>Owner logs in → <strong>Staff</strong> (<code>/staff</code>) → reset that user's password or PIN. For Owner recovery, use the app's recovery flow or configured backup.</td></tr>
+    <tr><td>Thermal Printer prints blank / garbage</td><td>Check 80mm vs 58mm paper width in Settings → Printers, confirm ESC/POS driver mode (not generic graphics), and verify LAN IP port <code>9100</code>.</td></tr>
+    <tr><td>Journal Voucher rejected (HTTP 400)</td><td>Verify <strong>Total Debit equals Total Credit</strong>. Unbalanced vouchers are blocked intentionally to keep Trial Balance accurate.</td></tr>
+    <tr><td>6th Quick Link rejected</td><td>Pinned sidebar Quick Links are capped at <strong>5 per user</strong>. Unpin an unused shortcut in <code>/menu-extras</code> → Quick Links.</td></tr>
+  </tbody>
+</table>
+
+<div class="grid-2">
+  <div class="card">
+    <h4>Weekly Owner Review</h4>
+    <ul class="checklist">
+      <li>Check <strong>Leakage Watch</strong> (<code>/risk-analysis</code>) for high-severity spikes.</li>
+      <li>Review <strong>Food Costing (FCR)</strong> &amp; low-performing items.</li>
+      <li>Reconcile Due Payments &amp; unpaid Vendor Purchase Bills.</li>
+      <li>Verify off-device backup file exists &amp; opens cleanly.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>Monthly Accounting &amp; GST Close</h4>
+    <ul class="checklist">
+      <li>Verify <strong>Trial Balance</strong> shows <em>Balanced</em> and P&amp;L looks clean.</li>
+      <li>Export <strong>Tally Prime XML</strong> (<code>/accounting</code>) for your CA.</li>
+      <li>Export <strong>HSN / SAC Summary CSV</strong> (<code>/reports-hub</code>) for GSTR-1/3B.</li>
+      <li>Check <strong>Stock Closing %</strong> heatmap and waste totals.</li>
+    </ul>
+  </div>
+</div>
+
+<h2 id="appC"><span class="ch-num">Appendix C.</span> Security, Licensing &amp; Rebranding Checklist</h2>
+<ul>
+  <li><strong>Commercial Use &amp; MIT License:</strong> <em>FreeOpenSourcePOS/FloCafe</em> is licensed under the permissive <strong>MIT License</strong> — you may legally modify, rebrand, deploy internally, or sell commercially, provided you retain the original copyright and MIT license notice.</li>
+  <li><strong>Important Transitive Dependency Catch (WhatsApp):</strong> The optional <code>@whiskeysockets/baileys</code> WhatsApp client pulls in <strong><code>libsignal@6.0.0</code> (GPL-3.0)</strong>. If you ever redistribute closed-source desktop binaries commercially, remove/replace Baileys with the official <strong>Meta WhatsApp Cloud API</strong> (plain HTTPS, zero GPL dependency).</li>
+  <li><strong>Secrets &amp; Privacy:</strong> Rotate <code>JWT_SECRET</code> if ever exposed; keep <code>.env</code>, <code>flo.db*</code>, <code>backups/</code>, and real customer exports out of Git; rely on masked phone displays in Feedback lists.</li>
+  <li><strong>White-Label Rebranding (When Logo &amp; Final Brand Name Are Ready):</strong>
+    <ul class="checklist">
+      <li>Replace app icon/logo files and sidebar/header brand mark.</li>
+      <li>Update display names in <code>package.json</code>, frontend metadata, and <code>manual-source.html</code> (then regenerate PDF).</li>
+      <li>Set company GSTIN, legal address, FSSAI, support email/phone, and receipt footer in Settings.</li>
+      <li>Keep the original MIT <code>LICENSE</code> file intact.</li>
+    </ul>
+  </li>
+</ul>
+
+<div class="callout ok" style="margin-top:16px;">
+  <strong class="ctitle">Manual Verification Stamp</strong>
+  Generated from live workspace code &amp; verified facts — Schema <code>v166</code>, Backend API <code>:3001</code>, KDS <code>:3002</code>, Waiter App <code>:3003</code>, India GST Pack <code>community-india@1.0.0</code>, compact FY invoice series <code>INV-2627-0001</code>, all 8 Extended Suite modules tested &amp; returning <code>200 OK</code>, and December 2026 INR pricing verified at <code>1 USD ≈ ₹92.65</code>.
+</div>
+
+</body>
+</html>

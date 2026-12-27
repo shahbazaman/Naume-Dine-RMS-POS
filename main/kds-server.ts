@@ -1086,12 +1086,12 @@ export function startKdsServer(): Promise<void> {
         });
       }
 
-      app.use(express.static(staticDir, { dotfiles: 'allow', index: false }));
-
-      // Redirect root to standalone KDS
-      app.get('/', (_req: Request, res: Response) => {
-        res.redirect('/kds-standalone');
+      app.use((req: Request, res: Response, next: NextFunction) => {
+        if (/^\/auth\/login(\/|$)/.test(req.path)) return res.redirect('/kds-standalone');
+        next();
       });
+      app.use(express.static(staticDir, { dotfiles: 'allow', index: false }));
+      app.get('/', (_req: Request, res: Response) => res.redirect('/kds-standalone'));
 
       // SPA fallback - serve the standalone KDS for any unmatched routes
       app.get('/*splat', staticRouteRateLimit(), (req: Request, res: Response) => {

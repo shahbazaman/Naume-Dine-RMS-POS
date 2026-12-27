@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/auth';
 import api from '@/lib/api';
+import { ClientBrandHeader } from '@/components/suite/ClientBrandHeader';
 import {
   ArrowDownRight,
   ArrowRight,
@@ -809,6 +810,7 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-full bg-background p-4 sm:p-6 lg:p-7">
+      <ClientBrandHeader showEditLink />
       <div className="mb-7 flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">

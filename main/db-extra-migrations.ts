@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3';
 import { createAuditLogCategorySeverityIndex } from './services/audit-schema';
+import { petpoojaSuiteTables } from './db-petpooja-suite-migration';
 
 /** Undo ledger for supplies and recipes CSV imports (migration 143). */
 export function csvBatches(db: Database.Database): void {
@@ -702,5 +703,16 @@ export function migration150To165(getDb: () => Database.Database): Entry[] {
   return [
     ...migration150To164(getDb),
     { version: 165, name: 'add_product_hsn_code', up: () => productHsnCode(getDb()) },
+  ];
+}
+
+export function migration150To166(getDb: () => Database.Database): Entry[] {
+  return [
+    ...migration150To165(getDb),
+    {
+      version: 166,
+      name: 'add_petpooja_suite_modules',
+      up: () => petpoojaSuiteTables(getDb()),
+    },
   ];
 }
