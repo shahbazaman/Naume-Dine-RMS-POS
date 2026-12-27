@@ -17,7 +17,7 @@ COPY main ./main
 COPY shared ./shared
 COPY scripts ./scripts
 COPY frontend ./frontend
-RUN rm -rf frontend/e2e && npm run build && npm run build:frontend
+RUN rm -rf frontend/e2e frontend/playwright*.config.ts && npm run build && npm run build:frontend
 
 FROM node:22-bookworm-slim AS runner
 WORKDIR /app
