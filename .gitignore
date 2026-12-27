@@ -53,3 +53,5 @@ data/*/screenshots/
 
 # Local third-party reference archives (large HTML/PII) — NEVER commit
 reference/
+# Local per-branch Cloudflare tunnel name
+cloudflared-tunnel.txt
