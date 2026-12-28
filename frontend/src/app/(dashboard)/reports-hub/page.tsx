@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Star, Search, FileSpreadsheet, ExternalLink } from 'lucide-react';
 import api from '@/lib/api';
@@ -81,6 +81,9 @@ export default function ReportsHubPage() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [activeReport, setActiveReport] = useState<LiveReportKey>('kot-history');
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const reportRef = useRef<HTMLDivElement>(null);
 
   const loadFavorites = useCallback(async () => {
     try {
@@ -92,11 +95,16 @@ export default function ReportsHubPage() {
   }, []);
 
   const loadReport = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
     try {
       const res = await api.get(`/suite/reports/${activeReport}?preset=${preset}`);
       setRows(res.data.rows || []);
     } catch {
       setRows([]);
+      setLoadError('Could not load this report. Please try again.');
+    } finally {
+      setLoading(false);
     }
   }, [activeReport, preset]);
 
@@ -247,7 +255,10 @@ export default function ReportsHubPage() {
                       <Button
                         size="sm"
                         variant={isSelected ? 'default' : 'outline'}
-                        onClick={() => setActiveReport(card.key as LiveReportKey)}
+                        onClick={() => {
+                          setActiveReport(card.key as LiveReportKey);
+                          reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }}
                       >
                         {isSelected ? 'Viewing' : 'View Report'}
                       </Button>
@@ -258,125 +269,133 @@ export default function ReportsHubPage() {
             })}
           </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base">
-                {CATALOG.find((c) => c.key === activeReport)?.title}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="overflow-x-auto">
-              {rows.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted-foreground">
-                  No records found for this date range.
-                </p>
-              ) : (
-                <table className="w-full min-w-[560px] text-left text-sm">
-                  <thead className="border-b border-border bg-muted/50 text-xs uppercase text-muted-foreground">
-                    <tr>
-                      {activeReport === 'kot-history' && (
-                        <>
-                          <th className="p-2.5">Order</th>
-                          <th className="p-2.5">Type</th>
-                          <th className="p-2.5">Items</th>
-                          <th className="p-2.5">Bill</th>
-                          <th className="p-2.5">Duration</th>
-                          <th className="p-2.5">Status</th>
-                        </>
-                      )}
-                      {activeReport === 'hsn-summary' && (
-                        <>
-                          <th className="p-2.5">HSN/SAC</th>
-                          <th className="p-2.5">Qty</th>
-                          <th className="p-2.5">Taxable</th>
-                          <th className="p-2.5">CGST</th>
-                          <th className="p-2.5">SGST</th>
-                          <th className="p-2.5">Invoice Total</th>
-                        </>
-                      )}
-                      {activeReport === 'fcr' && (
-                        <>
-                          <th className="p-2.5">Item</th>
-                          <th className="p-2.5">Qty</th>
-                          <th className="p-2.5">Sales</th>
-                          <th className="p-2.5">Recipe Cost</th>
-                          <th className="p-2.5">Margin</th>
-                          <th className="p-2.5">FCR %</th>
-                        </>
-                      )}
-                      {activeReport === 'reprint-audit' && (
-                        <>
-                          <th className="p-2.5">Order ID</th>
-                          <th className="p-2.5">Action</th>
-                          <th className="p-2.5">Staff</th>
-                          <th className="p-2.5">Timestamp</th>
-                        </>
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {rows.map((r, i) => (
-                      <tr key={String(r.id || r.hsnCode || r.itemName || i)}>
+          <div ref={reportRef} className="scroll-mt-4">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">
+                  {CATALOG.find((c) => c.key === activeReport)?.title}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="overflow-x-auto">
+                {loading ? (
+                  <p className="py-6 text-center text-sm text-muted-foreground">
+                    Loading report...
+                  </p>
+                ) : loadError ? (
+                  <p className="py-6 text-center text-sm text-destructive">{loadError}</p>
+                ) : rows.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-muted-foreground">
+                    No records found for this date range.
+                  </p>
+                ) : (
+                  <table className="w-full min-w-[560px] text-left text-sm">
+                    <thead className="border-b border-border bg-muted/50 text-xs uppercase text-muted-foreground">
+                      <tr>
                         {activeReport === 'kot-history' && (
                           <>
-                            <td className="p-2.5 font-medium">{String(r.orderNumber || r.id)}</td>
-                            <td className="p-2.5 capitalize">{String(r.type || '')}</td>
-                            <td className="max-w-[240px] truncate p-2.5 text-xs">
-                              {String(r.itemsSummary || '-')}
-                            </td>
-                            <td className="p-2.5">
-                              {r.billNumber ? String(r.billNumber) : 'Unbilled'}
-                            </td>
-                            <td className="p-2.5">
-                              {r.durationMin != null ? `${r.durationMin} min` : '—'}
-                            </td>
-                            <td className="p-2.5 capitalize">{String(r.status || '')}</td>
+                            <th className="p-2.5">Order</th>
+                            <th className="p-2.5">Type</th>
+                            <th className="p-2.5">Items</th>
+                            <th className="p-2.5">Bill</th>
+                            <th className="p-2.5">Duration</th>
+                            <th className="p-2.5">Status</th>
                           </>
                         )}
                         {activeReport === 'hsn-summary' && (
                           <>
-                            <td className="p-2.5 font-mono font-medium">{String(r.hsnCode)}</td>
-                            <td className="p-2.5 tabular-nums">{String(r.totalQty)}</td>
-                            <td className="p-2.5 tabular-nums">
-                              {formatInr(Number(r.taxableValue))}
-                            </td>
-                            <td className="p-2.5 tabular-nums">{formatInr(Number(r.cgst))}</td>
-                            <td className="p-2.5 tabular-nums">{formatInr(Number(r.sgst))}</td>
-                            <td className="p-2.5 font-semibold tabular-nums">
-                              {formatInr(Number(r.invoiceValue))}
-                            </td>
+                            <th className="p-2.5">HSN/SAC</th>
+                            <th className="p-2.5">Qty</th>
+                            <th className="p-2.5">Taxable</th>
+                            <th className="p-2.5">CGST</th>
+                            <th className="p-2.5">SGST</th>
+                            <th className="p-2.5">Invoice Total</th>
                           </>
                         )}
                         {activeReport === 'fcr' && (
                           <>
-                            <td className="p-2.5 font-medium">{String(r.itemName)}</td>
-                            <td className="p-2.5 tabular-nums">{String(r.qtySold)}</td>
-                            <td className="p-2.5 tabular-nums">
-                              {formatInr(Number(r.salesValue))}
-                            </td>
-                            <td className="p-2.5 tabular-nums">
-                              {formatInr(Number(r.theoreticalCost))}
-                            </td>
-                            <td className="p-2.5 tabular-nums">{formatInr(Number(r.margin))}</td>
-                            <td className="p-2.5 font-semibold tabular-nums">
-                              {String(r.foodCostPct)}%
-                            </td>
+                            <th className="p-2.5">Item</th>
+                            <th className="p-2.5">Qty</th>
+                            <th className="p-2.5">Sales</th>
+                            <th className="p-2.5">Recipe Cost</th>
+                            <th className="p-2.5">Margin</th>
+                            <th className="p-2.5">FCR %</th>
                           </>
                         )}
                         {activeReport === 'reprint-audit' && (
                           <>
-                            <td className="p-2.5 font-mono text-xs">{String(r.orderId || '')}</td>
-                            <td className="p-2.5">{String(r.action || '')}</td>
-                            <td className="p-2.5">{String(r.actorName || '')}</td>
-                            <td className="p-2.5 text-xs">{String(r.createdAt || '')}</td>
+                            <th className="p-2.5">Order ID</th>
+                            <th className="p-2.5">Action</th>
+                            <th className="p-2.5">Staff</th>
+                            <th className="p-2.5">Timestamp</th>
                           </>
                         )}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </CardContent>
-          </Card>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {rows.map((r, i) => (
+                        <tr key={String(r.id || r.hsnCode || r.itemName || i)}>
+                          {activeReport === 'kot-history' && (
+                            <>
+                              <td className="p-2.5 font-medium">{String(r.orderNumber || r.id)}</td>
+                              <td className="p-2.5 capitalize">{String(r.type || '')}</td>
+                              <td className="max-w-[240px] truncate p-2.5 text-xs">
+                                {String(r.itemsSummary || '-')}
+                              </td>
+                              <td className="p-2.5">
+                                {r.billNumber ? String(r.billNumber) : 'Unbilled'}
+                              </td>
+                              <td className="p-2.5">
+                                {r.durationMin != null ? `${r.durationMin} min` : '—'}
+                              </td>
+                              <td className="p-2.5 capitalize">{String(r.status || '')}</td>
+                            </>
+                          )}
+                          {activeReport === 'hsn-summary' && (
+                            <>
+                              <td className="p-2.5 font-mono font-medium">{String(r.hsnCode)}</td>
+                              <td className="p-2.5 tabular-nums">{String(r.totalQty)}</td>
+                              <td className="p-2.5 tabular-nums">
+                                {formatInr(Number(r.taxableValue))}
+                              </td>
+                              <td className="p-2.5 tabular-nums">{formatInr(Number(r.cgst))}</td>
+                              <td className="p-2.5 tabular-nums">{formatInr(Number(r.sgst))}</td>
+                              <td className="p-2.5 font-semibold tabular-nums">
+                                {formatInr(Number(r.invoiceValue))}
+                              </td>
+                            </>
+                          )}
+                          {activeReport === 'fcr' && (
+                            <>
+                              <td className="p-2.5 font-medium">{String(r.itemName)}</td>
+                              <td className="p-2.5 tabular-nums">{String(r.qtySold)}</td>
+                              <td className="p-2.5 tabular-nums">
+                                {formatInr(Number(r.salesValue))}
+                              </td>
+                              <td className="p-2.5 tabular-nums">
+                                {formatInr(Number(r.theoreticalCost))}
+                              </td>
+                              <td className="p-2.5 tabular-nums">{formatInr(Number(r.margin))}</td>
+                              <td className="p-2.5 font-semibold tabular-nums">
+                                {String(r.foodCostPct)}%
+                              </td>
+                            </>
+                          )}
+                          {activeReport === 'reprint-audit' && (
+                            <>
+                              <td className="p-2.5 font-mono text-xs">{String(r.orderId || '')}</td>
+                              <td className="p-2.5">{String(r.action || '')}</td>
+                              <td className="p-2.5">{String(r.actorName || '')}</td>
+                              <td className="p-2.5 text-xs">{String(r.createdAt || '')}</td>
+                            </>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </div>

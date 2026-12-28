@@ -90,6 +90,11 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
     next();
     return;
   }
+  // Public read-only digital QR menu (no customer data, no secrets). Exact GET path only.
+  if (req.method === 'GET' && reqPath === '/api/qr-menu/public') {
+    next();
+    return;
+  }
   // Paired display devices authenticate with their own scoped token in the handler.
   // Exact path and method, so no lookalike path can skip auth.
   if (req.method === 'GET' && reqPath === '/api/customer-display/feed') {

@@ -59,5 +59,6 @@ cloudflared-tunnel.txt
 secure-network/
 # Local runtime credentials & markers — NEVER commit
 connect-credential.bin
+connect-keys.bin
 google-drive-installation.marker
 partner-credentials.enc

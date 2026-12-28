@@ -21,6 +21,7 @@ import {
 } from '@/lib/printer/menu-web-print';
 import { SettingsSectionCard, SettingsSectionHeader } from './SettingsSectionCard';
 import { SettingsTabShell } from './SettingsTabShell';
+import { SelfHostedQrMenuCard } from './SelfHostedQrMenuCard';
 
 type Preferences = {
   template: MenuTemplate;
@@ -345,6 +346,7 @@ export function QrMenuSettingsTab({
   if (!status.connected)
     return (
       <SettingsTabShell>
+        <SelfHostedQrMenuCard />
         <SettingsSectionCard data-setting-section="qr-menu-publish" data-tour="settings-qr-publish">
           <SettingsSectionHeader
             title={t('title')}
@@ -362,6 +364,7 @@ export function QrMenuSettingsTab({
 
   return (
     <SettingsTabShell>
+      <SelfHostedQrMenuCard />
       {status.published && (
         <SettingsSectionCard as="section">
           <div className="flex flex-col gap-5 md:flex-row">

@@ -170,12 +170,20 @@ export default function ModernOpsPage() {
             </Button>
           ))}
         </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/token-display" target="_blank">
-            <Tv className="size-4 me-1.5" />
-            Open Token TV Screen
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href="/qr-menu" target="_blank">
+              <QrCode className="size-4 me-1.5" />
+              Open QR Menu
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/token-display" target="_blank">
+              <Tv className="size-4 me-1.5" />
+              Open Token TV Screen
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {tab === 'upi' && (

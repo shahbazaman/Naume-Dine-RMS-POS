@@ -780,9 +780,11 @@ export default function BranchesPage() {
                   Read-Only Report Key
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Generate a key on <strong>Branch 2</strong>, then paste Branch 2&apos;s HTTPS URL
-                  and key into <strong>Branch 1</strong> so the admin can view combined reports from
-                  one login. Zero customer phone numbers or passwords are ever shared.
+                  Generate a key on <strong>Branch 2</strong>, then paste Branch 2&apos;s{' '}
+                  <strong>free Tailscale Funnel HTTPS URL</strong> (e.g.{' '}
+                  <code>https://branch2.tailxxxx.ts.net</code>) and key into{' '}
+                  <strong>Branch 1</strong> to view combined reports from one dashboard (₹0/mo, no
+                  domain needed). Zero customer phone numbers or passwords are ever shared.
                 </p>
                 <p className="text-xs">
                   Status:{' '}
@@ -860,7 +862,7 @@ export default function BranchesPage() {
                 <Input
                   value={newUrl}
                   onChange={(e) => setNewUrl(e.target.value)}
-                  placeholder="Branch HTTPS URL (e.g. https://branch2.example.com)"
+                  placeholder="HTTPS / Tailscale URL (e.g. https://branch2.tailxxxx.ts.net)"
                   disabled={!canManage}
                 />
                 <Input

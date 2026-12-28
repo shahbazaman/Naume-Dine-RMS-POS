@@ -85,6 +85,7 @@ import { suiteExtrasRoutes } from './suite-extras';
 import { suiteBranchesRoutes } from './suite-branches';
 import { suiteImportRoutes } from './suite-import';
 import { suiteModernRoutes } from './suite-modern';
+import { publicQrMenuRoutes } from './public-qr-menu';
 
 const inlineCustomerLookupRateLimit = expressRateLimit({
   windowMs: 60 * 1000,
@@ -173,6 +174,7 @@ export function registerRoutes(app: Express): void {
   app.use('/api/suite/branches', suiteBranchesRoutes);
   app.use('/api/suite/import', suiteImportRoutes);
   app.use('/api/suite/modern', suiteModernRoutes);
+  app.use('/api/qr-menu', publicQrMenuRoutes);
   app.use('/api/kds', kdsRoutes);
   app.use('/api/customer-display', customerDisplayFeedRoutes);
   app.use('/api/kds-info', kdsInfoRoutes);

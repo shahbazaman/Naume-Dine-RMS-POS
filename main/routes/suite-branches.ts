@@ -1,11 +1,18 @@
 import { Router, Request, Response } from 'express';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import * as dns from 'node:dns';
 import * as http from 'node:http';
 import * as https from 'node:https';
+import * as net from 'node:net';
 import expressRateLimit from 'express-rate-limit';
 import { getDatabase, getSettingValue } from '../db';
 import { requirePermission } from '../services/authorization';
-import { OutboundUrlError, parseOutboundUrl, publicLookup } from '../security/outbound-url';
+import {
+  isPublicAddress,
+  OutboundUrlError,
+  parseOutboundUrl,
+  publicLookup,
+} from '../security/outbound-url';
 import { suiteNowIso } from './suite-shared';
 
 export const suiteBranchesRoutes = Router();
@@ -324,6 +331,54 @@ export function buildLocalSnapshot(range: {
   };
 }
 
+function isTailscaleCgnatAddress(address: string): boolean {
+  const family = net.isIP(address);
+  if (family === 4) {
+    const parts = address.split('.').map(Number);
+    return parts.length === 4 && parts[0] === 100 && parts[1] >= 64 && parts[1] <= 127;
+  }
+  if (family === 6) {
+    return address.toLowerCase().startsWith('fd7a:115c:a1e0:');
+  }
+  return false;
+}
+
+function isTailscaleHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/\.$/, '');
+  return host.endsWith('.ts.net');
+}
+
+/** Allow public IPs for any host; for Tailscale *.ts.net also allow Tailscale CGNAT (100.64.0.0/10). */
+const branchLookup: net.LookupFunction = (hostname, options, cb) => {
+  if (!isTailscaleHost(hostname)) {
+    return publicLookup(hostname, options, cb);
+  }
+  const wantAll = Boolean(
+    options && typeof options === 'object' && (options as dns.LookupAllOptions).all,
+  );
+  dns.lookup(hostname, { all: true }, (err, addresses) => {
+    if (err) return (cb as (e: NodeJS.ErrnoException | null) => void)(err);
+    const list = Array.isArray(addresses) ? addresses : [];
+    const allowed = list.filter(
+      (entry) => isPublicAddress(entry.address) || isTailscaleCgnatAddress(entry.address),
+    );
+    if (allowed.length === 0) {
+      return (cb as (e: NodeJS.ErrnoException | null) => void)(
+        new OutboundUrlError('Tailscale address resolved to an unexpected private network'),
+      );
+    }
+    if (wantAll) {
+      (cb as (e: NodeJS.ErrnoException | null, a: dns.LookupAddress[]) => void)(null, allowed);
+    } else {
+      (cb as (e: NodeJS.ErrnoException | null, a: string, f: number) => void)(
+        null,
+        allowed[0].address,
+        allowed[0].family,
+      );
+    }
+  });
+};
+
 function normalizeBranchBaseUrl(raw: unknown): string {
   const isDev = process.env.NODE_ENV !== 'production';
   const parsed = parseOutboundUrl(raw, isDev);
@@ -354,7 +409,7 @@ function fetchRemoteSnapshot(
         method: 'GET',
         headers: { 'x-branch-key': branch.apiKey, Accept: 'application/json' },
         timeout: FETCH_TIMEOUT_MS,
-        lookup: target.protocol === 'https:' ? publicLookup : undefined,
+        lookup: target.protocol === 'https:' ? branchLookup : undefined,
       },
       (resp) => {
         let size = 0;

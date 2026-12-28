@@ -1362,6 +1362,50 @@ fly logs</code></pre>
   </tbody>
 </table>
 
+<h2 id="ch23"><span class="ch-num">Chapter 23.</span> Report Hub, Free Multi-Branch (Tailscale), Self-Hosted QR Menu &amp; Modern Ops</h2>
+<p class="lead">Everything in this chapter runs at <strong>₹0/month</strong> with zero paid cloud services, zero Google Drive dependency, and zero domain cost.</p>
+
+<h3>23.1 Report Hub (<code>/reports-hub</code>)</h3>
+<ul>
+  <li>Open <strong>Report Hub</strong> from the sidebar to view <strong>KOT History &amp; Prep Duration</strong>, <strong>HSN / SAC Summary (GSTR-1)</strong>, <strong>Food Costing Report (FCR)</strong>, and <strong>Bill Reprint Audit</strong>.</li>
+  <li>Select a date range preset (<em>Today</em>, <em>Last 7 Days</em>, <em>Last 30 Days</em>, <em>This Month</em>) and click <strong>View Report</strong>. The page smoothly scrolls directly to the live report table with loading and error states.</li>
+  <li>Click <strong>Star</strong> to favorite frequently used reports and <strong>Export CSV</strong> to download spreadsheets for your CA.</li>
+</ul>
+
+<h3>23.2 Multi-Branch Admin Reports via Free Tailscale URLs (<code>/branches</code>)</h3>
+<ul>
+  <li>Link <strong>unlimited store branches for ₹0/month</strong> — all branch sales, orders, UPI/Cash/Card splits, expenses, net estimates, and top-selling items roll up into <strong>one combined Admin Dashboard</strong> with a comparison chart and CSV export.</li>
+  <li><strong>How to connect each branch using Tailscale Funnel (no domain required):</strong>
+    <ol>
+      <li>Install Tailscale on each branch PC and enable Funnel for port <code>3001</code> so each shop gets its own permanent HTTPS URL (for example: <code>https://branch1.tailXXXX.ts.net</code> and <code>https://branch2.tailXXXX.ts.net</code>).</li>
+      <li>On <strong>Branch 2</strong>, open <strong>Multi-Branch Reports</strong> &rarr; <strong>Manage Branches &amp; Key</strong>, label the branch, and click <strong>Generate Key</strong> (read-only Report Key — zero customer phones or passwords are ever shared).</li>
+      <li>On <strong>Branch 1</strong> (Admin HQ), paste Branch 2's Tailscale HTTPS URL and Report Key under <strong>Linked Remote Branches</strong>, then click <strong>Test</strong> to confirm green.</li>
+      <li>Open <strong>Combined Reports</strong> to view live consolidated numbers. <em>Note: each branch PC must be powered on when pulling its live snapshot.</em></li>
+    </ol>
+  </li>
+</ul>
+
+<h3>23.3 Self-Hosted Digital QR Menu — No Google Drive Needed (<code>/qr-menu</code>)</h3>
+<ul>
+  <li>Go to <strong>Settings &rarr; QR Menu</strong> (or click <strong>Open QR Menu</strong> from <strong>Modern Ops Hub</strong>). Even when Google Drive is not configured, the <strong>Self-Hosted QR Menu</strong> card works immediately at ₹0/month.</li>
+  <li>Customers scanning the QR code open <code>https://&lt;your-tailscale-url&gt;/qr-menu/</code> (with optional <code>?table=T1</code> badge) — no login required, showing your store logo, name, categories, search bar, dietary tags, variants, and add-ons live from your database.</li>
+  <li>Use <strong>Download QR PNG</strong> or <strong>Print Table Card</strong> to place QR stickers on every table.</li>
+  <li><strong>Need 24&times;7 menu viewing when the store PC is off?</strong> Click <strong>Export 24&times;7 Static HTML</strong> to download a single self-contained <code>digital-menu.html</code> file and upload it free to GitHub Pages or Cloudflare Pages.</li>
+</ul>
+
+<h3>23.4 Modern Ops Hub (<code>/modern-ops</code>), Token Display TV &amp; Excel/CSV Importer</h3>
+<table>
+  <thead><tr><th style="width:28%">Feature / Route</th><th style="width:72%">What It Does (100% Free / Offline-Ready)</th></tr></thead>
+  <tbody>
+    <tr><td><strong>UPI Dynamic QR</strong><br /><code>/modern-ops</code></td><td>Save your Merchant UPI ID (<code>name@upi</code>) and generate amount-locked offline QR codes for counter checkout.</td></tr>
+    <tr><td><strong>KDS Prep Timer SLA</strong><br /><code>/modern-ops</code></td><td>Configure warning minutes, critical minutes, and arrival/escalation sound alerts.</td></tr>
+    <tr><td><strong>Daily EOD Report</strong><br /><code>/modern-ops</code></td><td>One-click daily summary (paid bills, revenue, UPI/Cash/Card split, expenses, net, top 5 items) with Copy and free WhatsApp <code>wa.me</code> share link.</td></tr>
+    <tr><td><strong>Staff Attendance</strong><br /><code>/modern-ops</code></td><td>Simple Clock-In / Clock-Out register with monthly hours summary and Payroll CSV export.</td></tr>
+    <tr><td><strong>QSR Token Display TV</strong><br /><code>/token-display</code></td><td>Full-screen customer-facing TV board showing <em>Preparing</em> (color-coded by SLA) vs <em>Ready to Collect</em> with arrival chime.</td></tr>
+    <tr><td><strong>Petpooja CSV / Excel Importer</strong><br /><code>/import-data</code></td><td>Import Menu, Customers, Inventory, and Expenses from <code>.csv</code> or <code>.xlsx</code> files with dry-run preview and atomic import.</td></tr>
+  </tbody>
+</table>
+
 <h2 id="appB"><span class="ch-num">Appendix B.</span> Troubleshooting &amp; Maintenance Checklists</h2>
 <table>
   <thead><tr><th style="width:28%">Symptom / Error</th><th style="width:72%">Exact Fix</th></tr></thead>
@@ -1414,7 +1458,7 @@ fly logs</code></pre>
 
 <div class="callout ok" style="margin-top:16px;">
   <strong class="ctitle">Manual Verification Stamp</strong>
-  Generated from live workspace code &amp; verified facts — Schema <code>v166</code>, Backend API <code>:3001</code>, KDS <code>:3002</code>, Waiter App <code>:3003</code>, built-in local HTTPS (<code>443</code>/<code>3451</code>/<code>3461</code>), Tailscale Funnel permanent HTTPS (<code>desktop-6qh6pgv.tailb0862e.ts.net</code>), <code>UPI</code>-above-Cash/Card checkout ordering, India GST Pack <code>community-india@1.0.0</code>, compact FY invoice series <code>INV-2627-0001</code>, all 26 Settings tabs documented, and December 2026 INR pricing verified at <code>1 USD ≈ ₹92.65</code>.
+  Generated from live workspace code &amp; verified facts — Schema <code>v166</code>, Backend API <code>:3001</code>, KDS <code>:3002</code>, Waiter App <code>:3003</code>, built-in local HTTPS (<code>443</code>/<code>3451</code>/<code>3461</code>), Tailscale Funnel permanent HTTPS (<code>chaayaco.tailb0862e.ts.net</code>), Multi-Branch Tailscale URL support (<code>*.ts.net</code>), Self-Hosted Digital QR Menu (<code>/qr-menu</code>, no Google Drive required), Report Hub auto-scroll fix, Modern Ops Hub (<code>/modern-ops</code>), Token Display TV (<code>/token-display</code>), Excel/CSV Importer (<code>/import-data</code>), <code>UPI</code>-above-Cash/Card checkout ordering, India GST Pack <code>community-india@1.0.0</code>, compact FY invoice series <code>INV-2627-0001</code>, all 26 Settings tabs documented, and December 2026 INR pricing verified at <code>1 USD ≈ ₹92.65</code>.
 </div>
 
 </body>
