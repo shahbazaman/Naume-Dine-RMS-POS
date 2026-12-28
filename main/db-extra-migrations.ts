@@ -696,7 +696,8 @@ export function productHsnCode(db: Database.Database): void {
   const existing = new Set(
     (db.prepare('PRAGMA table_info(products)').all() as { name: string }[]).map((c) => c.name),
   );
-  if (!existing.has('hsn_code')) db.exec('ALTER TABLE products ADD COLUMN hsn_code TEXT DEFAULT NULL');
+  if (!existing.has('hsn_code'))
+    db.exec('ALTER TABLE products ADD COLUMN hsn_code TEXT DEFAULT NULL');
 }
 
 export function migration150To165(getDb: () => Database.Database): Entry[] {

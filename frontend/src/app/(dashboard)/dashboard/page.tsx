@@ -1268,7 +1268,11 @@ export default function DashboardPage() {
                       <div className="min-w-0">
                         <span className="text-sm font-medium text-foreground">{staff.name}</span>
                         <p className="text-xs text-muted-foreground">
-                          {formatOrdersCountLabel(t('staffOrderCount', { orders: staff.orderCount }), staff.orderCount, locale)}
+                          {formatOrdersCountLabel(
+                            t('staffOrderCount', { orders: staff.orderCount }),
+                            staff.orderCount,
+                            locale,
+                          )}
                         </p>
                       </div>
                       <span className="text-sm font-semibold text-foreground shrink-0">
@@ -1480,7 +1484,11 @@ export default function DashboardPage() {
                   </p>
                   {insights?.busiestHour && (
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {formatOrdersCountLabel(t('ordersCount', { count: insights.busiestHour.orderCount }), insights.busiestHour.orderCount, locale)}
+                      {formatOrdersCountLabel(
+                        t('ordersCount', { count: insights.busiestHour.orderCount }),
+                        insights.busiestHour.orderCount,
+                        locale,
+                      )}
                     </p>
                   )}
                 </div>
@@ -1493,7 +1501,11 @@ export default function DashboardPage() {
                   </p>
                   {insights?.idlestHour && (
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {formatOrdersCountLabel(t('ordersCount', { count: insights.idlestHour.orderCount }), insights.idlestHour.orderCount, locale)}
+                      {formatOrdersCountLabel(
+                        t('ordersCount', { count: insights.idlestHour.orderCount }),
+                        insights.idlestHour.orderCount,
+                        locale,
+                      )}
                     </p>
                   )}
                 </div>
@@ -1506,7 +1518,11 @@ export default function DashboardPage() {
                   </p>
                   {insights?.busiestDayOfWeek && (
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {formatOrdersCountLabel(t('ordersCount', { count: insights.busiestDayOfWeek.orderCount }), insights.busiestDayOfWeek.orderCount, locale)}
+                      {formatOrdersCountLabel(
+                        t('ordersCount', { count: insights.busiestDayOfWeek.orderCount }),
+                        insights.busiestDayOfWeek.orderCount,
+                        locale,
+                      )}
                     </p>
                   )}
                 </div>
@@ -1519,7 +1535,11 @@ export default function DashboardPage() {
                   </p>
                   {insights?.idlestDayOfWeek && (
                     <p className="mt-1 text-xs text-muted-foreground">
-                      {formatOrdersCountLabel(t('ordersCount', { count: insights.idlestDayOfWeek.orderCount }), insights.idlestDayOfWeek.orderCount, locale)}
+                      {formatOrdersCountLabel(
+                        t('ordersCount', { count: insights.idlestDayOfWeek.orderCount }),
+                        insights.idlestDayOfWeek.orderCount,
+                        locale,
+                      )}
                     </p>
                   )}
                 </div>

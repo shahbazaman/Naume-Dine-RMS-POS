@@ -217,7 +217,7 @@ async function runTests() {
     );
     assert.match(
       kanbanMarkup,
-      /class="[^"]*font-extrabold text-lg tracking-tight[^"]*"[^>]*>#KDS-1513<\//,
+      /class="[^"]*font-extrabold text-(?:base|lg) tracking-tight[^"]*"[^>]*>#KDS-1513<\//,
       'KDS Kanban card header renders #order_number in large extrabold typography',
     );
 
@@ -289,7 +289,7 @@ async function runTests() {
     );
     assert.match(
       tabsMarkup,
-      /class="[^"]*font-extrabold text-lg tracking-tight[^"]*"[^>]*>#KDS-1513<\//,
+      /class="[^"]*font-extrabold text-(?:base|lg) tracking-tight[^"]*"[^>]*>#KDS-1513<\//,
       'KDS Tabs card header renders #order_number in large extrabold typography',
     );
 

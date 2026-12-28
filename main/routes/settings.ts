@@ -108,34 +108,19 @@ import { isPrivateSettingsKey, isSecretKey } from '../lib/audit-redaction';
 import { auditedSettings } from '../services/settings-audit';
 
 const router = Router();
-const configuredSettingsReadLimit = Number.parseInt(
-  process.env.FLO_SETTINGS_READ_RATE_LIMIT_MAX || '',
-  10,
-);
-const settingsReadRateLimit = expressRateLimit({
-  windowMs: 60 * 1000,
-  limit:
-    Number.isFinite(configuredSettingsReadLimit) && configuredSettingsReadLimit > 0
-      ? configuredSettingsReadLimit
-      : 120,
-  standardHeaders: true,
-  legacyHeaders: false, validate: { xForwardedForHeader: false },
-  skip: (req: Request) => isAllowedPrivateIp(req.ip || req.socket.remoteAddress || ''),
-});
-const configuredSettingsWriteLimit = Number.parseInt(
-  process.env.FLO_SETTINGS_WRITE_RATE_LIMIT_MAX || '',
-  10,
-);
-const settingsWriteRateLimit = expressRateLimit({
-  windowMs: 60 * 1000,
-  limit:
-    Number.isFinite(configuredSettingsWriteLimit) && configuredSettingsWriteLimit > 0
-      ? configuredSettingsWriteLimit
-      : 60,
-  standardHeaders: true,
-  legacyHeaders: false, validate: { xForwardedForHeader: false },
-  skip: (req: Request) => isAllowedPrivateIp(req.ip || req.socket.remoteAddress || ''),
-});
+const makeSettingsLimit = (envKey: string, fallback: number) => {
+  const configured = Number.parseInt(process.env[envKey] || '', 10);
+  return expressRateLimit({
+    windowMs: 60 * 1000,
+    limit: Number.isFinite(configured) && configured > 0 ? configured : fallback,
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
+    skip: (req: Request) => isAllowedPrivateIp(req.ip || req.socket.remoteAddress || ''),
+  });
+};
+const settingsReadRateLimit = makeSettingsLimit('FLO_SETTINGS_READ_RATE_LIMIT_MAX', 120);
+const settingsWriteRateLimit = makeSettingsLimit('FLO_SETTINGS_WRITE_RATE_LIMIT_MAX', 60);
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 

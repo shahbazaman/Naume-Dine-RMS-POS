@@ -165,10 +165,20 @@ export function classifyElementSound(el: Element): UiSoundKind {
   if (/\b(print|reprint|receipt)\b/.test(label)) {
     return 'print';
   }
-  if (/\b(delete|remove|void|cancel|clear|trash|revoke|unpin|dismiss|disable|logout|sign out)\b/.test(label) || label === '-' || label === '−') {
+  if (
+    /\b(delete|remove|void|cancel|clear|trash|revoke|unpin|dismiss|disable|logout|sign out)\b/.test(
+      label,
+    ) ||
+    label === '-' ||
+    label === '−'
+  ) {
     return 'remove';
   }
-  if (/\b(save|confirm|complete|apply|submit|done|export|download|copy|generate|link branch|post voucher|sync|test|update)\b/.test(label)) {
+  if (
+    /\b(save|confirm|complete|apply|submit|done|export|download|copy|generate|link branch|post voucher|sync|test|update)\b/.test(
+      label,
+    )
+  ) {
     return 'success';
   }
   if (/\b(add|create|new|pin link|plus)\b/.test(label) || label === '+') {

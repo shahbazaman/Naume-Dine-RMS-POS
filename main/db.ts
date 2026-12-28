@@ -11966,7 +11966,8 @@ function clampFinancialYearStart(
 }
 
 function financialYearSegment(timezone: string, startMonth: number, startDay: number): string {
-  return formatFinancialYearSegment(datePartsInTimezone(timezone), startMonth, startDay, getSettingValue('country'));
+  const parts = datePartsInTimezone(timezone);
+  return formatFinancialYearSegment(parts, startMonth, startDay, getSettingValue('country'));
 }
 
 function invoicePeriodSegment(

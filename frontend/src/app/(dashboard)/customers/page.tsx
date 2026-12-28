@@ -599,60 +599,62 @@ export default function CustomersPage() {
                       {tCustomers('noBills')}
                     </p>
                   ) : (
-                    <div className="overflow-x-auto"><table className="w-full text-sm mb-2">
-                      <thead className="bg-muted sticky top-0">
-                        <tr>
-                          <th className="text-start px-6 py-2.5 text-xs font-medium text-gray-500">
-                            {tCustomers('columnDate')}
-                          </th>
-                          <th className="text-start px-4 py-2.5 text-xs font-medium text-gray-500">
-                            {tCustomers('columnBill')}
-                          </th>
-                          <th className="text-end px-4 py-2.5 text-xs font-medium text-gray-500">
-                            {tCustomers('columnAmount')}
-                          </th>
-                          <th className="text-end px-4 py-2.5 text-xs font-medium text-gray-500">
-                            {tCustomers('columnEarned')}
-                          </th>
-                          <th className="text-end px-6 py-2.5 text-xs font-medium text-gray-500">
-                            {tCustomers('columnRedeemed')}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border">
-                        {ledgerData.bills.map((b) => (
-                          <tr key={b.id} className="hover:bg-muted">
-                            <td className="px-6 py-3 text-muted-foreground whitespace-nowrap">
-                              {formatDate(b.paid_at || b.created_at)}
-                            </td>
-                            <td className="px-4 py-3 text-foreground whitespace-nowrap">
-                              {b.bill_number}
-                            </td>
-                            <td className="px-4 py-3 text-end text-foreground whitespace-nowrap">
-                              {fmt(b.total)}
-                            </td>
-                            <td className="px-4 py-3 text-end whitespace-nowrap">
-                              {b.points_earned > 0 ? (
-                                <span className="text-green-600 font-semibold">
-                                  +{b.points_earned}
-                                </span>
-                              ) : (
-                                <span className="text-gray-300">—</span>
-                              )}
-                            </td>
-                            <td className="px-6 py-3 text-end whitespace-nowrap">
-                              {b.points_redeemed > 0 ? (
-                                <span className="text-red-500 font-semibold">
-                                  -{b.points_redeemed}
-                                </span>
-                              ) : (
-                                <span className="text-gray-300">—</span>
-                              )}
-                            </td>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm mb-2">
+                        <thead className="bg-muted sticky top-0">
+                          <tr>
+                            <th className="text-start px-6 py-2.5 text-xs font-medium text-gray-500">
+                              {tCustomers('columnDate')}
+                            </th>
+                            <th className="text-start px-4 py-2.5 text-xs font-medium text-gray-500">
+                              {tCustomers('columnBill')}
+                            </th>
+                            <th className="text-end px-4 py-2.5 text-xs font-medium text-gray-500">
+                              {tCustomers('columnAmount')}
+                            </th>
+                            <th className="text-end px-4 py-2.5 text-xs font-medium text-gray-500">
+                              {tCustomers('columnEarned')}
+                            </th>
+                            <th className="text-end px-6 py-2.5 text-xs font-medium text-gray-500">
+                              {tCustomers('columnRedeemed')}
+                            </th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table></div>
+                        </thead>
+                        <tbody className="divide-y divide-border">
+                          {ledgerData.bills.map((b) => (
+                            <tr key={b.id} className="hover:bg-muted">
+                              <td className="px-6 py-3 text-muted-foreground whitespace-nowrap">
+                                {formatDate(b.paid_at || b.created_at)}
+                              </td>
+                              <td className="px-4 py-3 text-foreground whitespace-nowrap">
+                                {b.bill_number}
+                              </td>
+                              <td className="px-4 py-3 text-end text-foreground whitespace-nowrap">
+                                {fmt(b.total)}
+                              </td>
+                              <td className="px-4 py-3 text-end whitespace-nowrap">
+                                {b.points_earned > 0 ? (
+                                  <span className="text-green-600 font-semibold">
+                                    +{b.points_earned}
+                                  </span>
+                                ) : (
+                                  <span className="text-gray-300">—</span>
+                                )}
+                              </td>
+                              <td className="px-6 py-3 text-end whitespace-nowrap">
+                                {b.points_redeemed > 0 ? (
+                                  <span className="text-red-500 font-semibold">
+                                    -{b.points_redeemed}
+                                  </span>
+                                ) : (
+                                  <span className="text-gray-300">—</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
                   )}
 
                   {/* Ledger table */}
@@ -666,61 +668,65 @@ export default function CustomersPage() {
                       {tCustomers('noTransactions')}
                     </p>
                   ) : (
-                    <div className="overflow-x-auto"><table className="w-full text-sm">
-                      <thead className="bg-muted sticky top-0">
-                        <tr>
-                          <th className="text-start px-6 py-2.5 text-xs font-medium text-muted-foreground">
-                            {tCustomers('columnDate')}
-                          </th>
-                          <th className="text-start px-4 py-2.5 text-xs font-medium text-muted-foreground">
-                            {tCustomers('columnDescription')}
-                          </th>
-                          <th className="text-end px-4 py-2.5 text-xs font-medium text-muted-foreground">
-                            {tCustomers('columnPoints')}
-                          </th>
-                          <th className="text-end px-6 py-2.5 text-xs font-medium text-muted-foreground">
-                            {tCustomers('columnExpires')}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border">
-                        {ledgerData.transactions.map(
-                          (t: {
-                            id: number;
-                            type: string;
-                            amount: number;
-                            description: string;
-                            created_at: string;
-                            expires_at?: string;
-                          }) => (
-                            <tr key={t.id} className="hover:bg-muted">
-                              <td className="px-6 py-3 text-muted-foreground whitespace-nowrap">
-                                {formatDate(t.created_at)}
-                              </td>
-                              <td className="px-4 py-3 text-foreground">{t.description || '—'}</td>
-                              <td className="px-4 py-3 text-end font-semibold whitespace-nowrap">
-                                <span
-                                  className={`inline-flex items-center gap-1 ${
-                                    t.type === 'credit' ? 'text-green-600' : 'text-red-500'
-                                  }`}
-                                >
-                                  {t.type === 'credit' ? (
-                                    <TrendingUp size={12} />
-                                  ) : (
-                                    <TrendingDown size={12} />
-                                  )}
-                                  {t.type === 'credit' ? '+' : '-'}
-                                  {t.amount}
-                                </span>
-                              </td>
-                              <td className="px-6 py-3 text-end text-xs text-gray-400 whitespace-nowrap">
-                                {t.expires_at ? formatDate(t.expires_at) : '—'}
-                              </td>
-                            </tr>
-                          ),
-                        )}
-                      </tbody>
-                    </table></div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <thead className="bg-muted sticky top-0">
+                          <tr>
+                            <th className="text-start px-6 py-2.5 text-xs font-medium text-muted-foreground">
+                              {tCustomers('columnDate')}
+                            </th>
+                            <th className="text-start px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                              {tCustomers('columnDescription')}
+                            </th>
+                            <th className="text-end px-4 py-2.5 text-xs font-medium text-muted-foreground">
+                              {tCustomers('columnPoints')}
+                            </th>
+                            <th className="text-end px-6 py-2.5 text-xs font-medium text-muted-foreground">
+                              {tCustomers('columnExpires')}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border">
+                          {ledgerData.transactions.map(
+                            (t: {
+                              id: number;
+                              type: string;
+                              amount: number;
+                              description: string;
+                              created_at: string;
+                              expires_at?: string;
+                            }) => (
+                              <tr key={t.id} className="hover:bg-muted">
+                                <td className="px-6 py-3 text-muted-foreground whitespace-nowrap">
+                                  {formatDate(t.created_at)}
+                                </td>
+                                <td className="px-4 py-3 text-foreground">
+                                  {t.description || '—'}
+                                </td>
+                                <td className="px-4 py-3 text-end font-semibold whitespace-nowrap">
+                                  <span
+                                    className={`inline-flex items-center gap-1 ${
+                                      t.type === 'credit' ? 'text-green-600' : 'text-red-500'
+                                    }`}
+                                  >
+                                    {t.type === 'credit' ? (
+                                      <TrendingUp size={12} />
+                                    ) : (
+                                      <TrendingDown size={12} />
+                                    )}
+                                    {t.type === 'credit' ? '+' : '-'}
+                                    {t.amount}
+                                  </span>
+                                </td>
+                                <td className="px-6 py-3 text-end text-xs text-gray-400 whitespace-nowrap">
+                                  {t.expires_at ? formatDate(t.expires_at) : '—'}
+                                </td>
+                              </tr>
+                            ),
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
                   )}
                 </div>
               </>

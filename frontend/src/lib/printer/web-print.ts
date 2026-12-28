@@ -415,6 +415,10 @@ export function generateBillHtml(
   </style>
 </head>
 <body>
+  <div class="no-print" style="position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#fff;border-bottom:1px solid #e5e7eb;font-family:system-ui,-apple-system,sans-serif;">
+    <button type="button" onclick="if(window.history.length>1){window.history.back();}else{window.close();}" style="padding:8px 14px;font-size:14px;font-weight:600;border:1px solid #d1d5db;border-radius:8px;background:#f9fafb;color:#111827;cursor:pointer;">&#8592; Back</button>
+    <button type="button" onclick="window.print()" style="padding:8px 16px;font-size:14px;font-weight:600;border:none;border-radius:8px;background:#1d4ed8;color:#fff;cursor:pointer;">${escapeHtml(L.printBill)}</button>
+  </div>
   <div class="bill-container">
     ${messages?.reprintBanner ? `<div class="reprint-banner">${escapeHtml(messages.reprintBanner.primary)}</div>` : ''}
     ${messages?.onlineOrderBanner ? `<div class="online-order-banner">${escapeHtml(messages.onlineOrderBanner.label.primary)}${messages.onlineOrderBanner.platform.text ? `<div class="online-order-detail">${escapeHtml(messages.onlineOrderBanner.platform.text)}</div>` : ''}${messages.onlineOrderBanner.externalOrderId.text ? `<div class="online-order-detail">#${escapeHtml(messages.onlineOrderBanner.externalOrderId.text)}</div>` : ''}</div>` : ''}

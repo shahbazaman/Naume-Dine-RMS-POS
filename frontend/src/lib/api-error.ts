@@ -62,3 +62,26 @@ export function toastApiError(
 ): void {
   toast.error(apiErrorText(err, fallback, t, namespace));
 }
+
+const SAFE_REASON_CODES = new Set([
+  'order.stock_insufficient',
+  'order.addon_selection_required',
+  'order.addon_unavailable',
+  'validation.rejected',
+]);
+
+/** Shows an allowlisted backend refusal message directly, falling back to localized API errors. */
+export function toastSafeApiError(
+  err: unknown,
+  fallback: string,
+  t: Translate,
+  namespace = 'apiError',
+): void {
+  const data = (err as { response?: { data?: ApiErrorBody & { reason_code?: string } } })?.response
+    ?.data;
+  if (data?.reason_code && SAFE_REASON_CODES.has(data.reason_code) && data.error) {
+    toast.error(extractApiErrorMessage(err, fallback));
+    return;
+  }
+  toastApiError(err, fallback, t, namespace);
+}

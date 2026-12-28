@@ -368,17 +368,29 @@ export default function AppSidebar() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={branding.client_logo}
-                    alt={branding.client_name || currentTenant?.business_name || branding.software_name}
+                    alt={
+                      branding.client_name || currentTenant?.business_name || branding.software_name
+                    }
                     className="aspect-square size-8 shrink-0 rounded-md border border-border bg-white object-contain p-0.5"
                   />
                 ) : (
                   <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground font-semibold">
-                    {(branding.client_name || currentTenant?.business_name || branding.software_name || tCommon('brandName')).charAt(0).toUpperCase()}
+                    {(
+                      branding.client_name ||
+                      currentTenant?.business_name ||
+                      branding.software_name ||
+                      tCommon('brandName')
+                    )
+                      .charAt(0)
+                      .toUpperCase()}
                   </div>
                 )}
                 <div className="flex flex-col gap-0.5 min-w-0 leading-none">
                   <span className="font-semibold truncate">
-                    {branding.client_name || currentTenant?.business_name || branding.software_name || tCommon('brandName')}
+                    {branding.client_name ||
+                      currentTenant?.business_name ||
+                      branding.software_name ||
+                      tCommon('brandName')}
                   </span>
                 </div>
               </Link>

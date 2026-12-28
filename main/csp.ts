@@ -57,7 +57,10 @@ export function createGzipStaticMiddleware(rootDir: string) {
         if (readErr) return next();
         zlib.gzip(raw, { level: 6 }, (gzErr, gz) => {
           if (gzErr || gz.length >= raw.length) return next();
-          if (candidate.replace(/\\/g, '/').includes('/_next/static/') && cacheBytes + gz.length <= GZIP_CACHE_MAX_BYTES) {
+          if (
+            candidate.replace(/\\/g, '/').includes('/_next/static/') &&
+            cacheBytes + gz.length <= GZIP_CACHE_MAX_BYTES
+          ) {
             cache.set(candidate, gz);
             cacheBytes += gz.length;
           }
@@ -78,7 +81,11 @@ export function setStaticCacheHeaders(res: Response, filePath: string): void {
   const normalized = filePath.replace(/\\/g, '/').toLowerCase();
   if (normalized.includes('/_next/static/')) {
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-  } else if (normalized.endsWith('/sw.js') || normalized.endsWith('manifest.json') || normalized.endsWith('.html')) {
+  } else if (
+    normalized.endsWith('/sw.js') ||
+    normalized.endsWith('manifest.json') ||
+    normalized.endsWith('.html')
+  ) {
     res.setHeader('Cache-Control', 'no-cache');
   } else if (/\.(png|jpg|jpeg|webp|svg|ico|woff2)$/.test(normalized)) {
     res.setHeader('Cache-Control', 'public, max-age=86400');
@@ -88,7 +95,10 @@ export function setStaticCacheHeaders(res: Response, filePath: string): void {
 /** Builds CSP header, keeping HTTPS proxy sessions strictly TLS-only (no http:// or ws://). */
 export function buildCspHeader(req: Request): string {
   const host = req.get('Host');
-  const forwardedProto = String(req.get('X-Forwarded-Proto') || '').split(',')[0].trim().toLowerCase();
+  const forwardedProto = String(req.get('X-Forwarded-Proto') || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
   const isHttps = req.secure || forwardedProto === 'https';
   const pageSrc =
     host && SAFE_HOST.test(host)

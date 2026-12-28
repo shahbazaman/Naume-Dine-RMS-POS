@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 import { classifyElementSound, playUiSound, unlockUiAudio } from '@/lib/sound/ui-sounds';
 
 const BOUND_FLAG = '__naumeUiSoundsBound';
-const SELECTOR = 'button, a[href], [role="button"], [role="tab"], [role="switch"], input[type="checkbox"], input[type="radio"]';
+const SELECTOR =
+  'button, a[href], [role="button"], [role="tab"], [role="switch"], input[type="checkbox"], input[type="radio"]';
 
 export function GlobalUiSoundProvider() {
   useEffect(() => {
@@ -19,7 +20,11 @@ export function GlobalUiSoundProvider() {
       if (!target || typeof target.closest !== 'function') return;
       const control = target.closest(SELECTOR);
       if (!control) return;
-      if ((control as HTMLButtonElement).disabled || control.getAttribute('aria-disabled') === 'true') return;
+      if (
+        (control as HTMLButtonElement).disabled ||
+        control.getAttribute('aria-disabled') === 'true'
+      )
+        return;
       if (control.getAttribute('data-sound') === 'none') return;
       unlockUiAudio();
       playUiSound(classifyElementSound(control));
@@ -34,7 +39,9 @@ export function GlobalUiSoundProvider() {
           const isError =
             node.getAttribute('role') === 'alert' ||
             node.querySelector('[role="alert"]') !== null ||
-            (node.className && typeof node.className === 'string' && /text-destructive/.test(node.className));
+            (node.className &&
+              typeof node.className === 'string' &&
+              /text-destructive/.test(node.className));
           if (isError && Date.now() - lastErrorAt > 400) {
             lastErrorAt = Date.now();
             playUiSound('error');

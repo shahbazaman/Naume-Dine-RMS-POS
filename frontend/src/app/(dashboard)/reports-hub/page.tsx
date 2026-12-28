@@ -18,14 +18,58 @@ interface ReportCard {
 }
 
 const CATALOG: ReportCard[] = [
-  { key: 'kot-history', category: 'Operations', title: 'KOT History & Prep Duration', description: 'Tracks every order, bill linkage, and kitchen prep minutes.' },
-  { key: 'hsn-summary', category: 'GST & Tax', title: 'HSN / SAC Summary (GSTR-1)', description: 'Taxable value, CGST, SGST, and IGST grouped by HSN/SAC code.' },
-  { key: 'fcr', category: 'Inventory & Cost', title: 'Food Costing Report (FCR)', description: 'Theoretical recipe cost vs. sales value and margin % per item.' },
-  { key: 'reprint-audit', category: 'Security', title: 'Bill Reprint Audit', description: 'Anti-theft log of every print/reprint action by staff.' },
-  { key: 'ext-dashboard', category: 'Sales', title: 'Executive Sales Dashboard', description: 'Open existing FloCafe sales summary and CSV/XLSX exports.', href: '/dashboard' },
-  { key: 'ext-my-reports', category: 'Sales', title: 'Shift & Staff Z-Reports', description: 'Open existing shift close and staff report views.', href: '/my-reports' },
-  { key: 'ext-variance', category: 'Security', title: 'Cash Variance Review', description: 'Open existing register variance review workflow.', href: '/variance-review' },
-  { key: 'ext-trial', category: 'Accounting', title: 'Trial Balance & P&L', description: 'Open double-entry statements and Tally XML export.', href: '/accounting' },
+  {
+    key: 'kot-history',
+    category: 'Operations',
+    title: 'KOT History & Prep Duration',
+    description: 'Tracks every order, bill linkage, and kitchen prep minutes.',
+  },
+  {
+    key: 'hsn-summary',
+    category: 'GST & Tax',
+    title: 'HSN / SAC Summary (GSTR-1)',
+    description: 'Taxable value, CGST, SGST, and IGST grouped by HSN/SAC code.',
+  },
+  {
+    key: 'fcr',
+    category: 'Inventory & Cost',
+    title: 'Food Costing Report (FCR)',
+    description: 'Theoretical recipe cost vs. sales value and margin % per item.',
+  },
+  {
+    key: 'reprint-audit',
+    category: 'Security',
+    title: 'Bill Reprint Audit',
+    description: 'Anti-theft log of every print/reprint action by staff.',
+  },
+  {
+    key: 'ext-dashboard',
+    category: 'Sales',
+    title: 'Executive Sales Dashboard',
+    description: 'Open existing FloCafe sales summary and CSV/XLSX exports.',
+    href: '/dashboard',
+  },
+  {
+    key: 'ext-my-reports',
+    category: 'Sales',
+    title: 'Shift & Staff Z-Reports',
+    description: 'Open existing shift close and staff report views.',
+    href: '/my-reports',
+  },
+  {
+    key: 'ext-variance',
+    category: 'Security',
+    title: 'Cash Variance Review',
+    description: 'Open existing register variance review workflow.',
+    href: '/variance-review',
+  },
+  {
+    key: 'ext-trial',
+    category: 'Accounting',
+    title: 'Trial Balance & P&L',
+    description: 'Open double-entry statements and Tally XML export.',
+    href: '/accounting',
+  },
 ];
 
 type LiveReportKey = 'kot-history' | 'hsn-summary' | 'fcr' | 'reprint-audit';
@@ -75,18 +119,33 @@ export default function ReportsHubPage() {
     void loadFavorites();
   };
 
-  const categories = ['All', 'Favorites', 'Operations', 'GST & Tax', 'Inventory & Cost', 'Security', 'Sales', 'Accounting'];
+  const categories = [
+    'All',
+    'Favorites',
+    'Operations',
+    'GST & Tax',
+    'Inventory & Cost',
+    'Security',
+    'Sales',
+    'Accounting',
+  ];
   const filtered = CATALOG.filter((c) => {
     if (category === 'Favorites' && !favorites.includes(c.key)) return false;
     if (category !== 'All' && category !== 'Favorites' && c.category !== category) return false;
-    if (search && !`${c.title} ${c.description}`.toLowerCase().includes(search.toLowerCase())) return false;
+    if (search && !`${c.title} ${c.description}`.toLowerCase().includes(search.toLowerCase()))
+      return false;
     return true;
   });
 
   const exportCsv = () => {
     if (rows.length === 0) return;
     const cols = Object.keys(rows[0]);
-    const csv = [cols.join(','), ...rows.map((r) => cols.map((k) => `"${String(r[k] ?? '').replaceAll('"', '""')}"`).join(','))].join('\n');
+    const csv = [
+      cols.join(','),
+      ...rows.map((r) =>
+        cols.map((k) => `"${String(r[k] ?? '').replaceAll('"', '""')}"`).join(','),
+      ),
+    ].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -101,10 +160,16 @@ export default function ReportsHubPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold sm:text-xl">Report Hub</h1>
-          <p className="text-sm text-muted-foreground">Star-favorite catalog plus KOT duration, GSTR-1 HSN summary, FCR, and reprint audits.</p>
+          <p className="text-sm text-muted-foreground">
+            Star-favorite catalog plus KOT duration, GSTR-1 HSN summary, FCR, and reprint audits.
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select value={preset} onChange={(e) => setPreset(e.target.value)} className="h-9 rounded-lg border border-border bg-card px-3 text-sm">
+          <select
+            value={preset}
+            onChange={(e) => setPreset(e.target.value)}
+            className="h-9 rounded-lg border border-border bg-card px-3 text-sm"
+          >
             <option value="today">Today</option>
             <option value="7d">Last 7 Days</option>
             <option value="30d">Last 30 Days</option>
@@ -121,7 +186,12 @@ export default function ReportsHubPage() {
           <CardContent className="space-y-2 pt-4">
             <div className="relative">
               <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search reports..." className="pl-8" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search reports..."
+                className="pl-8"
+              />
             </div>
             <div className="flex gap-1 overflow-x-auto pb-1 pt-2 lg:flex-col lg:overflow-visible lg:pb-0">
               {categories.map((cat) => (
@@ -150,21 +220,35 @@ export default function ReportsHubPage() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-[11px] font-medium text-muted-foreground">{card.category}</span>
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        {card.category}
+                      </span>
                       <h3 className="font-semibold">{card.title}</h3>
                     </div>
-                    <button type="button" onClick={() => void toggleFav(card.key)} aria-label="Toggle favorite">
-                      <Star className={`size-4 ${fav ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground'}`} />
+                    <button
+                      type="button"
+                      onClick={() => void toggleFav(card.key)}
+                      aria-label="Toggle favorite"
+                    >
+                      <Star
+                        className={`size-4 ${fav ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground'}`}
+                      />
                     </button>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">{card.description}</p>
                   <div className="mt-3">
                     {card.href ? (
                       <Button asChild variant="outline" size="sm">
-                        <Link href={card.href}>Open <ExternalLink className="size-3.5" /></Link>
+                        <Link href={card.href}>
+                          Open <ExternalLink className="size-3.5" />
+                        </Link>
                       </Button>
                     ) : (
-                      <Button size="sm" variant={isSelected ? 'default' : 'outline'} onClick={() => setActiveReport(card.key as LiveReportKey)}>
+                      <Button
+                        size="sm"
+                        variant={isSelected ? 'default' : 'outline'}
+                        onClick={() => setActiveReport(card.key as LiveReportKey)}
+                      >
                         {isSelected ? 'Viewing' : 'View Report'}
                       </Button>
                     )}
@@ -176,19 +260,57 @@ export default function ReportsHubPage() {
 
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">{CATALOG.find((c) => c.key === activeReport)?.title}</CardTitle>
+              <CardTitle className="text-base">
+                {CATALOG.find((c) => c.key === activeReport)?.title}
+              </CardTitle>
             </CardHeader>
             <CardContent className="overflow-x-auto">
               {rows.length === 0 ? (
-                <p className="py-6 text-center text-sm text-muted-foreground">No records found for this date range.</p>
+                <p className="py-6 text-center text-sm text-muted-foreground">
+                  No records found for this date range.
+                </p>
               ) : (
                 <table className="w-full min-w-[560px] text-left text-sm">
                   <thead className="border-b border-border bg-muted/50 text-xs uppercase text-muted-foreground">
                     <tr>
-                      {activeReport === 'kot-history' && <><th className="p-2.5">Order</th><th className="p-2.5">Type</th><th className="p-2.5">Items</th><th className="p-2.5">Bill</th><th className="p-2.5">Duration</th><th className="p-2.5">Status</th></>}
-                      {activeReport === 'hsn-summary' && <><th className="p-2.5">HSN/SAC</th><th className="p-2.5">Qty</th><th className="p-2.5">Taxable</th><th className="p-2.5">CGST</th><th className="p-2.5">SGST</th><th className="p-2.5">Invoice Total</th></>}
-                      {activeReport === 'fcr' && <><th className="p-2.5">Item</th><th className="p-2.5">Qty</th><th className="p-2.5">Sales</th><th className="p-2.5">Recipe Cost</th><th className="p-2.5">Margin</th><th className="p-2.5">FCR %</th></>}
-                      {activeReport === 'reprint-audit' && <><th className="p-2.5">Order ID</th><th className="p-2.5">Action</th><th className="p-2.5">Staff</th><th className="p-2.5">Timestamp</th></>}
+                      {activeReport === 'kot-history' && (
+                        <>
+                          <th className="p-2.5">Order</th>
+                          <th className="p-2.5">Type</th>
+                          <th className="p-2.5">Items</th>
+                          <th className="p-2.5">Bill</th>
+                          <th className="p-2.5">Duration</th>
+                          <th className="p-2.5">Status</th>
+                        </>
+                      )}
+                      {activeReport === 'hsn-summary' && (
+                        <>
+                          <th className="p-2.5">HSN/SAC</th>
+                          <th className="p-2.5">Qty</th>
+                          <th className="p-2.5">Taxable</th>
+                          <th className="p-2.5">CGST</th>
+                          <th className="p-2.5">SGST</th>
+                          <th className="p-2.5">Invoice Total</th>
+                        </>
+                      )}
+                      {activeReport === 'fcr' && (
+                        <>
+                          <th className="p-2.5">Item</th>
+                          <th className="p-2.5">Qty</th>
+                          <th className="p-2.5">Sales</th>
+                          <th className="p-2.5">Recipe Cost</th>
+                          <th className="p-2.5">Margin</th>
+                          <th className="p-2.5">FCR %</th>
+                        </>
+                      )}
+                      {activeReport === 'reprint-audit' && (
+                        <>
+                          <th className="p-2.5">Order ID</th>
+                          <th className="p-2.5">Action</th>
+                          <th className="p-2.5">Staff</th>
+                          <th className="p-2.5">Timestamp</th>
+                        </>
+                      )}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -198,9 +320,15 @@ export default function ReportsHubPage() {
                           <>
                             <td className="p-2.5 font-medium">{String(r.orderNumber || r.id)}</td>
                             <td className="p-2.5 capitalize">{String(r.type || '')}</td>
-                            <td className="max-w-[240px] truncate p-2.5 text-xs">{String(r.itemsSummary || '-')}</td>
-                            <td className="p-2.5">{r.billNumber ? String(r.billNumber) : 'Unbilled'}</td>
-                            <td className="p-2.5">{r.durationMin != null ? `${r.durationMin} min` : '—'}</td>
+                            <td className="max-w-[240px] truncate p-2.5 text-xs">
+                              {String(r.itemsSummary || '-')}
+                            </td>
+                            <td className="p-2.5">
+                              {r.billNumber ? String(r.billNumber) : 'Unbilled'}
+                            </td>
+                            <td className="p-2.5">
+                              {r.durationMin != null ? `${r.durationMin} min` : '—'}
+                            </td>
                             <td className="p-2.5 capitalize">{String(r.status || '')}</td>
                           </>
                         )}
@@ -208,20 +336,30 @@ export default function ReportsHubPage() {
                           <>
                             <td className="p-2.5 font-mono font-medium">{String(r.hsnCode)}</td>
                             <td className="p-2.5 tabular-nums">{String(r.totalQty)}</td>
-                            <td className="p-2.5 tabular-nums">{formatInr(Number(r.taxableValue))}</td>
+                            <td className="p-2.5 tabular-nums">
+                              {formatInr(Number(r.taxableValue))}
+                            </td>
                             <td className="p-2.5 tabular-nums">{formatInr(Number(r.cgst))}</td>
                             <td className="p-2.5 tabular-nums">{formatInr(Number(r.sgst))}</td>
-                            <td className="p-2.5 font-semibold tabular-nums">{formatInr(Number(r.invoiceValue))}</td>
+                            <td className="p-2.5 font-semibold tabular-nums">
+                              {formatInr(Number(r.invoiceValue))}
+                            </td>
                           </>
                         )}
                         {activeReport === 'fcr' && (
                           <>
                             <td className="p-2.5 font-medium">{String(r.itemName)}</td>
                             <td className="p-2.5 tabular-nums">{String(r.qtySold)}</td>
-                            <td className="p-2.5 tabular-nums">{formatInr(Number(r.salesValue))}</td>
-                            <td className="p-2.5 tabular-nums">{formatInr(Number(r.theoreticalCost))}</td>
+                            <td className="p-2.5 tabular-nums">
+                              {formatInr(Number(r.salesValue))}
+                            </td>
+                            <td className="p-2.5 tabular-nums">
+                              {formatInr(Number(r.theoreticalCost))}
+                            </td>
                             <td className="p-2.5 tabular-nums">{formatInr(Number(r.margin))}</td>
-                            <td className="p-2.5 font-semibold tabular-nums">{String(r.foodCostPct)}%</td>
+                            <td className="p-2.5 font-semibold tabular-nums">
+                              {String(r.foodCostPct)}%
+                            </td>
                           </>
                         )}
                         {activeReport === 'reprint-audit' && (

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: 'Naume Server App',
   description: 'Tableside ordering for Naume POS',
   // The root manifest starts at /dashboard, which the Server App cannot back.
-  manifest: '/server-manifest.json?v=2',
+  manifest: '/server-manifest.json',
 };
 
 export default function ServerStandaloneLayout({ children }: { children: React.ReactNode }) {

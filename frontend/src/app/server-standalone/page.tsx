@@ -31,7 +31,7 @@ import { parsePhone } from '@/lib/phone';
 import { useSyncServerLanguage } from '@/lib/i18n';
 import { useTranslations, type AppConfig } from 'use-intl';
 import { Ltr } from '@/components/layout/Ltr';
-import { extractApiErrorMessage, toastApiError } from '@/lib/api-error';
+import { toastApiError, toastSafeApiError } from '@/lib/api-error';
 import { parseLoginFailure } from '@/lib/login-errors';
 import { formatCurrencyForTenant } from '@/lib/countries';
 import { createPaymentIdempotencyKey } from '@/lib/payment-idempotency';
@@ -1299,7 +1299,7 @@ export default function ServerStandalonePage() {
         if (isCurrent()) await printOrderSlip(orderId, enrichedOrder, requestToken, isCurrent);
       })();
     } catch (error: unknown) {
-      if (isCurrent()) { const d = (error as { response?: { data?: { reason_code?: string; error?: string } } })?.response?.data; const safe = d?.reason_code && ['order.stock_insufficient', 'order.addon_selection_required', 'order.addon_unavailable', 'validation.rejected'].includes(d.reason_code) && d.error; if (safe) toast.error(extractApiErrorMessage(error, t('couldNotSendOrder'))); else toastApiError(error, t('couldNotSendOrder'), apiErrorT); }
+      if (isCurrent()) toastSafeApiError(error, t('couldNotSendOrder'), apiErrorT);
     } finally {
       if (sendSeqRef.current === sendSeq) {
         sendInFlightRef.current = false;

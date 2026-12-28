@@ -41,7 +41,13 @@ function invokeRoute(
   router: any,
   method: string,
   routePath: string,
-  opts: { body?: any; query?: any; params?: any; headers?: Record<string, string>; userId?: string } = {},
+  opts: {
+    body?: any;
+    query?: any;
+    params?: any;
+    headers?: Record<string, string>;
+    userId?: string;
+  } = {},
 ) {
   const layer = router.stack.find(
     (l: any) => l.route && l.route.path === routePath && l.route.methods[method.toLowerCase()],
@@ -109,7 +115,11 @@ async function main() {
   const accts = invokeRoute(suiteAccountingRoutes, 'GET', '/accounts');
   assertOrThrow(accts.payload.length >= 20, 'default Indian restaurant COA seeded');
   const invSet = invokeRoute(suiteProcurementRoutes, 'GET', '/settings');
-  assertEqualOrThrow(invSet.payload.auto_consume_recipe, 'true', 'default inventory setting seeded');
+  assertEqualOrThrow(
+    invSet.payload.auto_consume_recipe,
+    'true',
+    'default inventory setting seeded',
+  );
 
   // Double-entry rejects unbalanced journal
   const badJrn = invokeRoute(suiteAccountingRoutes, 'POST', '/journals', {
@@ -138,7 +148,10 @@ async function main() {
   assertEqualOrThrow(tb.payload.balanced, true, 'trial balance is balanced');
   assertEqualOrThrow(tb.payload.totalDebit, 1200, 'trial balance debit matches');
   const tally = invokeRoute(suiteAccountingRoutes, 'GET', '/tally-xml');
-  assertOrThrow(String(tally.payload).includes('LPG cylinder refill'), 'tally XML exports journal narration');
+  assertOrThrow(
+    String(tally.payload).includes('LPG cylinder refill'),
+    'tally XML exports journal narration',
+  );
   assertOrThrow(tally.headers['content-type'].includes('xml'), 'tally XML sets XML content-type');
 
   // Purchase Bill CGST/SGST calculation + stock receive into supplies
@@ -155,7 +168,18 @@ async function main() {
     body: {
       vendor_name: 'Metro Cash',
       update_stock: true,
-      items: [{ supply_id: 'sup-test', item_name: 'Flour', unit: 'kg', quantity: 5, unit_price: 100, cgst_pct: 2.5, sgst_pct: 2.5, igst_pct: 0 }],
+      items: [
+        {
+          supply_id: 'sup-test',
+          item_name: 'Flour',
+          unit: 'kg',
+          quantity: 5,
+          unit_price: 100,
+          cgst_pct: 2.5,
+          sgst_pct: 2.5,
+          igst_pct: 0,
+        },
+      ],
     },
   });
   assertEqualOrThrow(pb.statusCode, 201, 'purchase bill created');
@@ -163,12 +187,20 @@ async function main() {
   assertEqualOrThrow(pb.payload.cgst_amount, 12.5, 'PB CGST correct');
   assertEqualOrThrow(pb.payload.sgst_amount, 12.5, 'PB SGST correct');
   assertEqualOrThrow(pb.payload.total_amount, 525, 'PB total correct');
-  const supAfter = db.prepare('SELECT stock_quantity FROM supplies WHERE id = ?').get('sup-test') as { stock_quantity: number };
+  const supAfter = db
+    .prepare('SELECT stock_quantity FROM supplies WHERE id = ?')
+    .get('sup-test') as { stock_quantity: number };
   assertEqualOrThrow(supAfter.stock_quantity, 15, 'PB updated supply stock quantity');
 
   // Discounts CRUD + Coupon
   const disc = invokeRoute(suiteDiscountsRoutes, 'POST', '/', {
-    body: { name: 'Happy Hour', discount_type: 'percentage', value: 20, trigger_type: 'coupon', is_active: true },
+    body: {
+      name: 'Happy Hour',
+      discount_type: 'percentage',
+      value: 20,
+      trigger_type: 'coupon',
+      is_active: true,
+    },
   });
   assertEqualOrThrow(disc.statusCode, 201, 'discount created');
   const cpn = invokeRoute(suiteDiscountsRoutes, 'POST', '/:id/coupons', {
@@ -204,7 +236,12 @@ async function main() {
 
   // Feedback masks phone numbers
   invokeRoute(suiteExtrasRoutes, 'POST', '/feedback', {
-    body: { feedback_type: 'review', customer_name: 'Test Guest', customer_phone: '9876543210', comment: 'Great!' },
+    body: {
+      feedback_type: 'review',
+      customer_name: 'Test Guest',
+      customer_phone: '9876543210',
+      comment: 'Great!',
+    },
   });
   const fbs = invokeRoute(suiteExtrasRoutes, 'GET', '/feedback');
   assertEqualOrThrow(fbs.payload[0].customer_phone_masked, '******3210', 'phone masked properly');
@@ -228,12 +265,20 @@ async function main() {
   });
   assertEqualOrThrow(badLogo.statusCode, 400, 'unsafe logo URL rejected');
   const okBrand = invokeRoute(suiteExtrasRoutes, 'PUT', '/branding', {
-    body: { client_name: 'Royal Spice', client_logo: 'https://example.com/logo.png', software_name: 'Naume RMS and POS' },
+    body: {
+      client_name: 'Royal Spice',
+      client_logo: 'https://example.com/logo.png',
+      software_name: 'Naume RMS and POS',
+    },
   });
   assertEqualOrThrow(okBrand.statusCode, 200, 'valid branding saved');
   const getBrand = invokeRoute(suiteExtrasRoutes, 'GET', '/branding');
   assertEqualOrThrow(getBrand.payload.client_name, 'Royal Spice', 'branding client_name returned');
-  assertEqualOrThrow(getBrand.payload.software_name, 'Naume RMS and POS', 'branding software_name returned');
+  assertEqualOrThrow(
+    getBrand.payload.software_name,
+    'Naume RMS and POS',
+    'branding software_name returned',
+  );
 
   // Risk analysis returns all 9 areas + insights returns 6 four-hour buckets
   const risk = invokeRoute(suiteInsightsRoutes, 'GET', '/risk-analysis');
@@ -252,7 +297,11 @@ async function main() {
   assertEqualOrThrow(reportKey.length, 48, 'branch report key is 48 hex chars');
 
   const cfgBefore = invokeRoute(suiteBranchesRoutes, 'GET', '/config');
-  assertEqualOrThrow(cfgBefore.payload.localBranchName, 'Branch 1 - MG Road', 'config returns local branch name');
+  assertEqualOrThrow(
+    cfgBefore.payload.localBranchName,
+    'Branch 1 - MG Road',
+    'config returns local branch name',
+  );
   assertEqualOrThrow(cfgBefore.payload.hasReportKey, true, 'config marks key active');
   assertEqualOrThrow(cfgBefore.payload.reportKey, undefined, 'config never exposes raw report key');
 
@@ -265,19 +314,31 @@ async function main() {
     headers: { 'x-branch-key': reportKey },
   });
   assertEqualOrThrow(goodKeySnap.statusCode, 200, 'valid branch key returns snapshot');
-  assertEqualOrThrow(goodKeySnap.payload.branchName, 'Branch 1 - MG Road', 'snapshot includes branch name');
+  assertEqualOrThrow(
+    goodKeySnap.payload.branchName,
+    'Branch 1 - MG Road',
+    'snapshot includes branch name',
+  );
 
   const today = new Date().toISOString().slice(0, 10);
   const directSnap = buildLocalSnapshot({ from: today, to: today, preset: 'today' });
   assertEqualOrThrow(directSnap.branchName, 'Branch 1 - MG Road', 'direct snapshot works');
 
   const badUrl1 = invokeRoute(suiteBranchesRoutes, 'POST', '/', {
-    body: { name: 'Evil', url: 'http://169.254.169.254/latest/meta-data', apiKey: '1234567890abcdef123456' },
+    body: {
+      name: 'Evil',
+      url: 'http://169.254.169.254/latest/meta-data',
+      apiKey: '1234567890abcdef123456',
+    },
   });
   assertEqualOrThrow(badUrl1.statusCode, 400, 'cloud metadata IP rejected');
 
   const added = invokeRoute(suiteBranchesRoutes, 'POST', '/', {
-    body: { name: 'Branch 2 - Airport', url: 'https://branch2.example.com/', apiKey: 'abcdef1234567890abcdef123456' },
+    body: {
+      name: 'Branch 2 - Airport',
+      url: 'https://branch2.example.com/',
+      apiKey: 'abcdef1234567890abcdef123456',
+    },
   });
   assertEqualOrThrow(added.statusCode, 201, 'valid remote branch added');
   assertEqualOrThrow(added.payload.url, 'https://branch2.example.com', 'trailing slash trimmed');
@@ -285,7 +346,11 @@ async function main() {
 
   const cfgWithBranch = invokeRoute(suiteBranchesRoutes, 'GET', '/config');
   assertEqualOrThrow(cfgWithBranch.payload.branches.length, 1, 'config lists linked branch');
-  assertEqualOrThrow(cfgWithBranch.payload.branches[0].apiKey, undefined, 'config never exposes remote apiKey');
+  assertEqualOrThrow(
+    cfgWithBranch.payload.branches[0].apiKey,
+    undefined,
+    'config never exposes remote apiKey',
+  );
 
   invokeRoute(suiteBranchesRoutes, 'DELETE', '/:id', { params: { id: added.payload.id } });
   const revoked = invokeRoute(suiteBranchesRoutes, 'DELETE', '/key');
@@ -301,12 +366,34 @@ async function main() {
   assertOrThrow(combinedLayer, 'GET /combined route exists');
   let combinedPayload: any;
   await combinedLayer.route.stack[combinedLayer.route.stack.length - 1].handle(
-    { method: 'GET', query: { preset: 'today' }, headers: {}, user: { userId: 'owner-1', role: 'owner' } },
-    { status: () => ({ json: (d: any) => { combinedPayload = d; } }), json: (d: any) => { combinedPayload = d; } },
+    {
+      method: 'GET',
+      query: { preset: 'today' },
+      headers: {},
+      user: { userId: 'owner-1', role: 'owner' },
+    },
+    {
+      status: () => ({
+        json: (d: any) => {
+          combinedPayload = d;
+        },
+      }),
+      json: (d: any) => {
+        combinedPayload = d;
+      },
+    },
     () => {},
   );
-  assertEqualOrThrow(combinedPayload.combined.totalCount, 1, 'combined reports includes local branch');
-  assertEqualOrThrow(combinedPayload.combined.onlineCount, 1, 'combined reports marks local branch online');
+  assertEqualOrThrow(
+    combinedPayload.combined.totalCount,
+    1,
+    'combined reports includes local branch',
+  );
+  assertEqualOrThrow(
+    combinedPayload.combined.onlineCount,
+    1,
+    'combined reports marks local branch online',
+  );
 
   closeDatabase();
   fs.rmSync(testDir, { recursive: true, force: true });

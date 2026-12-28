@@ -10,7 +10,10 @@ export const TOUR_EXEMPTIONS: readonly TourExemption[] = [
     route: '/variance-review',
     reason: 'Review list with a single action per row, no setup steps.',
   },
-  { route: '/insights', reason: 'Read-only extended analytics dashboard; separate from core tour.' },
+  {
+    route: '/insights',
+    reason: 'Read-only extended analytics dashboard; separate from core tour.',
+  },
   { route: '/risk-analysis', reason: 'Read-only 9-area leakage audit view; no setup steps.' },
   { route: '/reports-hub', reason: 'Extended report launcher and tables; no setup steps.' },
   { route: '/discounts', reason: 'Optional extended discount wizard; self-guided 3-step form.' },

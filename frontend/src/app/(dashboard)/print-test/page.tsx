@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Printer, FileText, MessageCircle, Download, Usb, Globe } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { PageBackButton } from '@/components/layout/PageBackButton';
 import {
   PrintCancelledOnTenantChangeError,
   isPrintCancelledOnTenantChangeError,
@@ -337,11 +338,12 @@ export default function PrintTestPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-muted p-8">
+    <div className="min-h-full bg-muted p-4 pb-16 sm:p-8 sm:pb-8">
       <div className="max-w-2xl mx-auto">
         <div className="flex items-center gap-3 mb-6">
-          <Printer size={28} className="text-brand" />
-          <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
+          <PageBackButton fallbackHref="/pos" showLabel />
+          <Printer size={26} className="shrink-0 text-brand" />
+          <h1 className="truncate text-xl sm:text-2xl font-bold text-foreground">{t('title')}</h1>
         </div>
 
         <div className="bg-card rounded-xl border border-border p-6 mb-6">

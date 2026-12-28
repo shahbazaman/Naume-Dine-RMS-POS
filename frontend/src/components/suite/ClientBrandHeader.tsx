@@ -55,7 +55,8 @@ export function ClientBrandHeader({ showEditLink = true }: { showEditLink?: bool
   const currentTenant = useAuthStore((s) => s.currentTenant);
   const branding = useClientBranding();
   const canEdit = tenantCan(currentTenant, 'settings.manage');
-  const displayName = branding.client_name || currentTenant?.business_name || branding.software_name;
+  const displayName =
+    branding.client_name || currentTenant?.business_name || branding.software_name;
   const initial = displayName.trim().charAt(0).toUpperCase() || 'N';
 
   return (

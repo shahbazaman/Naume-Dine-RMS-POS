@@ -1425,7 +1425,9 @@ export default function ProductsPage() {
                           </div>
                           <div>
                             <p className="font-medium text-foreground flex items-center gap-1.5">
-                              <DietaryBadges tags={[...(product.dietary_tags ?? []), ...(product.tags ?? [])]} />
+                              <DietaryBadges
+                                tags={[...(product.dietary_tags ?? []), ...(product.tags ?? [])]}
+                              />
                               <span>{product.name}</span>
                             </p>
                             {product.hsn_code && (

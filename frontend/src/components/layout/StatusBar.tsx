@@ -606,9 +606,9 @@ export default function StatusBar({ showUpdateBadge = true }: { showUpdateBadge?
       </div>
 
       {/* Persistent Frontline Status Bar */}
-      <footer className="flex h-8 shrink-0 items-center justify-between border-t border-border/70 bg-background/95 px-3 text-[11px] text-muted-foreground shadow-[0_-1px_5px_rgba(15,23,42,0.035)] backdrop-blur supports-[backdrop-filter]:bg-background/85">
+      <footer className="flex min-h-9 shrink-0 items-center justify-between gap-2 overflow-x-auto whitespace-nowrap border-t border-border/70 bg-background/95 px-2.5 py-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-[11px] text-muted-foreground shadow-[0_-1px_5px_rgba(15,23,42,0.035)] backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:h-8 sm:min-h-8 sm:overflow-visible sm:px-3 sm:py-0">
         {/* Left: Active Cashier & Role Badge (+ collapsed Getting Started pill slot) */}
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="hidden sm:flex items-center gap-2 min-w-0 shrink-0">
           <div className="flex items-center gap-2 min-w-0" data-testid="status-bar-cashier">
             <div className="flex size-5 items-center justify-center rounded-full bg-muted text-muted-foreground shrink-0">
               <User size={12} />
@@ -633,7 +633,7 @@ export default function StatusBar({ showUpdateBadge = true }: { showUpdateBadge?
         </div>
 
         {/* Right: Thermal Printer, Shift State, and Telemetry Trigger */}
-        <div className="ms-auto flex h-full items-center gap-2 sm:gap-3">
+        <div className="ms-auto flex h-full shrink-0 items-center gap-1.5 sm:gap-3">
           {/* Thermal Printer Status Indicator */}
           <div
             data-testid="status-bar-printer"

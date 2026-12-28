@@ -96,11 +96,15 @@ export type KdsWebSocketAdmission =
     };
 
 export function checkKdsWebSocketAdmission(
-  req?: { headers?: { origin?: string | string[]; host?: string | string[]; 'x-forwarded-host'?: string | string[] }; socket?: { remoteAddress?: string | null } } | null,
+  req?: {
+    headers?: Record<string, string | string[] | undefined>;
+    socket?: { remoteAddress?: string | null };
+  } | null,
 ): KdsWebSocketAdmission {
   pruneClosedKdsClients();
-  const origin = Array.isArray(req?.headers?.origin) ? req.headers.origin[0] : req?.headers?.origin;
-  const host = normalizeHostHeader(req?.headers?.['x-forwarded-host']) || normalizeHostHeader(req?.headers?.host);
+  const h = req?.headers;
+  const origin = Array.isArray(h?.origin) ? h.origin[0] : h?.origin;
+  const host = normalizeHostHeader(h?.['x-forwarded-host']) || normalizeHostHeader(h?.host);
   if (!isAllowedOrigin(origin, host)) {
     return {
       allowed: false,
@@ -115,12 +119,9 @@ export function checkKdsWebSocketAdmission(
   let unauthenticatedClients = 0;
   let unauthenticatedForIp = 0;
   clients.forEach((client) => {
-    if (!client.userId) {
-      unauthenticatedClients += 1;
-      if (client.ip === ip) {
-        unauthenticatedForIp += 1;
-      }
-    }
+    if (client.userId) return;
+    unauthenticatedClients += 1;
+    if (client.ip === ip) unauthenticatedForIp += 1;
   });
 
   if (

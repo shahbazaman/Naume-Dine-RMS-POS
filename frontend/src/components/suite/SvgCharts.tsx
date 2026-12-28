@@ -23,7 +23,9 @@ export function SalesChannelChart({ data, mode }: { data: ChannelPoint[]; mode: 
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
-  const totals = data.map((d) => (mode === 'column' ? d.dineIn + d.pickUp + d.delivery : Math.max(d.dineIn, d.pickUp, d.delivery)));
+  const totals = data.map((d) =>
+    mode === 'column' ? d.dineIn + d.pickUp + d.delivery : Math.max(d.dineIn, d.pickUp, d.delivery),
+  );
   const maxVal = Math.max(100, ...totals) * 1.15;
   const stepX = data.length > 0 ? plotW / data.length : plotW;
 
@@ -31,7 +33,9 @@ export function SalesChannelChart({ data, mode }: { data: ChannelPoint[]; mode: 
   const xCenter = (i: number) => padL + stepX * i + stepX / 2;
 
   const linePath = (vals: number[]) =>
-    vals.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xCenter(i).toFixed(1)} ${yPos(v).toFixed(1)}`).join(' ');
+    vals
+      .map((v, i) => `${i === 0 ? 'M' : 'L'} ${xCenter(i).toFixed(1)} ${yPos(v).toFixed(1)}`)
+      .join(' ');
 
   const areaPath = (vals: number[]) => {
     if (vals.length === 0) return '';
@@ -42,11 +46,29 @@ export function SalesChannelChart({ data, mode }: { data: ChannelPoint[]; mode: 
 
   return (
     <div className="w-full overflow-x-auto">
-      <svg viewBox={`0 0 ${width} ${height}`} className="h-[220px] w-full min-w-[420px]" role="img" aria-label="Sales channel chart">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className="h-[220px] w-full min-w-[420px]"
+        role="img"
+        aria-label="Sales channel chart"
+      >
         {yTicks.map((tv) => (
           <g key={tv}>
-            <line x1={padL} x2={width - padR} y1={yPos(tv)} y2={yPos(tv)} className="stroke-border" strokeWidth={1} strokeDasharray="3 3" />
-            <text x={padL - 8} y={yPos(tv) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">
+            <line
+              x1={padL}
+              x2={width - padR}
+              y1={yPos(tv)}
+              y2={yPos(tv)}
+              className="stroke-border"
+              strokeWidth={1}
+              strokeDasharray="3 3"
+            />
+            <text
+              x={padL - 8}
+              y={yPos(tv) + 4}
+              textAnchor="end"
+              className="fill-muted-foreground text-[10px]"
+            >
               {tv >= 1000 ? `${(tv / 1000).toFixed(tv % 1000 === 0 ? 0 : 1)}k` : tv}
             </text>
           </g>
@@ -64,9 +86,15 @@ export function SalesChannelChart({ data, mode }: { data: ChannelPoint[]; mode: 
             const y3 = y2 - h3;
             return (
               <g key={d.label}>
-                {h1 > 0 && <rect x={x} y={y1} width={bw} height={h1} rx={2} className="fill-blue-500" />}
-                {h2 > 0 && <rect x={x} y={y2} width={bw} height={h2} rx={2} className="fill-emerald-500" />}
-                {h3 > 0 && <rect x={x} y={y3} width={bw} height={h3} rx={2} className="fill-orange-500" />}
+                {h1 > 0 && (
+                  <rect x={x} y={y1} width={bw} height={h1} rx={2} className="fill-blue-500" />
+                )}
+                {h2 > 0 && (
+                  <rect x={x} y={y2} width={bw} height={h2} rx={2} className="fill-emerald-500" />
+                )}
+                {h3 > 0 && (
+                  <rect x={x} y={y3} width={bw} height={h3} rx={2} className="fill-orange-500" />
+                )}
               </g>
             );
           })}
@@ -81,9 +109,24 @@ export function SalesChannelChart({ data, mode }: { data: ChannelPoint[]; mode: 
 
         {(mode === 'line' || mode === 'area') && (
           <>
-            <path d={linePath(data.map((d) => d.dineIn))} fill="none" strokeWidth={2.2} className="stroke-blue-500" />
-            <path d={linePath(data.map((d) => d.pickUp))} fill="none" strokeWidth={2.2} className="stroke-emerald-500" />
-            <path d={linePath(data.map((d) => d.delivery))} fill="none" strokeWidth={2.2} className="stroke-orange-500" />
+            <path
+              d={linePath(data.map((d) => d.dineIn))}
+              fill="none"
+              strokeWidth={2.2}
+              className="stroke-blue-500"
+            />
+            <path
+              d={linePath(data.map((d) => d.pickUp))}
+              fill="none"
+              strokeWidth={2.2}
+              className="stroke-emerald-500"
+            />
+            <path
+              d={linePath(data.map((d) => d.delivery))}
+              fill="none"
+              strokeWidth={2.2}
+              className="stroke-orange-500"
+            />
             {data.map((d, i) => (
               <g key={d.label}>
                 <circle cx={xCenter(i)} cy={yPos(d.dineIn)} r={3} className="fill-blue-500" />
@@ -108,9 +151,18 @@ export function SalesChannelChart({ data, mode }: { data: ChannelPoint[]; mode: 
         ))}
       </svg>
       <div className="mt-2 flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-blue-500" />Dine In</span>
-        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-emerald-500" />Pick Up</span>
-        <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-orange-500" />Delivery</span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-blue-500" />
+          Dine In
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-emerald-500" />
+          Pick Up
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-2.5 rounded-full bg-orange-500" />
+          Delivery
+        </span>
       </div>
     </div>
   );
@@ -125,7 +177,10 @@ export function StackedTenderBar({ tenders }: { tenders: Record<string, number> 
     { key: 'due', label: 'Due Payment', color: 'bg-amber-400' },
     { key: 'notPaid', label: 'Not Paid', color: 'bg-slate-400' },
   ];
-  const total = Math.max(0.01, segments.reduce((s, seg) => s + Number(tenders[seg.key] || 0), 0));
+  const total = Math.max(
+    0.01,
+    segments.reduce((s, seg) => s + Number(tenders[seg.key] || 0), 0),
+  );
   const hasData = segments.some((seg) => Number(tenders[seg.key] || 0) > 0);
 
   return (
@@ -135,7 +190,14 @@ export function StackedTenderBar({ tenders }: { tenders: Record<string, number> 
           segments.map((seg) => {
             const val = Number(tenders[seg.key] || 0);
             if (val <= 0) return null;
-            return <div key={seg.key} className={`${seg.color} h-full`} style={{ width: `${(val / total) * 100}%` }} title={`${seg.label}: ${formatInr(val)}`} />;
+            return (
+              <div
+                key={seg.key}
+                className={`${seg.color} h-full`}
+                style={{ width: `${(val / total) * 100}%` }}
+                title={`${seg.label}: ${formatInr(val)}`}
+              />
+            );
           })}
       </div>
       <div className="divide-y divide-border text-sm">

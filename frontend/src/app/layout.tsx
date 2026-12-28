@@ -31,7 +31,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: 'Naume POS',
   description: 'Naume RMS and POS — Smart Restaurant Management, Billing, Inventory & Accounting',
-  manifest: '/manifest.json?v=2',
+  manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',

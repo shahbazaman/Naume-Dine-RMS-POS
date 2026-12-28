@@ -29,7 +29,12 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
 
-const SUITE_ITEMS: Array<{ href: string; label: string; icon: typeof TrendingUp; permission: PermissionId }> = [
+const SUITE_ITEMS: Array<{
+  href: string;
+  label: string;
+  icon: typeof TrendingUp;
+  permission: PermissionId;
+}> = [
   { href: '/insights', label: 'Sales Insights', icon: TrendingUp, permission: 'reports.view' },
   { href: '/risk-analysis', label: 'Leakage Watch', icon: ShieldAlert, permission: 'reports.view' },
   { href: '/reports-hub', label: 'Report Hub', icon: FileSpreadsheet, permission: 'reports.view' },
@@ -38,14 +43,21 @@ const SUITE_ITEMS: Array<{ href: string; label: string; icon: typeof TrendingUp;
   { href: '/finance-ops', label: 'Due & Cash Ops', icon: Banknote, permission: 'expenses.view' },
   { href: '/accounting', label: 'Accounting & Tally', icon: BookOpen, permission: 'reports.view' },
   { href: '/branches', label: 'Multi-Branch Reports', icon: Building2, permission: 'reports.view' },
-  { href: '/menu-extras', label: 'Menu & Guest Extras', icon: SlidersHorizontal, permission: 'catalog.manage' },
+  {
+    href: '/menu-extras',
+    label: 'Menu & Guest Extras',
+    icon: SlidersHorizontal,
+    permission: 'catalog.manage',
+  },
   { href: '/branding', label: 'Client Branding', icon: Palette, permission: 'settings.manage' },
 ];
 
 export function PetpoojaSuiteNav({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
   const currentTenant = useAuthStore((s) => s.currentTenant);
-  const [quickLinks, setQuickLinks] = useState<Array<{ id: string; label: string; href: string }>>([]);
+  const [quickLinks, setQuickLinks] = useState<Array<{ id: string; label: string; href: string }>>(
+    [],
+  );
 
   useEffect(() => {
     if (!currentTenant) return;

@@ -271,7 +271,8 @@ export function startServerApp(): Promise<void> {
       windowMs: 60 * 1000,
       limit: 600,
       standardHeaders: true,
-      legacyHeaders: false, validate: { xForwardedForHeader: false },
+      legacyHeaders: false,
+      validate: { xForwardedForHeader: false },
     });
 
     app.get('/api/server-app/info', serverAppApiRateLimit, (_req: Request, res: Response) => {
@@ -588,7 +589,8 @@ export function startServerApp(): Promise<void> {
       windowMs: 60 * 1000,
       limit: 1200,
       standardHeaders: true,
-      legacyHeaders: false, validate: { xForwardedForHeader: false },
+      legacyHeaders: false,
+      validate: { xForwardedForHeader: false },
     });
     app.get('/api/sounds', soundRateLimit, requireServerAppAuth, (req, res) =>
       forwardToMainApi(req, res, '/sounds'),
@@ -662,7 +664,8 @@ export function startServerApp(): Promise<void> {
       windowMs: 60 * 1000,
       limit: 150,
       standardHeaders: true,
-      legacyHeaders: false, validate: { xForwardedForHeader: false },
+      legacyHeaders: false,
+      validate: { xForwardedForHeader: false },
     });
     app.post('/api/customers', customerWriteRateLimit, requireServerAppAuth, (req, res) =>
       forwardToMainApi(req, res, '/customers'),
@@ -671,7 +674,8 @@ export function startServerApp(): Promise<void> {
       windowMs: 60 * 1000,
       limit: 30,
       standardHeaders: true,
-      legacyHeaders: false, validate: { xForwardedForHeader: false },
+      legacyHeaders: false,
+      validate: { xForwardedForHeader: false },
     });
     app.post('/api/printers/print-kot', printForwardRateLimit, requireServerAppAuth, (req, res) =>
       forwardToMainApi(req, res, '/printers/print-kot'),

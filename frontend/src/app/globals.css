@@ -680,28 +680,30 @@ html[data-demo='true'] body::after {
   }
 }
 
-/* Mobile & tablet responsiveness guardrails */
-html,
-body {
-  max-width: 100%;
-  overflow-x: clip;
-  -webkit-overflow-scrolling: touch;
-}
+/* Mobile & tablet responsiveness guardrails (inside @layer base so utilities win) */
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-overflow-scrolling: touch;
+  }
 
-.overflow-x-auto,
-.overflow-auto {
-  -webkit-overflow-scrolling: touch;
-}
+  .overflow-x-auto,
+  .overflow-auto {
+    -webkit-overflow-scrolling: touch;
+  }
 
-@media (max-width: 767px) {
-  button,
-  [role='button'],
-  select,
-  input[type='text'],
-  input[type='number'],
-  input[type='email'],
-  input[type='password'],
-  input[type='date'] {
-    min-height: 2.25rem;
+  @media (max-width: 767px) {
+    button,
+    [role='button'],
+    select,
+    input[type='text'],
+    input[type='number'],
+    input[type='email'],
+    input[type='password'],
+    input[type='date'] {
+      min-height: 2.25rem;
+    }
   }
 }

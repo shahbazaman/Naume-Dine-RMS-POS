@@ -298,7 +298,13 @@ function LoginContent() {
     <div className="min-h-dvh flex items-center justify-center bg-background px-4 py-6">
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
-          <img src="/icon-192.png?v=2" alt="Naume POS" width={88} height={88} className="mx-auto mb-3 rounded-2xl shadow-sm" />
+          <img
+            src="/icon-192.png?v=2"
+            alt="Naume POS"
+            width={88}
+            height={88}
+            className="mx-auto mb-3 rounded-2xl shadow-sm"
+          />
           <p className="text-muted-foreground mt-2">{t('signInTitle')}</p>
         </div>
         {dbError && (

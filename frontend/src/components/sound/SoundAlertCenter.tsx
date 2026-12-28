@@ -14,6 +14,7 @@ import {
 import { AlertController, type ActiveAlert, type DeviceSound } from '@/lib/sound/controller';
 import { diffKdsSnapshot, type KdsSeen, type KdsSnapshotOrder } from '@/lib/sound/kds-diff';
 import { soundEngine } from '@/lib/sound/engine';
+import { playUiSound } from '@/lib/sound/ui-sounds';
 
 const FEED_INTERVAL_MS = 4_000;
 const LIBRARY_INTERVAL_MS = 60_000;
@@ -161,6 +162,14 @@ export function SoundAlertCenter({ transport, surface, snapshot, inStatusBar = f
     if (!current || current.id === 0) return;
     const result = diffKdsSnapshot(current.baseline ? null : seen.current, current.orders);
     seen.current = result.seen;
+    // Play immediate offline Web Audio chime for incoming kitchen/scheduled orders even before custom library loads.
+    if (
+      result.alerts.some(
+        (alert) => alert.key === 'new_kitchen_order' || alert.key === 'scheduled_release',
+      )
+    ) {
+      playUiSound('order');
+    }
     // Until the configuration arrives there is nothing to play, only a baseline to keep.
     if (loaded) for (const alert of result.alerts) controller.raise(alert.key, alert.subject);
   }, [controller, loaded, snapshotId]);
@@ -205,7 +214,7 @@ export function SoundAlertCenter({ transport, surface, snapshot, inStatusBar = f
       <div
         // Below dialogs and drawers, so it never covers their actions.
         className={`fixed z-30 flex flex-col items-start gap-2 ${
-          inStatusBar ? 'bottom-0.5 start-1/2' : 'bottom-3 start-3'
+          inStatusBar ? 'bottom-12 start-2.5 md:bottom-0.5 md:start-1/2' : 'bottom-3 start-3'
         }`}
       >
         {panelOpen && (

@@ -6,7 +6,10 @@ import api from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { BRANDING_UPDATED_EVENT, DEFAULT_SOFTWARE_NAME } from '@/components/suite/ClientBrandHeader';
+import {
+  BRANDING_UPDATED_EVENT,
+  DEFAULT_SOFTWARE_NAME,
+} from '@/components/suite/ClientBrandHeader';
 
 export default function BrandingPage() {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -63,7 +66,9 @@ export default function BrandingPage() {
         software_name: softwareName.trim() || DEFAULT_SOFTWARE_NAME,
       });
       window.dispatchEvent(new CustomEvent(BRANDING_UPDATED_EVENT));
-      setMessage('Branding saved! Your logo and client name now appear in the sidebar and dashboards.');
+      setMessage(
+        'Branding saved! Your logo and client name now appear in the sidebar and dashboards.',
+      );
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
       setError(msg || 'Failed to save branding.');
@@ -82,7 +87,8 @@ export default function BrandingPage() {
           Client Logo &amp; Branding
         </h1>
         <p className="text-sm text-muted-foreground">
-          Set your client restaurant&apos;s logo and name to display across the sidebar, Dashboard, and Sales Insights.
+          Set your client restaurant&apos;s logo and name to display across the sidebar, Dashboard,
+          and Sales Insights.
         </p>
       </div>
 
@@ -93,7 +99,9 @@ export default function BrandingPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <label className="text-xs font-medium text-foreground">Client / Restaurant Name</label>
+              <label className="text-xs font-medium text-foreground">
+                Client / Restaurant Name
+              </label>
               <Input
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
@@ -113,15 +121,33 @@ export default function BrandingPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-medium text-foreground">Client Logo (PNG / JPG / WebP, max 1.5 MB)</label>
-              <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={handleFile} />
+              <label className="text-xs font-medium text-foreground">
+                Client Logo (PNG / JPG / WebP, max 1.5 MB)
+              </label>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={handleFile}
+              />
               <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => fileRef.current?.click()}
+                >
                   <Upload className="size-4" />
                   Upload Logo
                 </Button>
                 {clientLogo && (
-                  <Button type="button" variant="outline" size="sm" onClick={() => setClientLogo('')}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setClientLogo('')}
+                  >
                     <Trash2 className="size-4 text-red-600" />
                     Remove Logo
                   </Button>
@@ -135,7 +161,11 @@ export default function BrandingPage() {
               />
             </div>
 
-            {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300">{error}</p>}
+            {error && (
+              <p className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300">
+                {error}
+              </p>
+            )}
             {message && (
               <p className="flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
                 <CheckCircle2 className="size-4 shrink-0" />
@@ -143,7 +173,11 @@ export default function BrandingPage() {
               </p>
             )}
 
-            <Button className="w-full bg-blue-600 text-white hover:bg-blue-700" onClick={() => void handleSave()} disabled={saving}>
+            <Button
+              className="w-full bg-blue-600 text-white hover:bg-blue-700"
+              onClick={() => void handleSave()}
+              disabled={saving}
+            >
               {saving ? 'Saving...' : 'Save Client Branding'}
             </Button>
           </CardContent>
@@ -169,11 +203,15 @@ export default function BrandingPage() {
               )}
               <div>
                 <p className="text-lg font-semibold text-foreground">{previewName}</p>
-                <p className="text-xs text-muted-foreground">{softwareName || DEFAULT_SOFTWARE_NAME}</p>
+                <p className="text-xs text-muted-foreground">
+                  {softwareName || DEFAULT_SOFTWARE_NAME}
+                </p>
               </div>
             </div>
             <p className="text-xs text-muted-foreground">
-              The sidebar logo and title update immediately after saving. To show your logo on printed 80mm GST bills too, also upload it inside <strong>Settings → Printers / Templates</strong>.
+              The sidebar logo and title update immediately after saving. To show your logo on
+              printed 80mm GST bills too, also upload it inside{' '}
+              <strong>Settings → Printers / Templates</strong>.
             </p>
           </CardContent>
         </Card>

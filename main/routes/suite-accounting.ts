@@ -25,26 +25,41 @@ suiteAccountingRoutes.get('/accounts', requirePermission('reports.view'), (_req,
   res.json(getDatabase().prepare('SELECT * FROM pp_accounts ORDER BY code ASC').all());
 });
 
-suiteAccountingRoutes.post('/accounts', requirePermission('settings.manage'), (req: Request, res: Response) => {
-  const code = String(req.body?.code || '').trim();
-  const name = String(req.body?.name || '').trim();
-  const type = String(req.body?.account_type || 'expense');
-  if (!code || !name) return res.status(400).json({ error: 'Account code and name required' });
-  const normal = type === 'asset' || type === 'expense' ? 'debit' : 'credit';
-  const id = `acct-${randomUUID().slice(0, 8)}`;
-  getDatabase()
-    .prepare(
-      `INSERT INTO pp_accounts (id, code, name, account_type, group_name, normal_balance, opening_balance, is_system, is_active, created_at)
+suiteAccountingRoutes.post(
+  '/accounts',
+  requirePermission('settings.manage'),
+  (req: Request, res: Response) => {
+    const code = String(req.body?.code || '').trim();
+    const name = String(req.body?.name || '').trim();
+    const type = String(req.body?.account_type || 'expense');
+    if (!code || !name) return res.status(400).json({ error: 'Account code and name required' });
+    const normal = type === 'asset' || type === 'expense' ? 'debit' : 'credit';
+    const id = `acct-${randomUUID().slice(0, 8)}`;
+    getDatabase()
+      .prepare(
+        `INSERT INTO pp_accounts (id, code, name, account_type, group_name, normal_balance, opening_balance, is_system, is_active, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, 0, 1, ?)`,
-    )
-    .run(id, code, name, type, String(req.body?.group_name || type), normal, Number(req.body?.opening_balance || 0), nowIso());
-  res.status(201).json({ id, code, name });
-});
+      )
+      .run(
+        id,
+        code,
+        name,
+        type,
+        String(req.body?.group_name || type),
+        normal,
+        Number(req.body?.opening_balance || 0),
+        nowIso(),
+      );
+    res.status(201).json({ id, code, name });
+  },
+);
 
 // Balanced Double-Entry Journals
 suiteAccountingRoutes.get('/journals', requirePermission('reports.view'), (_req, res) => {
   const db = getDatabase();
-  const entries = db.prepare('SELECT * FROM pp_journal_entries ORDER BY entry_date DESC, created_at DESC LIMIT 100').all() as Array<{ id: string }>;
+  const entries = db
+    .prepare('SELECT * FROM pp_journal_entries ORDER BY entry_date DESC, created_at DESC LIMIT 100')
+    .all() as Array<{ id: string }>;
   const linesStmt = db.prepare(
     `SELECT jl.*, a.code AS account_code, a.name AS account_name
      FROM pp_journal_lines jl JOIN pp_accounts a ON a.id = jl.account_id
@@ -53,91 +68,143 @@ suiteAccountingRoutes.get('/journals', requirePermission('reports.view'), (_req,
   res.json(entries.map((e) => ({ ...e, lines: linesStmt.all(e.id) })));
 });
 
-suiteAccountingRoutes.post('/journals', requirePermission('settings.manage'), (req: Request, res: Response) => {
-  const narration = String(req.body?.narration || '').trim();
-  const lines = Array.isArray(req.body?.lines) ? req.body.lines : [];
-  if (!narration || lines.length < 2) {
-    return res.status(400).json({ error: 'Narration and at least 2 journal lines required' });
-  }
-  let totalDebit = 0;
-  let totalCredit = 0;
-  for (const l of lines) {
-    const d = Math.max(0, Number(l.debit || 0));
-    const c = Math.max(0, Number(l.credit || 0));
-    totalDebit += d;
-    totalCredit += c;
-  }
-  totalDebit = Number(totalDebit.toFixed(2));
-  totalCredit = Number(totalCredit.toFixed(2));
-  if (totalDebit <= 0 || Math.abs(totalDebit - totalCredit) > 0.01) {
-    return res.status(400).json({
-      error: `Journal must be balanced (Debit ${totalDebit} != Credit ${totalCredit})`,
-    });
-  }
-
-  const db = getDatabase();
-  const id = `jrn-${randomUUID().slice(0, 8)}`;
-  const entryNumber = `JV-${Date.now().toString().slice(-6)}`;
-  const ts = nowIso();
-  withTxn(() => {
-    db.prepare(
-      `INSERT INTO pp_journal_entries (id, entry_number, entry_date, narration, source_type, source_ref, total_debit, total_credit, created_by, created_at)
-       VALUES (?, ?, ?, ?, 'manual', ?, ?, ?, ?, ?)`,
-    ).run(id, entryNumber, String(req.body?.entry_date || todayDate()), narration, req.body?.source_ref || null, totalDebit, totalCredit, suiteActorId(req), ts);
-    const ins = db.prepare(
-      `INSERT INTO pp_journal_lines (id, entry_id, account_id, debit, credit, line_memo)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    );
-    for (const l of lines) {
-      ins.run(`jl-${randomUUID().slice(0, 8)}`, id, String(l.account_id), Math.max(0, Number(l.debit || 0)), Math.max(0, Number(l.credit || 0)), l.line_memo || null);
+suiteAccountingRoutes.post(
+  '/journals',
+  requirePermission('settings.manage'),
+  (req: Request, res: Response) => {
+    const narration = String(req.body?.narration || '').trim();
+    const lines = Array.isArray(req.body?.lines) ? req.body.lines : [];
+    if (!narration || lines.length < 2) {
+      return res.status(400).json({ error: 'Narration and at least 2 journal lines required' });
     }
-  });
-  res.status(201).json({ id, entry_number: entryNumber, total_debit: totalDebit, total_credit: totalCredit });
-});
+    let totalDebit = 0;
+    let totalCredit = 0;
+    for (const l of lines) {
+      const d = Math.max(0, Number(l.debit || 0));
+      const c = Math.max(0, Number(l.credit || 0));
+      totalDebit += d;
+      totalCredit += c;
+    }
+    totalDebit = Number(totalDebit.toFixed(2));
+    totalCredit = Number(totalCredit.toFixed(2));
+    if (totalDebit <= 0 || Math.abs(totalDebit - totalCredit) > 0.01) {
+      return res.status(400).json({
+        error: `Journal must be balanced (Debit ${totalDebit} != Credit ${totalCredit})`,
+      });
+    }
+
+    const db = getDatabase();
+    const id = `jrn-${randomUUID().slice(0, 8)}`;
+    const entryNumber = `JV-${Date.now().toString().slice(-6)}`;
+    const ts = nowIso();
+    withTxn(() => {
+      db.prepare(
+        `INSERT INTO pp_journal_entries (id, entry_number, entry_date, narration, source_type, source_ref, total_debit, total_credit, created_by, created_at)
+       VALUES (?, ?, ?, ?, 'manual', ?, ?, ?, ?, ?)`,
+      ).run(
+        id,
+        entryNumber,
+        String(req.body?.entry_date || todayDate()),
+        narration,
+        req.body?.source_ref || null,
+        totalDebit,
+        totalCredit,
+        suiteActorId(req),
+        ts,
+      );
+      const ins = db.prepare(
+        `INSERT INTO pp_journal_lines (id, entry_id, account_id, debit, credit, line_memo)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      );
+      for (const l of lines) {
+        ins.run(
+          `jl-${randomUUID().slice(0, 8)}`,
+          id,
+          String(l.account_id),
+          Math.max(0, Number(l.debit || 0)),
+          Math.max(0, Number(l.credit || 0)),
+          l.line_memo || null,
+        );
+      }
+    });
+    res
+      .status(201)
+      .json({ id, entry_number: entryNumber, total_debit: totalDebit, total_credit: totalCredit });
+  },
+);
 
 // Idempotent Daily POS Sales Sync into Double-Entry Ledger
-suiteAccountingRoutes.post('/sync-pos-sales', requirePermission('settings.manage'), (req: Request, res: Response) => {
-  const date = String(req.body?.date || todayDate()).slice(0, 10);
-  const db = getDatabase();
-  const ref = `pos-sales:${date}`;
-  const existing = db.prepare('SELECT id FROM pp_journal_entries WHERE source_ref = ?').get(ref);
-  if (existing) return res.json({ synced: false, message: `POS sales for ${date} are already posted.` });
+suiteAccountingRoutes.post(
+  '/sync-pos-sales',
+  requirePermission('settings.manage'),
+  (req: Request, res: Response) => {
+    const date = String(req.body?.date || todayDate()).slice(0, 10);
+    const db = getDatabase();
+    const ref = `pos-sales:${date}`;
+    const existing = db.prepare('SELECT id FROM pp_journal_entries WHERE source_ref = ?').get(ref);
+    if (existing)
+      return res.json({ synced: false, message: `POS sales for ${date} are already posted.` });
 
-  const agg = db
-    .prepare(
-      `SELECT COALESCE(SUM(subtotal), 0) AS sub,
+    const agg = db
+      .prepare(
+        `SELECT COALESCE(SUM(subtotal), 0) AS sub,
               COALESCE(SUM(tax_amount), 0) AS tax,
               COALESCE(SUM(discount_amount), 0) AS disc,
               COALESCE(SUM(paid_amount), 0) AS paid
        FROM bills WHERE substr(created_at, 1, 10) BETWEEN ? AND ? AND payment_status != 'voided'`,
-    )
-    .get(date, date) as { sub: number; tax: number; disc: number; paid: number };
+      )
+      .get(date, date) as { sub: number; tax: number; disc: number; paid: number };
 
-  const gross = Number(agg.paid || 0);
-  if (gross <= 0) return res.json({ synced: false, message: `No paid bills found on ${date}.` });
-  const taxHalf = Number(((agg.tax || 0) / 2).toFixed(2));
-  const netSales = Number((gross - taxHalf * 2).toFixed(2));
+    const gross = Number(agg.paid || 0);
+    if (gross <= 0) return res.json({ synced: false, message: `No paid bills found on ${date}.` });
+    const taxHalf = Number(((agg.tax || 0) / 2).toFixed(2));
+    const netSales = Number((gross - taxHalf * 2).toFixed(2));
 
-  const id = `jrn-${randomUUID().slice(0, 8)}`;
-  const entryNumber = `POS-${date.replaceAll('-', '')}`;
-  const ts = nowIso();
-  withTxn(() => {
-    db.prepare(
-      `INSERT INTO pp_journal_entries (id, entry_number, entry_date, narration, source_type, source_ref, total_debit, total_credit, created_by, created_at)
+    const id = `jrn-${randomUUID().slice(0, 8)}`;
+    const entryNumber = `POS-${date.replaceAll('-', '')}`;
+    const ts = nowIso();
+    withTxn(() => {
+      db.prepare(
+        `INSERT INTO pp_journal_entries (id, entry_number, entry_date, narration, source_type, source_ref, total_debit, total_credit, created_by, created_at)
        VALUES (?, ?, ?, ?, 'pos_sync', ?, ?, ?, ?, ?)`,
-    ).run(id, entryNumber, date, `Daily POS Sales Summary (${date})`, ref, gross, gross, suiteActorId(req), ts);
-    const ins = db.prepare(
-      `INSERT INTO pp_journal_lines (id, entry_id, account_id, debit, credit, line_memo) VALUES (?, ?, ?, ?, ?, ?)`,
-    );
-    ins.run(`jl-${randomUUID().slice(0, 8)}`, id, 'acct-1020', gross, 0, 'Collected POS Receipts');
-    ins.run(`jl-${randomUUID().slice(0, 8)}`, id, 'acct-4000', 0, Math.max(0, netSales), 'F&B Sales');
-    if (taxHalf > 0) {
-      ins.run(`jl-${randomUUID().slice(0, 8)}`, id, 'acct-2100', 0, taxHalf, 'Output CGST');
-      ins.run(`jl-${randomUUID().slice(0, 8)}`, id, 'acct-2110', 0, taxHalf, 'Output SGST');
-    }
-  });
-  res.status(201).json({ synced: true, entry_number: entryNumber, amount: gross });
-});
+      ).run(
+        id,
+        entryNumber,
+        date,
+        `Daily POS Sales Summary (${date})`,
+        ref,
+        gross,
+        gross,
+        suiteActorId(req),
+        ts,
+      );
+      const ins = db.prepare(
+        `INSERT INTO pp_journal_lines (id, entry_id, account_id, debit, credit, line_memo) VALUES (?, ?, ?, ?, ?, ?)`,
+      );
+      ins.run(
+        `jl-${randomUUID().slice(0, 8)}`,
+        id,
+        'acct-1020',
+        gross,
+        0,
+        'Collected POS Receipts',
+      );
+      ins.run(
+        `jl-${randomUUID().slice(0, 8)}`,
+        id,
+        'acct-4000',
+        0,
+        Math.max(0, netSales),
+        'F&B Sales',
+      );
+      if (taxHalf > 0) {
+        ins.run(`jl-${randomUUID().slice(0, 8)}`, id, 'acct-2100', 0, taxHalf, 'Output CGST');
+        ins.run(`jl-${randomUUID().slice(0, 8)}`, id, 'acct-2110', 0, taxHalf, 'Output SGST');
+      }
+    });
+    res.status(201).json({ synced: true, entry_number: entryNumber, amount: gross });
+  },
+);
 
 function buildAccountBalances() {
   const db = getDatabase();
@@ -164,7 +231,9 @@ function buildAccountBalances() {
     ...r,
     debit: Number(r.debit.toFixed(2)),
     credit: Number(r.credit.toFixed(2)),
-    balance: Number((r.normalBalance === 'debit' ? r.debit - r.credit : r.credit - r.debit).toFixed(2)),
+    balance: Number(
+      (r.normalBalance === 'debit' ? r.debit - r.credit : r.credit - r.debit).toFixed(2),
+    ),
   }));
 }
 
@@ -201,7 +270,9 @@ suiteAccountingRoutes.get('/statements', requirePermission('reports.view'), (_re
 // Tally Prime XML Export
 suiteAccountingRoutes.get('/tally-xml', requirePermission('reports.view'), (_req, res) => {
   const db = getDatabase();
-  const entries = db.prepare('SELECT * FROM pp_journal_entries ORDER BY entry_date ASC').all() as Array<{
+  const entries = db
+    .prepare('SELECT * FROM pp_journal_entries ORDER BY entry_date ASC')
+    .all() as Array<{
     id: string;
     entry_number: string;
     entry_date: string;
@@ -216,7 +287,11 @@ suiteAccountingRoutes.get('/tally-xml', requirePermission('reports.view'), (_req
   const vouchers = entries
     .map((e) => {
       const dateStr = String(e.entry_date).replaceAll('-', '');
-      const lines = linesStmt.all(e.id) as Array<{ debit: number; credit: number; account_name: string }>;
+      const lines = linesStmt.all(e.id) as Array<{
+        debit: number;
+        credit: number;
+        account_name: string;
+      }>;
       const ledgerEntries = lines
         .map((l) => {
           const isDebit = l.debit > 0;

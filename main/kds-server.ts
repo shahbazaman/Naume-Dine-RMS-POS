@@ -237,73 +237,64 @@ export function startKdsServer(): Promise<void> {
       });
     });
 
+    const kdsRateLimit = () =>
+      expressRateLimit({
+        windowMs: 60 * 1000,
+        limit: 100,
+        standardHeaders: true,
+        legacyHeaders: false,
+        validate: { xForwardedForHeader: false },
+      });
     // Public tenant metadata: language and KDS defaults for pre-login display.
-    app.get(
-      '/api/kds/info',
-      expressRateLimit({
-        windowMs: 60 * 1000,
-        limit: 100,
-        standardHeaders: true,
-        legacyHeaders: false, validate: { xForwardedForHeader: false },
-      }),
-      (_req: Request, res: Response) => {
-        // Return 404 when disabled to avoid revealing KDS presence to unauthorized LAN clients.
-        if (!isKdsEnabled()) {
-          return res.status(404).json({ error: 'Not found' });
-        }
-        try {
-          const db = getDatabase();
-          const rows = db.prepare('SELECT key, value FROM settings').all() as {
-            key: string;
-            value: string;
-          }[];
-          const s: Record<string, string> = {};
-          for (const row of rows) s[row.key] = row.value;
-          res.json({
-            language: s.language || null,
-            country: s.country || null,
-            kds_default_view: s.kds_default_view === 'tabs' ? 'tabs' : 'kanban',
-            theme_mode:
-              s.theme_mode === 'light' || s.theme_mode === 'dark' || s.theme_mode === 'system'
-                ? s.theme_mode
-                : null,
-          });
-        } catch (error: any) {
-          console.error('[API] Internal error:', error);
-          res.status(500).json({ error: 'Internal server error' });
-        }
-      },
-    );
+    app.get('/api/kds/info', kdsRateLimit(), (_req: Request, res: Response) => {
+      // Return 404 when disabled to avoid revealing KDS presence to unauthorized LAN clients.
+      if (!isKdsEnabled()) {
+        return res.status(404).json({ error: 'Not found' });
+      }
+      try {
+        const db = getDatabase();
+        const rows = db.prepare('SELECT key, value FROM settings').all() as {
+          key: string;
+          value: string;
+        }[];
+        const s: Record<string, string> = {};
+        for (const row of rows) s[row.key] = row.value;
+        res.json({
+          language: s.language || null,
+          country: s.country || null,
+          kds_default_view: s.kds_default_view === 'tabs' ? 'tabs' : 'kanban',
+          theme_mode:
+            s.theme_mode === 'light' || s.theme_mode === 'dark' || s.theme_mode === 'system'
+              ? s.theme_mode
+              : null,
+        });
+      } catch (error: any) {
+        console.error('[API] Internal error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+      }
+    });
 
-    app.put(
-      '/api/kds/view',
-      expressRateLimit({
-        windowMs: 60 * 1000,
-        limit: 100,
-        standardHeaders: true,
-        legacyHeaders: false, validate: { xForwardedForHeader: false },
-      }),
-      requireAuth,
-      (req: Request, res: Response) => {
-        if (!isKdsEnabled()) {
-          return res.status(403).json({ error: 'KDS is disabled for this business' });
+    app.put('/api/kds/view', kdsRateLimit(), requireAuth, (req: Request, res: Response) => {
+      if (!isKdsEnabled()) {
+        return res.status(403).json({ error: 'KDS is disabled for this business' });
+      }
+      try {
+        const view = req.body?.kds_default_view ?? req.body?.view;
+        if (!['tabs', 'kanban'].includes(view)) {
+          return res.status(400).json({ error: 'kds_default_view must be "tabs" or "kanban"' });
         }
-        try {
-          const view = req.body?.kds_default_view ?? req.body?.view;
-          if (!['tabs', 'kanban'].includes(view)) {
-            return res.status(400).json({ error: 'kds_default_view must be "tabs" or "kanban"' });
-          }
-          const db = getDatabase();
-          db.prepare(
-            'INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, ?)',
-          ).run('kds_default_view', view, now());
-          res.json({ kds_default_view: view });
-        } catch (error: any) {
-          console.error('[API] Internal error:', error);
-          res.status(500).json({ error: 'Internal server error' });
-        }
-      },
-    );
+        const db = getDatabase();
+        db.prepare('INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, ?)').run(
+          'kds_default_view',
+          view,
+          now(),
+        );
+        res.json({ kds_default_view: view });
+      } catch (error: any) {
+        console.error('[API] Internal error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+      }
+    });
 
     // KDS Auth - verify user has chef/manager/owner role
     app.post('/api/auth/login', loginAuthRateLimit(), (req: Request, res: Response) => {
@@ -658,12 +649,7 @@ export function startKdsServer(): Promise<void> {
       asyncHandler(handlePinChange),
     );
 
-    const soundReadLimit = expressRateLimit({
-      windowMs: 60 * 1000,
-      limit: 100,
-      standardHeaders: true,
-      legacyHeaders: false, validate: { xForwardedForHeader: false },
-    });
+    const soundReadLimit = kdsRateLimit();
     app.get('/api/sounds', soundReadLimit, requireAuth, handleSoundLibrary);
     app.get('/api/sounds/:id/data', soundReadLimit, requireAuth, handleSoundData);
 
@@ -1090,7 +1076,14 @@ export function startKdsServer(): Promise<void> {
         if (/^\/auth\/login(\/|$)/.test(req.path)) return res.redirect('/kds-standalone');
         next();
       });
-      app.use(createGzipStaticMiddleware(staticDir), express.static(staticDir, { dotfiles: 'allow', index: false, setHeaders: setStaticCacheHeaders }));
+      app.use(
+        createGzipStaticMiddleware(staticDir),
+        express.static(staticDir, {
+          dotfiles: 'allow',
+          index: false,
+          setHeaders: setStaticCacheHeaders,
+        }),
+      );
       app.get('/', (_req: Request, res: Response) => res.redirect('/kds-standalone'));
 
       // SPA fallback - serve the standalone KDS for any unmatched routes

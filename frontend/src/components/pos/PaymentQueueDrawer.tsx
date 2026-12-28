@@ -26,6 +26,7 @@ import { useFormatDate } from '@/hooks/useFormatDate';
 import { tenantCan } from '@/lib/permissions';
 import { useAuthStore } from '@/store/auth';
 import { printerService } from '@/lib/printer/PrinterService';
+import { playUiSound } from '@/lib/sound/ui-sounds';
 import type { Order, Bill } from '@/lib/types';
 
 export interface AwaitingPaymentOrder {
@@ -113,6 +114,7 @@ export function PaymentQueueDrawer({
   const requestSequenceRef = useRef(0);
   const pausedRef = useRef(false);
   const appendInFlightRef = useRef(false);
+  const prevAwaitingCountRef = useRef<number | null>(null);
   const searchPendingRef = useRef(false);
   const requestInFlightRef = useRef<number | null>(null);
   const loadedSearchRef = useRef<string | null>(null);
@@ -172,6 +174,10 @@ export function PaymentQueueDrawer({
           setHasMore(Boolean(data.has_more));
           const awaiting = Number(data.awaiting_count) || 0;
           const blocked = Number(data.blocked_count) || 0;
+          if (prevAwaitingCountRef.current !== null && awaiting > prevAwaitingCountRef.current) {
+            playUiSound('order');
+          }
+          prevAwaitingCountRef.current = awaiting;
           setAwaitingCount(awaiting);
           setBlockedCount(blocked);
           onCountsChangedRef.current?.(awaiting, blocked);
