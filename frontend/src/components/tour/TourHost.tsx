@@ -116,8 +116,14 @@ function popoverAnchorRect(
   }
   const visibleTop = Math.max(rect.top, 0);
   const visibleBottom = Math.min(rect.bottom, viewportHeight);
+  // On narrow viewports, anchor near the bottom so row 1 of tall panes stays clickable;
+  // on desktop/tablet, keep the centered anchor so modal CTAs at the bottom stay clear.
+  const anchorTop =
+    window.innerWidth < 768
+      ? Math.max(visibleTop, visibleBottom - POPOVER_COLLISION_PADDING)
+      : Math.max(visibleTop, (visibleTop + visibleBottom) / 2 - POPOVER_ROOM / 2);
   return {
-    top: Math.max(visibleTop, visibleBottom - POPOVER_COLLISION_PADDING),
+    top: anchorTop,
     left: rect.left + rect.width / 2,
     width: 1,
     height: 1,

@@ -1,17 +1,14 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
-@import './shadcn-tailwind.css';
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./shadcn-tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
   color-scheme: light;
   --flo-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --font-sans:
-    'Geist', 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', 'Devanagari Sangam MN',
-    'Noto Sans Gurmukhi', 'Raavi', 'Kohinoor Gurmukhi', 'Gurmukhi Sangam MN', 'Noto Sans Telugu',
-    'Kohinoor Telugu', 'Telugu Sangam MN', system-ui, sans-serif;
-  --font-mono: 'Geist Mono', monospace;
+  --font-sans: "Geist", "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Devanagari Sangam MN", "Noto Sans Gurmukhi", "Raavi", "Kohinoor Gurmukhi", "Gurmukhi Sangam MN", "Noto Sans Telugu", "Kohinoor Telugu", "Telugu Sangam MN", system-ui, sans-serif;
+  --font-mono: "Geist Mono", monospace;
   --radius: 0.625rem;
   --flo-brand-surface: var(--flo-accent-tint, #e8ebff);
   --background: oklch(1 0 0);
@@ -44,12 +41,12 @@
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: var(--flo-accent-solid, #3248ff);
+  --sidebar-primary: var(--flo-accent-solid, #3248FF);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: var(--flo-accent-tint, #e8ebff);
-  --sidebar-accent-foreground: var(--flo-accent-solid, #3248ff);
+  --sidebar-accent-foreground: var(--flo-accent-solid, #3248FF);
   --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: var(--flo-accent-solid, #3248ff);
+  --sidebar-ring: var(--flo-accent-solid, #3248FF);
 
   /* Hoisted to :root so fixed app chrome can offset below the title bar;
    * consumed by both .flo-title-bar and the sidebar inset rules below. */
@@ -64,13 +61,13 @@ body {
 
 /* Custom +/- controls exist next to numeric fields throughout the POS UI;
  * the native spinner is redundant and its narrow hit target invites mis-taps. */
-input[type='number']::-webkit-inner-spin-button,
-input[type='number']::-webkit-outer-spin-button {
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-input[type='number'] {
+input[type="number"] {
   -moz-appearance: textfield;
   appearance: textfield;
 }
@@ -159,8 +156,7 @@ html[data-flo-platform='darwin'] .flo-title-bar__safe-area {
   inline-size: 100%;
 }
 
-html[data-flo-platform='darwin']:not([data-flo-window-fullscreen='true'])
-  .flo-title-bar__safe-area {
+html[data-flo-platform='darwin']:not([data-flo-window-fullscreen='true']) .flo-title-bar__safe-area {
   padding-left: 96px;
   padding-right: 0.75rem;
 }
@@ -365,7 +361,7 @@ html[dir='rtl'] .flo-display-page-timer-bar {
   inset-inline-start: 0;
   inline-size: 100%;
   block-size: 2.5px;
-  background-color: var(--sidebar-primary, #3248ff);
+  background-color: var(--sidebar-primary, #3248FF);
   transform-origin: left center;
   animation-name: flo-toast-drain;
   animation-timing-function: linear;
@@ -392,8 +388,10 @@ div:hover > .flo-toast-drain,
 }
 
 .flo-toast-drain--blank {
-  background-color: var(--sidebar-primary, #3248ff);
+  background-color: var(--sidebar-primary, #3248FF);
 }
+
+
 
 ::-webkit-scrollbar {
   width: 6px;
@@ -456,10 +454,10 @@ div:hover > .flo-toast-drain,
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* Brand colors */
-  --color-brand: var(--flo-accent-solid, #3248ff);
+  --color-brand: var(--flo-accent-solid, #3248FF);
   --color-brand-light: var(--flo-brand-surface);
   --color-brand-hover: var(--flo-accent-hover, #2538d4);
-  --color-brand-ring: var(--flo-accent-ring, #3248ff80);
+  --color-brand-ring: var(--flo-accent-ring, #3248FF80);
   --color-success: #00cc61;
   --color-success-light: #dcfce7;
   --color-success-hover: #00b355;
@@ -503,7 +501,7 @@ div:hover > .flo-toast-drain,
   --sidebar-ring: var(--flo-accent-dark-text, #6366f1);
 
   /* Brand surface for bg-brand-light in dark mode. */
-  --flo-brand-surface: var(--flo-accent-dark-tint, oklch(0.2 0.03 270));
+  --flo-brand-surface: var(--flo-accent-dark-tint, oklch(0.20 0.03 270));
 }
 
 html.dark::-webkit-scrollbar-thumb,
@@ -541,11 +539,11 @@ html.dark::-webkit-scrollbar-thumb:hover,
     @apply bg-background text-foreground;
   }
   select,
-  input[type='date'],
-  input[type='datetime-local'],
-  input[type='month'],
-  input[type='week'],
-  input[type='time'] {
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="week"],
+  input[type="time"] {
     color-scheme: light;
   }
   select {
@@ -565,11 +563,11 @@ html.dark::-webkit-scrollbar-thumb:hover,
     color: var(--card-foreground);
   }
   .dark select,
-  .dark input[type='date'],
-  .dark input[type='datetime-local'],
-  .dark input[type='month'],
-  .dark input[type='week'],
-  .dark input[type='time'] {
+  .dark input[type="date"],
+  .dark input[type="datetime-local"],
+  .dark input[type="month"],
+  .dark input[type="week"],
+  .dark input[type="time"] {
     color-scheme: dark;
   }
 }
@@ -607,36 +605,18 @@ select:not([multiple]):not([size]):dir(rtl) {
 }
 
 @keyframes shake-centered {
-  0%,
-  100% {
-    transform: translateX(-50%);
-  }
-  20%,
-  60% {
-    transform: translateX(calc(-50% - 5px));
-  }
-  40%,
-  80% {
-    transform: translateX(calc(-50% + 5px));
-  }
+  0%, 100% { transform: translateX(-50%); }
+  20%, 60% { transform: translateX(calc(-50% - 5px)); }
+  40%, 80% { transform: translateX(calc(-50% + 5px)); }
 }
 .animate-shake-centered {
   animation: shake-centered 0.4s ease-in-out;
 }
 
 @keyframes shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  20%,
-  60% {
-    transform: translateX(-5px);
-  }
-  40%,
-  80% {
-    transform: translateX(5px);
-  }
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
 }
 .animate-shake {
   animation: shake 0.4s ease-in-out;
@@ -665,7 +645,7 @@ select:not([multiple]):not([size]):dir(rtl) {
   unicode-bidi: isolate;
 }
 
-[dir='rtl'] .rtl-flip {
+[dir="rtl"] .rtl-flip {
   transform: scaleX(-1);
 }
 
@@ -681,31 +661,15 @@ html[data-demo='true'] body::after {
 
 /* One-shot nudge on the review button; played once per session by review-nudge.ts. */
 @keyframes flo-review-nudge {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  20% {
-    transform: rotate(-8deg);
-  }
-  40% {
-    transform: rotate(7deg);
-  }
-  60% {
-    transform: rotate(-5deg);
-  }
-  80% {
-    transform: rotate(3deg);
-  }
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(7deg); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(3deg); }
 }
 @keyframes flo-review-highlight {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-  30% {
-    box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 35%, transparent);
-  }
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  30% { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 35%, transparent); }
 }
 .animate-review-nudge {
   animation: flo-review-nudge 0.7s ease-in-out 1;
