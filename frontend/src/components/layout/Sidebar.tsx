@@ -178,10 +178,10 @@ const ALL_NAV_ITEMS: NavItem[] = [
     businessTypes: ['restaurant'],
   },
   {
-    href: '/kds',
+    href: '/settings?tab=kds',
     labelKey: 'kds',
     icon: ChefHat,
-    permission: 'kitchen.use',
+    permission: 'kitchen.stations.manage',
     businessTypes: ['restaurant'],
   },
   {
@@ -291,8 +291,8 @@ export default function AppSidebar() {
   const navItems = ALL_NAV_ITEMS.filter((item) => {
     if (item.href === '/tables' && !tablesRequired) return false;
     if (item.href === '/drive-through' && !driveThrough.enabled) return false;
-    // Hide KDS navigation when KDS is disabled.
-    if (item.href === '/kds' && !kdsEnabled) return false;
+    // Hide KDS settings navigation when KDS is disabled.
+    if (item.href === '/settings?tab=kds' && !kdsEnabled) return false;
     // WhatsApp integration not enabled on this tenant → hide the nav entry.
     if (item.href === '/whatsapp' && !whatsappEnabled) return false;
     const permitted =

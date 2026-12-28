@@ -37,7 +37,7 @@ export function PageBackButton({
         showLabel ? 'min-h-9 px-2.5 text-sm font-medium' : 'size-9'
       } ${className}`}
     >
-      <ArrowLeft className="size-4 shrink-0 rtl-flip" />
+      <ArrowLeft className="size-4 shrink-0 rtl:-scale-x-100" />
       {showLabel && <span>Back</span>}
     </button>
   );

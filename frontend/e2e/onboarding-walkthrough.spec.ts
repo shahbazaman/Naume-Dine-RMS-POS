@@ -728,7 +728,7 @@ test('Interactive Demo Mode checklist progresses cleanly via cart, payment, virt
 
   // Step 3: Click "Inspect the virtual receipt" -> opens Virtual Printer in Demo Banner and auto-checks.
   await page.getByTestId('onboarding-step-demo_view_receipt').click();
-  await expect(page.getByText('DEMO BEAN CAFE', { exact: false })).toBeVisible();
+  await expect(page.locator('pre').filter({ hasText: 'DEMO BEAN CAFE' })).toBeVisible();
   await expect(page.getByTestId('onboarding-step-demo_view_receipt')).toHaveAttribute(
     'data-completed',
     'true',
@@ -764,7 +764,9 @@ test('Demo Mode virtual receipt step waits for an actual receipt before completi
 
   // Once a receipt exists in /api/demo/virtual-prints, inspecting it completes the step.
   printsState.push(DEFAULT_VIRTUAL_PRINTS[0]);
-  await expect(page.getByText('DEMO BEAN CAFE', { exact: false })).toBeVisible({ timeout: 6000 });
+  await expect(page.locator('pre').filter({ hasText: 'DEMO BEAN CAFE' })).toBeVisible({
+    timeout: 6000,
+  });
   await expect(page.getByTestId('onboarding-step-demo_view_receipt')).toHaveAttribute(
     'data-completed',
     'true',

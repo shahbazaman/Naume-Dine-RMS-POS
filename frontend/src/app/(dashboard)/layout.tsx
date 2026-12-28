@@ -111,9 +111,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <SidebarInset className="h-full min-h-0 overflow-hidden flex flex-col">
             {/* Mobile-only app bar: below md the sidebar renders as a Sheet with
                 no opener, so expose the trigger here (Refs #241). */}
-            <div className="md:hidden flex items-center gap-1.5 px-2.5 py-2 border-b border-border bg-card shrink-0">
-              <SidebarTrigger className="size-9 shrink-0" aria-label="Open navigation" />
-              <PageBackButton fallbackHref={isPos ? '/dashboard' : '/pos'} />
+            <div className="md:hidden flex items-center gap-1.5 px-2 py-1.5 border-b border-border bg-card shrink-0">
+              <SidebarTrigger className="size-8 shrink-0" aria-label="Open navigation" />
+              <PageBackButton fallbackHref={isPos ? '/dashboard' : '/pos'} className="size-8" />
               <span className="truncate text-sm font-semibold text-foreground">
                 Naume RMS and POS
               </span>

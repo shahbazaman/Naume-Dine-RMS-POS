@@ -379,9 +379,9 @@ export default function GettingStartedHost() {
   const doneCount = steps.filter((step) => guideState.completedSteps.includes(step.id)).length;
   const allDone = steps.length > 0 && doneCount === steps.length;
   const isPos = pathname === '/pos';
-  // Collapse into the StatusBar pill by default on all routes (including POS) so product tiles,
-  // tables, and detail panels stay unobstructed unless the user expands it for the current route.
-  const effectiveCollapsed = guideState.collapsed || expandedForPath !== pathname;
+  // On non-POS routes, collapse into the StatusBar pill by default so tables, detail panels,
+  // switches, and prompts stay unobstructed unless expanded for the current route.
+  const effectiveCollapsed = guideState.collapsed || (!isPos && expandedForPath !== pathname);
   const compactShortPosStrip = isPos && isShortViewport && !stepsExpandedShort && !allDone;
 
   const handleStepClick = (step: ChecklistStepDefinition) => {

@@ -117,7 +117,7 @@ function popoverAnchorRect(
   const visibleTop = Math.max(rect.top, 0);
   const visibleBottom = Math.min(rect.bottom, viewportHeight);
   return {
-    top: Math.max(visibleTop, (visibleTop + visibleBottom) / 2 - POPOVER_ROOM / 2),
+    top: Math.max(visibleTop, visibleBottom - POPOVER_COLLISION_PADDING),
     left: rect.left + rect.width / 2,
     width: 1,
     height: 1,
