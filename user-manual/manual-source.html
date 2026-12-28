@@ -433,7 +433,7 @@
 
   <div class="toc-part">Part V — Database Connection, Hosting &amp; Deployment</div>
   <a href="#ch16"><span>Chapter 16. Connecting to the Database &amp; Backups</span><span class="desc">SQLite flo.db, restore safety, optional Neon</span></a>
-  <a href="#ch17"><span>Chapter 17. Hosting &amp; Step-by-Step Deployment Guides</span><span class="desc">Local LAN, Docker VPS, Fly.io, Northflank</span></a>
+  <a href="#ch17"><span>Chapter 17. Hosting, Cloudflare Tunnel &amp; Auto-Start</span><span class="desc">Local PC, Android tabs, startup, Multi-Branch</span></a>
 
   <div class="toc-part">Part VI — Complete INR Pricing &amp; Reference Appendices</div>
   <a href="#ch18"><span>Chapter 18. Monthly, Yearly &amp; Per-User Cost Guide (INR)</span><span class="desc">Hosting, DB, domain, WhatsApp, hardware</span></a>
@@ -937,15 +937,38 @@ DATABASE_URL_UNPOOLED=postgresql://&lt;user&gt;:&lt;password&gt;@&lt;endpoint&gt
 
 <h2 id="ch17"><span class="ch-num">17.</span> Step-by-Step Deployment Guides (4 Options)</h2>
 
-<h3>Option A — Local Outlet Server + Store Wi-Fi <span class="badge badge-free">₹0 / mo · BEST FOR OFFLINE</span></h3>
+<h3>Option A — Local PC + Free Cloudflare Tunnel (2 Branches, Android Tablets &amp; Auto-Start) <span class="badge badge-free">₹0 / mo · BEST FOR OFFLINE</span></h3>
+<p class="small"><strong>No IDE Required:</strong> You never need VS Code or Antigravity open to run this software. Everything runs from the included Windows <code>.bat</code> scripts and stores all data locally in <code>flo.db</code> on the branch PC.</p>
 <ol class="steps">
-  <li>Install on the main billing PC (Chapter 3) and assign it a <strong>static LAN IP</strong> in your Wi-Fi router DHCP settings (e.g. <code>192.168.1.25</code>).</li>
-  <li>Allow TCP ports <code>3001</code>, <code>3002</code>, and <code>3003</code> on your <strong>Private</strong> Windows/Linux Firewall profile (never expose directly to public internet without HTTPS).</li>
-  <li>Run <code>node dev-server.js</code> on startup (Windows Task Scheduler / PM2 / systemd service).</li>
-  <li>Open <code>http://192.168.1.25:3001</code> on Cashier PCs, <code>:3002/kds-standalone</code> on Kitchen tablets, and <code>:3003/server-standalone</code> on Waiter phones.</li>
+  <li><strong>Install prerequisites on each branch PC:</strong> Install <strong>Node.js 22 LTS</strong> from <code>https://nodejs.org</code> and copy the built project folder (with <code>dist/</code> and <code>frontend/out/</code>). Connect the PC and Wi-Fi router to a small <strong>UPS</strong>.</li>
+  <li><strong>Install &amp; configure Cloudflare Tunnel:</strong> Double-click <code>SETUP-CLOUDFLARE-TUNNEL.bat</code> (first run installs <code>cloudflared</code> automatically via <code>winget</code>; re-open the window after install). Choose:
+    <ul>
+      <li><strong>Mode 1 — Quick Free Tunnel (testing):</strong> Instant free <code>https://....trycloudflare.com</code> link with zero domain needed. <em>"Changes when restarted"</em> means <strong>only the random web link changes</strong> — <strong>zero data is ever deleted</strong> (all bills/records stay inside <code>flo.db</code>).</li>
+      <li><strong>Mode 2 — Permanent Named Tunnel (live stores):</strong> Connect your own domain (e.g. <code>chaayaco.com</code> or <code>.in</code>, ~₹899/yr + GST) to a free Cloudflare account DNS, then enter tunnel name (<code>naume-branch1</code>) and hostname (<code>branch1.chaayaco.com</code>). The HTTPS link stays <strong>permanent forever</strong> across restarts.</li>
+    </ul>
+  </li>
+  <li><strong>Launch the branch server + tunnel:</strong> Double-click <code>START-BRANCH-WITH-TUNNEL.bat</code>. It automatically frees ports <code>3001/3002/3003</code>, creates <code>.env</code> with a random <code>JWT_SECRET</code> on first run, starts all 3 servers, detects the PC's Wi-Fi IPv4 address, and opens the Cloudflare HTTPS tunnel. Keep the black windows open (minimized) during business hours.</li>
+  <li><strong>Complete first-run setup locally (once per branch):</strong> Open <code>http://localhost:3001/setup/</code> <strong>directly on that PC</strong> (keep <code>ALLOW_REMOTE_SETUP</code> unset on local PCs for security). Choose <strong>Empty</strong> for a clean store with zero dummy products. After setup, the Cloudflare HTTPS URL opens the exact same app and <code>flo.db</code> database from anywhere.</li>
+  <li><strong>Connect Android tablets &amp; phones (zero tablet storage used):</strong>
+    <ul>
+      <li><strong>Same shop Wi-Fi (works offline):</strong> Open Chrome → <code>http://&lt;PC-IP&gt;:3001</code> (POS/Admin), <code>:3002/kds-standalone</code> (Kitchen KDS), or <code>:3003/server-standalone</code> (Waiter App). Allow TCP ports <code>3001, 3002, 3003</code> on the <strong>Private</strong> Windows Firewall profile only (never forward router ports).</li>
+      <li><strong>Remote / mobile data:</strong> Open the branch's Cloudflare HTTPS URL in Chrome. Tap <strong>⋮ → Add to Home screen</strong> to launch full-screen like an app.</li>
+      <li><strong>Storage note:</strong> Nothing is saved in the tablet's File Manager (only a few MB of Chrome cache). Each branch still needs <strong>1 Windows/Linux PC or mini-PC</strong> to host <code>flo.db</code>. Thermal/POS printing from tablets routes through the branch PC to any USB or LAN printer.</li>
+    </ul>
+  </li>
+  <li><strong>Set up Windows Auto-Start on PC Boot (30 seconds — starts localhost + Cloudflare automatically):</strong>
+    <ul>
+      <li>Right-click <code>START-BRANCH-WITH-TUNNEL.bat</code> → <strong>Show more options → Create shortcut</strong>.</li>
+      <li><em>(Optional)</em> Right-click the shortcut → <strong>Properties</strong> → set <strong>Run:</strong> to <strong>Minimized</strong> → click <strong>OK</strong>.</li>
+      <li>Press <code>Win + R</code>, type <code>shell:startup</code>, press <strong>Enter</strong>, and move that shortcut into the Startup folder.</li>
+      <li>Open Windows <strong>Settings → System → Power &amp; battery → Screen and sleep</strong> → set <strong>Sleep</strong> to <strong>Never</strong> when plugged in.</li>
+      <li><em>To turn auto-start OFF later:</em> open <code>shell:startup</code> and delete the shortcut. To stop servers manually, double-click <code>STOP-POS.bat</code>.</li>
+    </ul>
+  </li>
+  <li><strong>Daily backup &amp; uptime reminder:</strong> Run <code>BACKUP-DB.bat</code> daily (or enable <strong>Google Drive auto-backup</strong> in Settings). Remember: remote links and reports work only while the branch PC is <strong>ON with internet</strong> — if a branch PC is off, its totals appear as <code>Offline</code> until it turns back on.</li>
 </ol>
 
-<h3>Option B — Docker Compose on a Cloud VPS (Hostinger India / DigitalOcean BLR1) <span class="badge badge-paid">RECOMMENDED CLOUD</span></h3>
+<h3 class="page-break">Option B — Docker Compose on a Cloud VPS (Hostinger India / DigitalOcean BLR1) <span class="badge badge-paid">RECOMMENDED CLOUD</span></h3>
 <ol class="steps">
   <li>Provision an <strong>Ubuntu 24.04 VPS</strong> (minimum 1 vCPU, 1–4 GB RAM; Hostinger KVM 1 India or DigitalOcean Bangalore <code>BLR1</code>).</li>
   <li>SSH into the server, install Docker &amp; firewall basics:
@@ -984,19 +1007,28 @@ fly logs</code></pre>
     Fly.io automatically terminates HTTPS on ports 443/3002/3003 and mounts <code>/data</code> persistently!</li>
 </ol>
 
-<h3>Option D — Northflank Cloud (Container Platform)</h3>
+<h3 class="page-break">Option D — Northflank Cloud (Container Platform)</h3>
 <ol class="steps">
   <li>Sign in to Northflank (requires a payment card for account verification, even for the $0 Developer Sandbox).</li>
   <li>Open your project → <strong>Create New Service → Combined Service</strong> → connect your GitHub repository (<code>main</code> branch).</li>
   <li>Build type: <strong>Dockerfile</strong> (path <code>/Dockerfile</code>).</li>
   <li>Add Ports: <code>3001</code> (HTTP public), <code>3002</code> (HTTP public KDS), <code>3003</code> (HTTP public Waiter).</li>
-  <li>Add Environment Secrets: <code>NODE_ENV=production</code>, <code>FLO_DEV_USER_DATA=/data</code>, <code>JWT_SECRET=&lt;96-char-hex&gt;</code>.</li>
-  <li>Attach a <strong>Persistent Volume</strong> (1–5 GB) mounted to <code>/data</code>, then click <strong>Create &amp; Deploy</strong>.</li>
+  <li>Add Environment Secrets: <code>NODE_ENV=production</code>, <code>PORT=3001</code>, <code>KDS_PORT=3002</code>, <code>SERVER_APP_PORT=3003</code>, <code>FLO_DEV_USER_DATA=/data</code>, <code>JWT_SECRET=&lt;96-char-hex&gt;</code>, and temporarily <code>ALLOW_REMOTE_SETUP=true</code> (required for initial setup behind Northflank's proxy; remove right after creating the Owner account).</li>
+  <li>Attach a <strong>Persistent Volume</strong> (minimum <strong>6 GB NVMe</strong>, $0.15/GB/mo = $0.90/mo ≈ ₹83/mo) mounted to <code>/data</code>, then click <strong>Create &amp; Deploy</strong>.</li>
+</ol>
+<p class="small"><strong>Verified Northflank Developer Sandbox Limit:</strong> One free sandbox project allows <strong>2 free compute services</strong> (<code>nf-compute-20</code>) but only <strong>1 persistent volume</strong> (a 2nd volume returns <em>"Maximum number of free platform-volumes exceeded"</em>). Never store live branch data on an ephemeral container without a mounted volume — use Option A (local PC + Cloudflare Tunnel) or Option B (VPS) for 2+ branches.</p>
+
+<h3>Connecting 2 Separate Branches for Combined Admin Reports (<code>/branches</code>)</h3>
+<ol class="steps">
+  <li>Open <strong>Branch 2</strong> → log in as Owner → <strong>Multi-Branch Reports (<code>/branches</code>) → Manage Branches &amp; Key</strong>.</li>
+  <li>Set <strong>This Branch Label</strong> (e.g. <code>Branch 2 - Airport Road</code>), click <strong>Generate Key</strong>, and copy the key immediately (shown once).</li>
+  <li>Open <strong>Branch 1</strong> → <strong>Multi-Branch Reports (<code>/branches</code>) → Manage Branches &amp; Key</strong> → under <strong>Add Branch</strong>, enter Branch 2's name, HTTPS URL (e.g. <code>https://branch2.chaayaco.com</code>), and Report Key → click <strong>Link Branch</strong> → <strong>Test</strong>.</li>
+  <li>Switch to <strong>Combined Reports</strong> to view side-by-side &amp; combined sales, orders, tax, discounts, Cash/Card/UPI, expenses, top items, and CSV exports. Only summary totals are shared (zero customer phone numbers or passwords). If Branch 2 is turned off, Branch 1 still works and marks Branch 2 as <code>Offline</code>.</li>
 </ol>
 
 <div class="callout warn">
   <strong class="ctitle">Critical GitHub Repository Hygiene &amp; Multi-Outlet Scaling</strong>
-  <strong>Multi-Outlet Setup:</strong> Deploy <strong>one isolated container + <code>/data</code> volume per outlet</strong> (keeps offline billing &amp; FY invoice series cleanly separated per GSTIN/branch). Later, link all outlets via optional Neon Postgres HQ Sync (Phase D).<br/>
+  <strong>Multi-Outlet Setup:</strong> Deploy <strong>one isolated instance + database per outlet</strong> (keeps offline billing &amp; FY invoice series cleanly separated per GSTIN/branch) and link them immediately via <strong>Multi-Branch Reports (<code>/branches</code>)</strong>. Later, you can optionally add central Neon Postgres HQ Sync.<br/>
   <strong>Git Hygiene:</strong> <strong>Never commit</strong> <code>.env</code>, <code>*.db</code> / <code>flo.db*</code>, <code>backups/</code>, <code>whatsapp-auth/</code>, API keys, card details, or large local captures like <code>reference/*.zip</code> (221 MB containing real outlet HTML). Add <code>reference/</code> to <code>.gitignore</code> if you keep local audit archives inside the repo folder.
 </div>
 
@@ -1036,7 +1068,7 @@ fly logs</code></pre>
     <tr class="bold-row"><td><strong>Local Outlet PC / LAN</strong></td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td>₹0/user. Electricity only; best offline reliability.</td></tr>
     <tr><td><strong>Fly.io</strong> — <code>shared-cpu-1x</code>, 512 MB + 1 GB vol (~$4.19/mo)</td><td class="num">~₹388</td><td class="num">n/a (USD)</td><td class="num">~₹4,658</td><td class="num">n/a (USD)</td><td>Usage-billed/sec. Mumbai <code>bom</code> slightly higher than US.</td></tr>
     <tr><td><strong>Fly.io</strong> — <code>shared-cpu-1x</code>, <strong>1 GB</strong> + 1 GB vol ($6.85/mo)*</td><td class="num">~₹635</td><td class="num">n/a (USD)</td><td class="num">~₹7,616</td><td class="num">n/a (USD)</td><td>*Matches included <code>fly.toml</code>. Dedicated IPv4 +$2 (~₹185)/mo optional.</td></tr>
-    <tr><td><strong>Northflank</strong> — Developer Sandbox (≤$20 credit)</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td class="num">₹0</td><td>Requires Stripe card verification. PAYG after cap: ~$18.15/mo (~₹1,682) for 1 vCPU/1 GB.</td></tr>
+    <tr><td><strong>Northflank</strong> — Developer Sandbox (2 free services, 1 vol)</td><td class="num">₹0*</td><td class="num">n/a (USD)</td><td class="num">~₹996</td><td class="num">n/a (USD)</td><td>*6 GB NVMe vol = $0.90/mo (≈₹83/mo). Max 1 vol on free sandbox; card check required.</td></tr>
     <tr><td><strong>Hostinger India KVM 1</strong> (1 vCPU, 4 GB, 50 GB) — Intro**</td><td class="num">₹599</td><td class="num">₹707</td><td class="num">₹7,188</td><td class="num">₹8,482</td><td>**24-mo upfront: ₹14,376 + GST = ₹16,964 total.</td></tr>
     <tr><td><strong>Hostinger India KVM 1</strong> — Renewal</td><td class="num">₹999</td><td class="num">₹1,179</td><td class="num">₹11,988</td><td class="num">₹14,146</td><td>Standard renewal after promo period ends.</td></tr>
     <tr><td><strong>Hostinger India KVM 2</strong> (2 vCPU, 8 GB, 100 GB) — Intro**</td><td class="num">₹799</td><td class="num">₹943</td><td class="num">₹9,588</td><td class="num">₹11,314</td><td>**24-mo upfront: ₹19,176 + GST = ₹22,628 total.</td></tr>
@@ -1109,6 +1141,7 @@ fly logs</code></pre>
     <tr><td><code>/finance-ops</code> → <code>/api/suite/finance-ops/*</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>Due Payments &amp; settlements, Cash Denominations, Withdrawals/Top-Ups, Sub-Order Types.</td></tr>
     <tr><td><code>/accounting</code> → <code>/api/suite/accounting/*</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>COA, balanced journals, POS sales sync, Trial Balance, P&amp;L, Balance Sheet, Tally XML.</td></tr>
     <tr><td><code>/branding</code> → <code>/api/suite/extras/branding</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>Upload Client Logo (PNG/JPG/WebP/URL), Client Name &amp; Software Name (shown in sidebar &amp; dashboards).</td></tr>
+    <tr><td><code>/branches</code> → <code>/api/suite/branches/*</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>Multi-branch combined admin reports, dual-auth snapshot (<code>x-branch-key</code>), SSRF-safe pull &amp; CSV export.</td></tr>
     <tr><td><code>/menu-extras</code> → <code>/api/suite/extras/*</code></td><td><span class="badge badge-new">EXTENDED</span></td><td>Short codes, billing flags, Menu Groupings, Order Prefs, masked Feedback, 5-slot Quick Links.</td></tr>
   </tbody>
 </table>

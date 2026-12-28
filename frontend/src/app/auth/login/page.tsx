@@ -250,7 +250,7 @@ function LoginContent() {
 
   if (shouldShowTenantSelect) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background px-4">
+      <div className="min-h-dvh flex items-center justify-center bg-background px-4 py-6">
         <div className="w-full max-w-md">
           <Card>
             <CardContent className="pt-6">
@@ -295,10 +295,10 @@ function LoginContent() {
       : 'password';
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <div className="min-h-dvh flex items-center justify-center bg-background px-4 py-6">
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
-          <img src="/logo.svg" alt="Flo" width={96} height={96} className="mx-auto mb-3" />
+          <img src="/icon-192.png?v=2" alt="Naume POS" width={88} height={88} className="mx-auto mb-3 rounded-2xl shadow-sm" />
           <p className="text-muted-foreground mt-2">{t('signInTitle')}</p>
         </div>
         {dbError && (
@@ -491,7 +491,7 @@ function LoginContent() {
                   </div>
                 </form>
               ) : (
-                <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto">
                   {pinUsers.map((u) => {
                     const roleKey = ROLE_LABEL_KEYS[u.role];
                     return (

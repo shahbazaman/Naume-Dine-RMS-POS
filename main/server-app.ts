@@ -58,7 +58,7 @@ import {
   setServerAppPort,
 } from './server-app-state';
 import { API_JSON_BODY_LIMIT } from './http-limits';
-import { buildCspHeader } from './csp';
+import { buildCspHeader, setStaticCacheHeaders } from './csp';
 import { readPosSortSettings } from './lib/pos-sort';
 import { resolveContainedPath } from './lib/path-containment';
 import { RegionalNotConfiguredError, resolveRegionalSnapshot } from './countries';
@@ -718,7 +718,13 @@ export function startServerApp(): Promise<void> {
         if (/^\/auth\/login(\/|$)/.test(req.path)) return res.redirect('/server-standalone');
         next();
       });
-      app.use(express.static(staticDir, { dotfiles: 'allow', index: false }));
+      app.use(
+        express.static(staticDir, {
+          dotfiles: 'allow',
+          index: false,
+          setHeaders: setStaticCacheHeaders,
+        }),
+      );
       app.get('/', (_req: Request, res: Response) => res.redirect('/server-standalone'));
       app.get('/*splat', staticRouteRateLimit(), (req: Request, res: Response) => {
         const routePath = resolveContainedPath(staticDir, `.${req.path}`, 'index.html');

@@ -68,7 +68,7 @@ import {
   nextTokenIatSeconds,
   revokeToken,
 } from './middleware/security';
-import { buildCspHeader } from './csp';
+import { buildCspHeader, setStaticCacheHeaders } from './csp';
 import { resolveContainedPath } from './lib/path-containment';
 import { ROLE_ACCESS, hasRole } from '../shared/role-permissions';
 import {
@@ -1090,7 +1090,7 @@ export function startKdsServer(): Promise<void> {
         if (/^\/auth\/login(\/|$)/.test(req.path)) return res.redirect('/kds-standalone');
         next();
       });
-      app.use(express.static(staticDir, { dotfiles: 'allow', index: false }));
+      app.use(express.static(staticDir, { dotfiles: 'allow', index: false, setHeaders: setStaticCacheHeaders }));
       app.get('/', (_req: Request, res: Response) => res.redirect('/kds-standalone'));
 
       // SPA fallback - serve the standalone KDS for any unmatched routes

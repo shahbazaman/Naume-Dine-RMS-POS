@@ -80,10 +80,10 @@ export default function AccountingPage() {
   };
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-4 p-1 sm:space-y-5 sm:p-3 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-semibold"><BookOpen className="size-5 text-blue-600" /> Double-Entry Accounting &amp; Tally XML</h1>
+          <h1 className="flex items-center gap-2 text-lg font-semibold sm:text-xl"><BookOpen className="size-5 shrink-0 text-blue-600" /> Double-Entry Accounting &amp; Tally XML</h1>
           <p className="text-sm text-muted-foreground">Balanced journal ledger, Trial Balance, P&amp;L, Balance Sheet, and Tally Prime XML export.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -103,7 +103,7 @@ export default function AccountingPage() {
         <Card>
           <CardHeader><CardTitle className="flex items-center justify-between text-base"><span>Trial Balance</span><span className={`text-xs ${tb?.balanced ? 'text-emerald-600' : 'text-red-600'}`}>{tb?.balanced ? 'Balanced' : 'Unbalanced'}</span></CardTitle></CardHeader>
           <CardContent className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[480px] text-left text-sm">
               <thead className="bg-muted/50 text-xs uppercase text-muted-foreground"><tr><th className="p-2">Code</th><th className="p-2">Account</th><th className="p-2">Debit</th><th className="p-2">Credit</th></tr></thead>
               <tbody className="divide-y divide-border">
                 {(tb?.rows || []).map((r) => (
@@ -149,7 +149,7 @@ export default function AccountingPage() {
             </div>
             <div className="divide-y divide-border text-sm">
               {journals.map((j) => (
-                <div key={String(j.id)} className="flex justify-between py-2">
+                <div key={String(j.id)} className="flex flex-wrap items-start justify-between gap-2 py-2">
                   <div><p className="font-medium">{String(j.entry_number)} — {String(j.narration)}</p><p className="text-xs text-muted-foreground">{String(j.entry_date)} · {String(j.source_type)}</p></div>
                   <span className="font-semibold tabular-nums">{formatInr(Number(j.total_debit))}</span>
                 </div>
@@ -164,7 +164,7 @@ export default function AccountingPage() {
           <CardHeader><CardTitle className="text-base">Chart of Accounts ({accounts.length})</CardTitle></CardHeader>
           <CardContent className="divide-y divide-border text-sm">
             {accounts.map((a) => (
-              <div key={a.id} className="flex justify-between py-2">
+              <div key={a.id} className="flex flex-wrap items-center justify-between gap-1 py-2">
                 <span><span className="mr-2 font-mono text-xs text-muted-foreground">{a.code}</span>{a.name}</span>
                 <span className="text-xs capitalize text-muted-foreground">{a.account_type} · {a.group_name}</span>
               </div>

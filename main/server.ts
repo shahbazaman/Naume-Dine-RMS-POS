@@ -42,7 +42,7 @@ import {
   importCounterMiddleware,
 } from './services/usage-counters';
 import { API_JSON_BODY_LIMIT } from './http-limits';
-import { buildCspHeader } from './csp';
+import { buildCspHeader, setStaticCacheHeaders } from './csp';
 import { resolveContainedPath } from './lib/path-containment';
 import { getAppVersion, setServerPort } from './server-state';
 import { recordReviewLaunch } from './services/review-prompt';
@@ -351,7 +351,13 @@ export function startServer(): Promise<void> {
         });
       }
 
-      app.use(express.static(frontendDir, { dotfiles: 'allow', index: false }));
+      app.use(
+        express.static(frontendDir, {
+          dotfiles: 'allow',
+          index: false,
+          setHeaders: setStaticCacheHeaders,
+        }),
+      );
 
       // Serve each Next.js static route index directly to avoid root redirects.
       // /kds is both a page and the WebSocket path; upgrades never reach Express routes.

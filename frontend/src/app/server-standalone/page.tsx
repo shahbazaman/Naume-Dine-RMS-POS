@@ -1330,7 +1330,7 @@ export default function ServerStandalonePage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
+      <div className="flex h-dvh items-center justify-center bg-background">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-brand border-t-transparent" />
       </div>
     );
@@ -1338,7 +1338,7 @@ export default function ServerStandalonePage() {
 
   if (disabled) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background px-6 text-center text-foreground">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-background px-6 text-center text-foreground">
         <Smartphone size={44} className="text-muted-foreground" />
         <h1 className="text-lg font-semibold">{t('disabledTitle')}</h1>
         <p className="max-w-sm text-sm text-muted-foreground">{t('disabledHint')}</p>
@@ -1352,7 +1352,7 @@ export default function ServerStandalonePage() {
         ? 'pin'
         : 'password';
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <div className="flex min-h-dvh items-center justify-center bg-background p-4">
         <div className="w-full max-w-sm rounded-xl border border-border bg-card p-6 shadow-sm">
           <div className="mb-6 text-center">
             <UserRound size={42} className="mx-auto mb-3 text-brand" />
@@ -1422,7 +1422,7 @@ export default function ServerStandalonePage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {pinUsers.map((u) => {
                   const isSelected = selectedPinUser?.id === u.id;
                   const roleKey = ROLE_LABEL_KEYS[u.role];
@@ -1830,7 +1830,7 @@ export default function ServerStandalonePage() {
   );
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       {soundClient && <SoundAlertCenter key={user.id} surface="pos" transport={soundClient} />}
       <header className="sticky top-0 z-20 border-b border-border bg-card/95 px-3 py-2 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3">

@@ -496,7 +496,7 @@ export default function InventoryPage() {
 
           <div
             data-testid="inventory-supplies-scroll"
-            className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-x-hidden overflow-y-auto"
+            className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-auto"
           >
             <table className="w-full">
               <thead className="bg-muted">
@@ -650,7 +650,7 @@ export default function InventoryPage() {
           </div>
           <div
             data-testid="inventory-recipes-scroll"
-            className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-x-hidden overflow-y-auto"
+            className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-auto"
           >
             <table className="w-full">
               <thead className="bg-muted">
@@ -796,7 +796,7 @@ export default function InventoryPage() {
           </div>
           <div
             data-testid="inventory-movements-scroll"
-            className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-x-hidden overflow-y-auto"
+            className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-auto"
           >
             <table className="w-full">
               <thead className="bg-muted">

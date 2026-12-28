@@ -59,9 +59,9 @@ export default function MenuExtrasPage() {
   };
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-4 p-1 sm:space-y-5 sm:p-3 md:p-5">
       <div>
-        <h1 className="flex items-center gap-2 text-xl font-semibold"><SlidersHorizontal className="size-5 text-blue-600" /> Menu, Preferences, Feedback &amp; Quick Links</h1>
+        <h1 className="flex items-center gap-2 text-lg font-semibold sm:text-xl"><SlidersHorizontal className="size-5 shrink-0 text-blue-600" /> Menu, Preferences, Feedback &amp; Quick Links</h1>
         <p className="text-sm text-muted-foreground">Item short codes, billing behaviour flags, menu groupings, order notes/allergens, masked guest feedback, and 5-slot pinned shortcuts.</p>
       </div>
 
@@ -84,7 +84,7 @@ export default function MenuExtrasPage() {
           <Card className="lg:col-span-2">
             <CardHeader><CardTitle className="text-base">Items Metadata ({products.length})</CardTitle></CardHeader>
             <CardContent className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[480px] text-left text-sm">
                 <thead className="bg-muted/50 text-xs uppercase text-muted-foreground"><tr><th className="p-2">Item</th><th className="p-2">Short Code</th><th className="p-2">HSN/SAC</th><th className="p-2">Packing</th><th className="p-2">Action</th></tr></thead>
                 <tbody className="divide-y divide-border">
                   {products.map((p) => (
@@ -142,9 +142,9 @@ export default function MenuExtrasPage() {
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2 text-base"><Layers className="size-4 text-blue-600" /> Menu Groupings (Food / Beverage / Liquor)</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex flex-wrap gap-2">
-              <Input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="e.g. Food, Liquor, Bakery" className="max-w-xs" />
-              <Input value={kotPrefix} onChange={(e) => setKotPrefix(e.target.value)} placeholder="KOT prefix (e.g. BAR)" className="max-w-xs" />
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Input value={groupName} onChange={(e) => setGroupName(e.target.value)} placeholder="e.g. Food, Liquor, Bakery" className="w-full sm:max-w-xs" />
+              <Input value={kotPrefix} onChange={(e) => setKotPrefix(e.target.value)} placeholder="KOT prefix (e.g. BAR)" className="w-full sm:max-w-xs" />
               <Button size="sm" onClick={() => void api.post('/suite/extras/menu-groups', { name: groupName, kot_prefix: kotPrefix }).then(() => { setGroupName(''); setKotPrefix(''); void load(); })}>Add Group</Button>
             </div>
             <div className="divide-y divide-border text-sm">
@@ -236,7 +236,7 @@ export default function MenuExtrasPage() {
             </div>
             <div className="space-y-2 text-sm">
               {quickLinks.map((q) => (
-                <div key={String(q.id)} className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
+                <div key={String(q.id)} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2">
                   <span>{String(q.label)} <span className="font-mono text-xs text-muted-foreground">{String(q.href)}</span></span>
                   <Button size="sm" variant="outline" onClick={() => void api.delete(`/suite/extras/quick-links/${q.id}`).then(load)}>Unpin</Button>
                 </div>

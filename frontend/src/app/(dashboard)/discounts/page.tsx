@@ -117,11 +117,11 @@ export default function DiscountsPage() {
   };
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-4 p-1 sm:space-y-5 sm:p-3 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-semibold">
-            <Tag className="size-5 text-blue-600" /> Smart Discounts &amp; Coupons
+          <h1 className="flex items-center gap-2 text-lg font-semibold sm:text-xl">
+            <Tag className="size-5 shrink-0 text-blue-600" /> Smart Discounts &amp; Coupons
           </h1>
           <p className="text-sm text-muted-foreground">Master-detail rule builder with 3-step wizard and coupon codes.</p>
         </div>

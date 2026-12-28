@@ -101,9 +101,9 @@ export default function ProcurementPage() {
   };
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-4 p-1 sm:space-y-5 sm:p-3 md:p-5">
       <div>
-        <h1 className="flex items-center gap-2 text-xl font-semibold"><Truck className="size-5 text-blue-600" /> Procurement &amp; Daily Stock Closing</h1>
+        <h1 className="flex items-center gap-2 text-lg font-semibold sm:text-xl"><Truck className="size-5 shrink-0 text-blue-600" /> Procurement &amp; Daily Stock Closing</h1>
         <p className="text-sm text-muted-foreground">1–31 stock closing tracker, vendors, POs, GST purchase bills (CGST/SGST/IGST), wastage, and inventory rules.</p>
       </div>
 
@@ -136,7 +136,7 @@ export default function ProcurementPage() {
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
               <div className="h-full bg-blue-600" style={{ width: `${closing?.accuracyPct || 0}%` }} />
             </div>
-            <div className="grid grid-cols-7 gap-1.5 sm:grid-cols-11">
+            <div className="grid grid-cols-5 gap-1.5 sm:grid-cols-7 md:grid-cols-11">
               {Array.from({ length: 31 }, (_, i) => i + 1).map((day) => {
                 const updated = closing?.updatedDays?.includes(day);
                 const missed = day <= (closing?.daysElapsed || 0) && !updated;
@@ -147,10 +147,12 @@ export default function ProcurementPage() {
                 );
               })}
             </div>
-            <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-              <Input value={closingItem} onChange={(e) => setClosingItem(e.target.value)} placeholder="Raw material name" className="max-w-xs" />
-              <Input type="number" value={closingQty} onChange={(e) => setClosingQty(e.target.value)} placeholder="Closing qty" className="w-32" />
-              <Button size="sm" className="bg-blue-600 text-white" onClick={() => void addClosing()}>Log Today&apos;s Closing</Button>
+            <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row sm:flex-wrap">
+              <Input value={closingItem} onChange={(e) => setClosingItem(e.target.value)} placeholder="Raw material name" className="w-full sm:max-w-xs" />
+              <div className="flex gap-2">
+                <Input type="number" value={closingQty} onChange={(e) => setClosingQty(e.target.value)} placeholder="Closing qty" className="min-w-0 flex-1 sm:w-32 sm:flex-none" />
+                <Button size="sm" className="shrink-0 bg-blue-600 text-white" onClick={() => void addClosing()}>Log Closing</Button>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -160,10 +162,10 @@ export default function ProcurementPage() {
         <Card>
           <CardHeader><CardTitle className="text-base">Vendors &amp; Suppliers</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex flex-wrap gap-2">
-              <Input value={vendorName} onChange={(e) => setVendorName(e.target.value)} placeholder="Vendor name" className="max-w-xs" />
-              <Input value={vendorGstin} onChange={(e) => setVendorGstin(e.target.value)} placeholder="GSTIN (optional)" className="max-w-xs" />
-              <Button size="sm" className="bg-blue-600 text-white" onClick={() => void addVendor()}>Add Vendor</Button>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Input value={vendorName} onChange={(e) => setVendorName(e.target.value)} placeholder="Vendor name" className="w-full sm:max-w-xs" />
+              <Input value={vendorGstin} onChange={(e) => setVendorGstin(e.target.value)} placeholder="GSTIN (optional)" className="w-full sm:max-w-xs" />
+              <Button size="sm" className="bg-blue-600 text-white sm:w-auto" onClick={() => void addVendor()}>Add Vendor</Button>
             </div>
             <div className="divide-y divide-border text-sm">
               {vendors.map((v) => (
@@ -207,7 +209,7 @@ export default function ProcurementPage() {
             </div>
             <Button size="sm" className="bg-blue-600 text-white" onClick={() => void addBill()}>Save Purchase Bill</Button>
             <div className="overflow-x-auto border-t border-border pt-3">
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[600px] text-left text-sm">
                 <thead className="bg-muted/50 text-xs uppercase text-muted-foreground">
                   <tr><th className="p-2">Bill #</th><th className="p-2">Vendor</th><th className="p-2">Subtotal</th><th className="p-2">CGST</th><th className="p-2">SGST</th><th className="p-2">IGST</th><th className="p-2">Total</th></tr>
                 </thead>
@@ -234,10 +236,10 @@ export default function ProcurementPage() {
         <Card>
           <CardHeader><CardTitle className="text-base">Wastage &amp; Spoilage Log</CardTitle></CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex flex-wrap gap-2">
-              <Input value={wasteItem} onChange={(e) => setWasteItem(e.target.value)} placeholder="Item name" className="max-w-xs" />
-              <Input type="number" value={wasteQty} onChange={(e) => setWasteQty(e.target.value)} placeholder="Qty" className="w-24" />
-              <Input value={wasteReason} onChange={(e) => setWasteReason(e.target.value)} placeholder="Reason" className="max-w-xs" />
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+              <Input value={wasteItem} onChange={(e) => setWasteItem(e.target.value)} placeholder="Item name" className="w-full sm:max-w-xs" />
+              <Input type="number" value={wasteQty} onChange={(e) => setWasteQty(e.target.value)} placeholder="Qty" className="w-full sm:w-24" />
+              <Input value={wasteReason} onChange={(e) => setWasteReason(e.target.value)} placeholder="Reason" className="w-full sm:max-w-xs" />
               <Button size="sm" className="bg-blue-600 text-white" onClick={() => void addWastage()}>Log Wastage</Button>
             </div>
             <div className="divide-y divide-border text-sm">
@@ -258,9 +260,9 @@ export default function ProcurementPage() {
           <CardContent className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               {Object.entries(settings).map(([k, v]) => (
-                <div key={k} className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 text-sm">
-                  <span className="font-mono text-xs">{k}</span>
-                  <Input value={v} onChange={(e) => setSettings((prev) => ({ ...prev, [k]: e.target.value }))} className="w-40" />
+                <div key={k} className="flex flex-col gap-2 rounded-lg border border-border p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                  <span className="break-all font-mono text-xs">{k}</span>
+                  <Input value={v} onChange={(e) => setSettings((prev) => ({ ...prev, [k]: e.target.value }))} className="w-full sm:w-40" />
                 </div>
               ))}
             </div>

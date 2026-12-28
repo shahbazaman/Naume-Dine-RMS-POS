@@ -101,7 +101,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <AuthGuard>
       <SidebarProvider
         defaultOpen
-        className="flex h-screen min-h-0 flex-col w-full"
+        className="flex h-dvh min-h-0 flex-col w-full"
         style={{ minHeight: 0 }}
       >
         <TitleBar />
@@ -110,9 +110,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <SidebarInset className="h-full min-h-0 overflow-hidden flex flex-col">
             {/* Mobile-only app bar: below md the sidebar renders as a Sheet with
                 no opener, so expose the trigger here (Refs #241). */}
-            <div className="md:hidden flex items-center px-2 py-1.5 border-b border-border bg-card shrink-0">
-              <SidebarTrigger className="size-8" aria-label="Open navigation" />
-              <div className="ms-auto flex items-center gap-1">
+            <div className="md:hidden flex items-center gap-2 px-2.5 py-2 border-b border-border bg-card shrink-0">
+              <SidebarTrigger className="size-9 shrink-0" aria-label="Open navigation" />
+              <span className="truncate text-sm font-semibold text-foreground">Naume RMS and POS</span>
+              <div className="ms-auto flex shrink-0 items-center gap-1">
                 <ReviewFloCafeButton />
                 <SupportFloCafeButton />
               </div>
@@ -122,10 +123,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               data-tour="page-content"
               className={
                 isPos
-                  ? 'flex-1 min-h-0 flex flex-col overflow-hidden p-4'
+                  ? 'flex-1 min-h-0 flex flex-col overflow-hidden p-2 sm:p-4'
                   : isSettings
-                    ? 'flex-1 min-h-0 p-4 overflow-auto md:overflow-hidden min-w-0'
-                    : 'flex-1 min-h-0 p-4 overflow-auto min-w-0'
+                    ? 'flex-1 min-h-0 p-2.5 sm:p-4 overflow-auto md:overflow-hidden min-w-0'
+                    : 'flex-1 min-h-0 p-2.5 sm:p-4 overflow-auto min-w-0'
               }
             >
               {children}

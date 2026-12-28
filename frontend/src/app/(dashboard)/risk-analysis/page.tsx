@@ -62,18 +62,18 @@ export default function RiskAnalysisPage() {
   const lowCount = areas.filter((a) => a.severity === 'low').length;
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-4 p-1 sm:space-y-5 sm:p-3 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-semibold">
-            <ShieldAlert className="size-5 text-red-600" />
+          <h1 className="flex items-center gap-2 text-lg font-semibold sm:text-xl">
+            <ShieldAlert className="size-5 shrink-0 text-red-600" />
             Leakage Watch &amp; Risk Analysis
           </h1>
           <p className="text-sm text-muted-foreground">
             9-area operational audit across cash tenders, discounts, cancellations, reprints, and overrides.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select value={preset} onChange={(e) => setPreset(e.target.value)} className="h-9 rounded-lg border border-border bg-card px-3 text-sm">
             <option value="today">Today</option>
             <option value="7d">Last 7 Days</option>
@@ -91,7 +91,7 @@ export default function RiskAnalysisPage() {
         <Card>
           <CardContent className="pt-5">
             <p className="text-xs text-muted-foreground">Total Potential Exposure</p>
-            <p className="mt-1 text-3xl font-bold tabular-nums text-red-600">{formatInr(data?.totalExposure || 0)}</p>
+            <p className="mt-1 text-2xl font-bold tabular-nums text-red-600 sm:text-3xl">{formatInr(data?.totalExposure || 0)}</p>
             <p className="mt-1 text-xs text-muted-foreground">{data?.totalInstances || 0} total events across 9 areas</p>
           </CardContent>
         </Card>

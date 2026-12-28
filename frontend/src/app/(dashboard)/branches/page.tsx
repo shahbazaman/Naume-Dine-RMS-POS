@@ -329,13 +329,13 @@ export default function BranchesPage() {
   };
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-4 p-1 sm:space-y-5 sm:p-3 md:p-5">
       <ClientBrandHeader />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-xl font-semibold">
-            <Building2 className="size-5 text-blue-600" />
+          <h1 className="flex items-center gap-2 text-lg font-semibold sm:text-xl">
+            <Building2 className="size-5 shrink-0 text-blue-600" />
             Multi-Branch Admin Reports
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -383,10 +383,10 @@ export default function BranchesPage() {
                   </Button>
                 ))}
                 {preset === 'custom' && (
-                  <div className="flex items-center gap-2 pl-2">
-                    <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="h-8 w-36" />
+                  <div className="flex w-full flex-wrap items-center gap-2 pt-1 sm:w-auto sm:pl-2 sm:pt-0">
+                    <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="h-9 min-w-0 flex-1 sm:w-36 sm:flex-none" />
                     <span className="text-xs text-muted-foreground">to</span>
-                    <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="h-8 w-36" />
+                    <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="h-9 min-w-0 flex-1 sm:w-36 sm:flex-none" />
                   </div>
                 )}
               </div>
@@ -445,7 +445,7 @@ export default function BranchesPage() {
                 </Card>
                 <Card>
                   <CardHeader><CardTitle className="text-base">Combined Payment &amp; Channel Split</CardTitle></CardHeader>
-                  <CardContent className="grid grid-cols-2 gap-3 text-sm">
+                  <CardContent className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 sm:gap-3">
                     <div className="space-y-1.5">
                       <p className="text-xs font-semibold uppercase text-muted-foreground">Payments</p>
                       <div className="flex justify-between"><span>Cash</span><span className="font-medium">{money(data.combined.payments.cash, sym)}</span></div>
@@ -558,9 +558,9 @@ export default function BranchesPage() {
             <CardContent className="space-y-4">
               <div>
                 <label className="text-xs font-medium">This Branch Label</label>
-                <div className="mt-1 flex gap-2">
+                <div className="mt-1 flex flex-col gap-2 sm:flex-row">
                   <Input value={localNameInput} onChange={(e) => setLocalNameInput(e.target.value)} placeholder="e.g. Branch 1 - MG Road" disabled={!canManage} />
-                  <Button size="sm" onClick={() => void handleSaveLocalName()} disabled={!canManage}>Save</Button>
+                  <Button size="sm" className="shrink-0" onClick={() => void handleSaveLocalName()} disabled={!canManage}>Save</Button>
                 </div>
               </div>
 
@@ -633,7 +633,7 @@ export default function BranchesPage() {
                           <p className="font-medium">{b.name}</p>
                           <p className="text-xs text-muted-foreground">{b.url} · Key {b.keyHint}</p>
                         </div>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <Button size="sm" variant="outline" onClick={() => void handleTestBranch(b.id)}>
                             <PlugZap className="size-3.5" />
                             Test

@@ -1,11 +1,9 @@
-const CACHE_NAME = 'flo-v19';
+const CACHE_NAME = 'naume-v20';
 const PRECACHE_URLS = [
-  '/dashboard',
-  '/pos',
-  '/manifest.json',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/logo.svg',
+  '/icon-192.png?v=2',
+  '/icon-512.png?v=2',
+  '/apple-touch-icon.png?v=2',
+  '/naume-logo.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -28,10 +26,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Cache keys are precached without a trailing slash (see PRECACHE_URLS), but
-// requests for the same route can arrive with one — e.g. Next.js's <Link>
-// prefetch of "/dashboard/" when trailingSlash is enabled for the desktop
-// build. Normalizing avoids a spurious cache miss on an otherwise-cached page.
 function normalizedUrlString(url) {
   const parsed = new URL(url);
   if (parsed.pathname.length > 1 && parsed.pathname.endsWith('/')) {
@@ -48,11 +42,6 @@ function matchCached(request) {
     .catch(() => null);
 }
 
-// A route prefetch (e.g. <Link> hovering/entering the viewport) fetches a
-// page path the same way a real subresource would, but with request.mode
-// other than "navigate". Treat it like a navigation for fallback purposes —
-// it targets one of our own pages, not a script/image/font — so it gets a
-// real HTTP response instead of a network-error Response.
 function isPageRequest(request) {
   if (request.mode === 'navigate') return true;
   const lastSegment = new URL(request.url).pathname.split('/').pop() || '';
@@ -60,11 +49,6 @@ function isPageRequest(request) {
 }
 
 function offlineResponse(request) {
-  // Navigation (and page prefetches) need a real HTTP response so Electron
-  // shows a useful offline state instead of a service-worker
-  // promise-conversion error. True subresources (scripts, images, fonts) use
-  // a network-error Response, which preserves normal failed-resource
-  // semantics without inventing a body or caching a failure.
   if (isPageRequest(request)) {
     return new Response('Offline', { status: 503, statusText: 'Offline' });
   }
@@ -78,19 +62,56 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(event.request.url);
 
-  // Never cache API/setup/auth calls — these must reflect current DB state.
+  // Never cache cross-origin, API, auth, setup, manifests, or service worker updates.
   if (
     url.hostname !== self.location.hostname ||
     url.pathname.startsWith('/api') ||
     url.pathname.startsWith('/auth') ||
-    url.pathname.startsWith('/setup')
+    url.pathname.startsWith('/setup') ||
+    url.pathname === '/sw.js' ||
+    url.pathname.endsWith('manifest.json')
   ) return;
 
+  // Hashed Next.js build assets are immutable: serve instantly from phone cache!
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request).then((response) => {
+            if (response.ok) {
+              cache.put(event.request, response.clone()).catch(() => undefined);
+            }
+            return response;
+          });
+        })
+      )
+    );
+    return;
+  }
+
+  // Brand icons and static images: instant stale-while-revalidate.
+  if (/\.(png|jpg|jpeg|webp|svg|ico|woff2)$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          const net = fetch(event.request).then((response) => {
+            if (response.ok) {
+              cache.put(event.request, response.clone()).catch(() => undefined);
+            }
+            return response;
+          }).catch(() => cached || offlineResponse(event.request));
+          return cached || net;
+        })
+      )
+    );
+    return;
+  }
+
+  // HTML navigations and RSC payloads: network-first with offline fallback.
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        // Never cache server failures. In particular, a startup 503 must not
-        // become the cached response that masks a server which is now ready.
         if (response.ok) {
           const clone = response.clone();
           event.waitUntil(
@@ -99,10 +120,6 @@ self.addEventListener('fetch', (event) => {
               .catch(() => undefined)
           );
         }
-
-        // Network-first navigation can use a known-good shell when the local
-        // server is temporarily returning an error during startup. Preserve a
-        // non-navigation HTTP response as-is; it is already a valid Response.
         if (event.request.mode !== 'navigate' || response.ok || response.status < 500) {
           return response;
         }

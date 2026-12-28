@@ -28,25 +28,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Naume RMS and POS',
+  title: 'Naume POS',
   description: 'Naume RMS and POS — Smart Restaurant Management, Billing, Inventory & Accounting',
-  manifest: '/manifest.json',
+  manifest: '/manifest.json?v=2',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Naume RMS and POS',
+    title: 'Naume POS',
   },
   icons: {
     icon: [
-      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png?v=2', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16x16.png?v=2', sizes: '16x16', type: 'image/png' },
+      { url: '/icon-192.png?v=2', sizes: '192x192', type: 'image/png' },
     ],
-    apple: '/apple-touch-icon.png',
+    apple: '/apple-touch-icon.png?v=2',
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#3248FF',
+  themeColor: '#7c3428',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,

@@ -76,11 +76,11 @@ export default function InsightsPage() {
   const itemsList = itemTab === 'top' ? data?.topItems || [] : data?.lowItems || [];
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-4 p-1 sm:space-y-5 sm:p-3 md:p-5">
       <ClientBrandHeader showEditLink />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Sales Insights &amp; Risk Radar</h1>
+          <h1 className="text-lg font-semibold sm:text-xl">Sales Insights &amp; Risk Radar</h1>
           <p className="text-sm text-muted-foreground">
             Channel trends, tender mix, cash reconciliation formula, and revenue leakage snapshot.
           </p>
@@ -138,7 +138,7 @@ export default function InsightsPage() {
         <CardContent className="grid gap-6 lg:grid-cols-3">
           <div className="rounded-xl border border-border bg-muted/30 p-4">
             <p className="text-xs font-medium text-muted-foreground">Total Sales</p>
-            <div className="mt-1 text-3xl font-bold tabular-nums">{formatInr(data?.totalSales || 0)}</div>
+            <div className="mt-1 text-2xl font-bold tabular-nums sm:text-3xl">{formatInr(data?.totalSales || 0)}</div>
             <p className="mb-4 text-xs text-muted-foreground">{data?.totalOrders || 0} orders</p>
             <StackedTenderBar tenders={data?.tenders || {}} />
             <p className="mt-3 text-xs text-muted-foreground">
@@ -161,7 +161,7 @@ export default function InsightsPage() {
 
             <SalesChannelChart data={data?.series || []} mode={chartMode} />
 
-            <div className="mt-4 grid grid-cols-3 gap-3">
+            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
               {[
                 { label: 'Dine In', val: data?.channels.dineIn || 0 },
                 { label: 'Pick Up', val: data?.channels.pickUp || 0 },
@@ -236,7 +236,7 @@ export default function InsightsPage() {
           <CardContent className="space-y-3">
             <div>
               <p className="text-xs text-muted-foreground">Potential Exposure (9 leakage areas)</p>
-              <p className="mt-1 text-3xl font-bold tabular-nums text-red-600">{formatInr(risk?.totalExposure || 0)}</p>
+              <p className="mt-1 text-2xl font-bold tabular-nums text-red-600 sm:text-3xl">{formatInr(risk?.totalExposure || 0)}</p>
               <p className="text-xs text-muted-foreground">{risk?.totalInstances || 0} flagged instances</p>
             </div>
             <Button asChild className="w-full bg-blue-600 text-white hover:bg-blue-700">

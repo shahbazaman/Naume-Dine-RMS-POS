@@ -1318,7 +1318,7 @@ export default function ProductsPage() {
           {/* Product Table */}
           <div
             data-testid="products-list-scroll"
-            className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-x-hidden overflow-y-auto"
+            className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-auto"
           >
             <table className="w-full">
               <thead className="bg-muted">
@@ -1720,7 +1720,7 @@ export default function ProductsPage() {
                         <p className="text-xs text-gray-400 mt-1">{t('fieldGoesToKitchenHint')}</p>
                       </div>
                     )}
-                    <div className="grid grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-foreground mb-1">
                           {t('fieldSaleUnit')}
@@ -2346,7 +2346,7 @@ export default function ProductsPage() {
         >
           <div
             data-testid="categories-list-scroll"
-            className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-x-hidden overflow-y-auto"
+            className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-auto"
           >
             <table className="w-full">
               <thead className="bg-muted">
@@ -2665,7 +2665,7 @@ export default function ProductsPage() {
         <TabsContent value="addons" className="dashboard-scroll-pane flex min-h-0 flex-1 flex-col">
           <div
             data-testid="addons-list-scroll"
-            className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-x-hidden overflow-y-auto"
+            className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-auto"
           >
             <table className="w-full">
               <thead className="bg-muted">

@@ -7,10 +7,10 @@ import { KdsHtmlLang } from '@/components/kds/KdsHtmlLang';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Flo Server App',
-  description: 'Tableside ordering for FloCafe',
+  title: 'Naume Server App',
+  description: 'Tableside ordering for Naume POS',
   // The root manifest starts at /dashboard, which the Server App cannot back.
-  manifest: '/server-manifest.json',
+  manifest: '/server-manifest.json?v=2',
 };
 
 export default function ServerStandaloneLayout({ children }: { children: React.ReactNode }) {

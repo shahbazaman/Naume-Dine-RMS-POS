@@ -159,7 +159,7 @@ export default function VarianceReviewPage() {
                     : t(item.variance_flag === 'over' ? 'flagOver' : 'flagShort')}
                 </span>
               </div>
-              <dl className="grid grid-cols-3 gap-2 text-sm">
+              <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
                 <div>
                   <dt className="text-muted-foreground text-xs">{tDashboard('expectedCash')}</dt>
                   <dd className="tabular-nums">{money(item.expected_cash_cents)}</dd>

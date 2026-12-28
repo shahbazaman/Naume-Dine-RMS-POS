@@ -457,7 +457,7 @@ export default function ExpensesPage() {
       </div>
 
       <div
-        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto rounded-xl border border-border bg-card"
+        className="min-h-0 flex-1 overflow-auto rounded-xl border border-border bg-card"
         data-testid="expenses-list-scroll"
       >
         <table className="w-full">

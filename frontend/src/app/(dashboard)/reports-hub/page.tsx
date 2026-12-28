@@ -97,13 +97,13 @@ export default function ReportsHubPage() {
   };
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-4 p-1 sm:space-y-5 sm:p-3 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Report Hub</h1>
+          <h1 className="text-lg font-semibold sm:text-xl">Report Hub</h1>
           <p className="text-sm text-muted-foreground">Star-favorite catalog plus KOT duration, GSTR-1 HSN summary, FCR, and reprint audits.</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select value={preset} onChange={(e) => setPreset(e.target.value)} className="h-9 rounded-lg border border-border bg-card px-3 text-sm">
             <option value="today">Today</option>
             <option value="7d">Last 7 Days</option>
@@ -123,13 +123,13 @@ export default function ReportsHubPage() {
               <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
               <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search reports..." className="pl-8" />
             </div>
-            <div className="flex flex-col gap-1 pt-2">
+            <div className="flex gap-1 overflow-x-auto pb-1 pt-2 lg:flex-col lg:overflow-visible lg:pb-0">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`rounded-lg px-3 py-1.5 text-left text-sm ${category === cat ? 'bg-blue-500/10 font-medium text-blue-600' : 'text-muted-foreground hover:bg-muted'}`}
+                  className={`shrink-0 rounded-lg px-3 py-1.5 text-left text-sm whitespace-nowrap ${category === cat ? 'bg-blue-500/10 font-medium text-blue-600' : 'text-muted-foreground hover:bg-muted'}`}
                 >
                   {cat}
                 </button>
@@ -182,7 +182,7 @@ export default function ReportsHubPage() {
               {rows.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">No records found for this date range.</p>
               ) : (
-                <table className="w-full text-left text-sm">
+                <table className="w-full min-w-[560px] text-left text-sm">
                   <thead className="border-b border-border bg-muted/50 text-xs uppercase text-muted-foreground">
                     <tr>
                       {activeReport === 'kot-history' && <><th className="p-2.5">Order</th><th className="p-2.5">Type</th><th className="p-2.5">Items</th><th className="p-2.5">Bill</th><th className="p-2.5">Duration</th><th className="p-2.5">Status</th></>}

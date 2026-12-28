@@ -418,7 +418,7 @@ export default function SetupPage() {
   const restoreShortcutLabel = isMacPlatform ? '⌘⇧R' : 'Ctrl+Shift+R';
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-muted px-4 py-12">
+    <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-background to-muted px-3 sm:px-4 py-6 sm:py-12">
       <div className="w-full max-w-2xl">
         <div className="text-center mb-8">
           <img src="/logo.svg" alt="Flo" width={72} height={72} className="mx-auto mb-4" />

@@ -334,7 +334,7 @@ export default function CustomersPage() {
 
       <div
         data-testid="customers-list-scroll"
-        className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-x-hidden overflow-y-auto"
+        className="bg-card rounded-xl border border-border flex-1 min-h-0 overflow-auto"
       >
         <table className="w-full">
           <thead className="bg-muted">
@@ -549,7 +549,7 @@ export default function CustomersPage() {
             ) : ledgerData ? (
               <>
                 {/* Summary row */}
-                <div className="grid grid-cols-4 gap-4 px-6 py-4 bg-muted border-b border-border">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 px-4 sm:px-6 py-4 bg-muted border-b border-border">
                   <div>
                     <p className="text-xs text-muted-foreground mb-0.5">
                       {tCustomer('totalSpent')}
@@ -599,7 +599,7 @@ export default function CustomersPage() {
                       {tCustomers('noBills')}
                     </p>
                   ) : (
-                    <table className="w-full text-sm mb-2">
+                    <div className="overflow-x-auto"><table className="w-full text-sm mb-2">
                       <thead className="bg-muted sticky top-0">
                         <tr>
                           <th className="text-start px-6 py-2.5 text-xs font-medium text-gray-500">
@@ -652,7 +652,7 @@ export default function CustomersPage() {
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </table></div>
                   )}
 
                   {/* Ledger table */}
@@ -666,7 +666,7 @@ export default function CustomersPage() {
                       {tCustomers('noTransactions')}
                     </p>
                   ) : (
-                    <table className="w-full text-sm">
+                    <div className="overflow-x-auto"><table className="w-full text-sm">
                       <thead className="bg-muted sticky top-0">
                         <tr>
                           <th className="text-start px-6 py-2.5 text-xs font-medium text-muted-foreground">
@@ -720,7 +720,7 @@ export default function CustomersPage() {
                           ),
                         )}
                       </tbody>
-                    </table>
+                    </table></div>
                   )}
                 </div>
               </>

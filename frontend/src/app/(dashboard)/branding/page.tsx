@@ -75,10 +75,10 @@ export default function BrandingPage() {
   const previewName = clientName.trim() || softwareName.trim() || DEFAULT_SOFTWARE_NAME;
 
   return (
-    <div className="space-y-5 p-4 md:p-6">
+    <div className="space-y-4 p-1 sm:space-y-5 sm:p-3 md:p-5">
       <div>
-        <h1 className="flex items-center gap-2 text-xl font-semibold">
-          <Palette className="size-5 text-blue-600" />
+        <h1 className="flex items-center gap-2 text-lg font-semibold sm:text-xl">
+          <Palette className="size-5 shrink-0 text-blue-600" />
           Client Logo &amp; Branding
         </h1>
         <p className="text-sm text-muted-foreground">

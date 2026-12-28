@@ -54,8 +54,8 @@ export function KdsLoginForm({ conn }: { conn: UseKdsConnectionResult }) {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="bg-card rounded-2xl shadow-xl p-8 w-full max-w-md">
+    <div className="min-h-dvh bg-background flex items-center justify-center p-3 sm:p-4">
+      <div className="bg-card rounded-2xl shadow-xl p-5 sm:p-8 w-full max-w-md">
         <div className="text-center mb-6">
           <ChefHat size={48} className="mx-auto text-brand dark:text-indigo-300 mb-4" />
           <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
@@ -80,7 +80,7 @@ export function KdsLoginForm({ conn }: { conn: UseKdsConnectionResult }) {
                 conn.setLoginPassword('');
                 conn.setLoginError?.('');
               }}
-              className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-sm font-medium transition-all ${
+              className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                 activeSignInMode === 'pin'
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-slate-700 dark:text-slate-300 hover:text-foreground'
@@ -100,7 +100,7 @@ export function KdsLoginForm({ conn }: { conn: UseKdsConnectionResult }) {
                 setPin('');
                 conn.setLoginError?.('');
               }}
-              className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-sm font-medium transition-all ${
+              className={`flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-medium transition-all ${
                 activeSignInMode === 'password'
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-slate-700 dark:text-slate-300 hover:text-foreground'
@@ -126,7 +126,7 @@ export function KdsLoginForm({ conn }: { conn: UseKdsConnectionResult }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {pinUsers.map((u) => {
                 const isSelected = selectedPinUser?.id === u.id;
                 const roleKey = ROLE_LABEL_KEYS[u.role];
