@@ -1122,6 +1122,134 @@ fly logs</code></pre>
   </tbody>
 </table>
 
+<!-- ============================ PART VII ============================ -->
+<div class="part-banner page-break">
+  <div class="part-label">Part VII</div>
+  <div class="part-title">Tailscale Funnel, Local HTTPS, Mobile Access &amp; Complete Settings &amp; Integrations Guide</div>
+</div>
+
+<h2 id="ch19"><span class="ch-num">19.</span> Remote Access: Tailscale Funnel, Local HTTPS &amp; Security</h2>
+<p>This chapter explains how phones, tablets, and the client admin connect securely to a shop PC running <strong>Naume RMS and POS</strong> — <strong>without buying a domain name</strong> and <strong>without changing Cloudflare URLs</strong>.</p>
+
+<h3>A. Option 1 (Recommended ₹0/mo Permanent URLs) — Tailscale Funnel</h3>
+<ul>
+  <li><strong>What it does:</strong> Gives the shop PC <strong>3 permanent, worldwide HTTPS URLs</strong> with a globally trusted Let's Encrypt SSL certificate. Works on iPhone/iPad Safari (even with <strong>HTTPS-Only Mode ON</strong>), Android, and PC with <strong>zero certificate install</strong>.</li>
+  <li><strong>Current permanent URLs (this PC):</strong>
+    <ul>
+      <li><strong>Main POS &amp; Admin (<code>:3001</code>):</strong> <code>https://desktop-6qh6pgv.tailb0862e.ts.net</code></li>
+      <li><strong>Kitchen Display / KDS (<code>:3002</code>):</strong> <code>https://desktop-6qh6pgv.tailb0862e.ts.net:8443/kds-standalone/</code></li>
+      <li><strong>Waiter / Server App (<code>:3003</code>):</strong> <code>https://desktop-6qh6pgv.tailb0862e.ts.net:10000/server-standalone/</code></li>
+    </ul>
+  </li>
+  <li><strong>When are these links active?</strong> Only while the shop PC is <strong>powered ON, awake, connected to the internet, and running <code>START-POS.bat</code> / <code>node dev-server.js</code></strong>. If the PC shuts down, the links pause and automatically resume on the exact same URLs when the PC turns back on.</li>
+  <li><strong>Setup on any new branch PC (Windows):</strong>
+    <ol>
+      <li>Install Tailscale: <code>winget install --id Tailscale.Tailscale -e</code></li>
+      <li>Sign in with your Tailscale account (free Personal tier): <code>"C:\Program Files\Tailscale\tailscale.exe" login</code></li>
+      <li>Open the 1-time <strong>Enable Funnel</strong> link printed by Tailscale in your browser and click <strong>Enable</strong>.</li>
+      <li>Run these 3 commands once (persisted in background):<br/>
+        <code>tailscale funnel --bg --https=443 http://127.0.0.1:3001</code><br/>
+        <code>tailscale funnel --bg --https=8443 http://127.0.0.1:3002</code><br/>
+        <code>tailscale funnel --bg --https=10000 http://127.0.0.1:3003</code>
+      </li>
+      <li>Disable anytime with: <code>tailscale funnel reset</code></li>
+    </ol>
+  </li>
+  <li><strong>Security — Can anyone view our store data?</strong> <strong>NO.</strong> Every API route and dashboard screen requires a valid login (email/password or staff PIN). Unauthenticated visitors see only the sign-in page (<code>401 Authentication required</code> on protected APIs). Always use strong Owner/Manager passwords and non-trivial Staff PINs. For private-only access (not reachable by the public internet), disable Funnel and use Tailscale private IPs (<code>100.x.x.x</code>) only on approved admin devices.</li>
+</ul>
+
+<h3>B. Option 2 (100% Offline Shop Wi-Fi HTTPS) — Built-in Secure Network</h3>
+<p><code>dev-server.js</code> enables FloCafe's built-in local HTTPS engine (<strong>Secure Network</strong>) automatically on ports <code>443</code> (POS), <code>3451</code> (KDS), and <code>3461</code> (Waiter App), plus a 1-time Root CA certificate download at <code>http://&lt;PC-IP&gt;:3001/api/secure-network/ca.cer</code> (or send <code>secure-network\ca.crt</code>; <strong>never share <code>ca.key.enc</code> or <code>.storage.key</code></strong>).</p>
+<ul>
+  <li><strong>iPhone / iPad 1-time certificate install:</strong> Open <code>http://&lt;PC-IP&gt;:3001/api/secure-network/ca.cer</code> in Safari → <strong>Allow</strong> → <strong>Settings → General → VPN &amp; Device Management</strong> → install <code>FloCafe Local CA</code> → <strong>Settings → General → About → Certificate Trust Settings</strong> → toggle <strong>ON</strong> full trust.</li>
+  <li><strong>Android 1-time certificate install:</strong> Download <code>ca.cer</code> → <strong>Settings → Security → Encryption &amp; credentials → Install a certificate → CA certificate</strong> → select <code>ca.cer</code>.</li>
+  <li><strong>If Safari shows <em>"Offline"</em> after trusting the cert:</strong> Clear stale Service Worker cache at <strong>Settings → Apps → Safari → Advanced → Website Data</strong> → delete the PC IP → delete old Home Screen icons → reopen the <code>https://</code> link and re-add to Home Screen.</li>
+  <li><strong>Note on Wi-Fi IP changes:</strong> Moving to another Wi-Fi router changes the LAN IP (ports stay <code>443</code> / <code>3451</code> / <code>3461</code>), and <code>dev-server.js</code> auto-reissues the leaf certificate without needing to reinstall <code>ca.crt</code>. Set a router <strong>DHCP Reservation (Static IP)</strong> so the LAN IP stays fixed.</li>
+</ul>
+
+<h3>C. UPI Option &amp; Checkout Ordering</h3>
+<p>Both <strong>Checkout</strong> (<code>PrepaidCheckoutModal</code>) and <strong>Payment</strong> (<code>PaymentModal</code>) automatically place any active custom tender named <strong><code>UPI</code></strong> directly <strong>above Cash and Card</strong> (with a smartphone icon) without duplicating it in the custom-methods list. To enable on any new outlet or Northflank branch, go to <strong>Settings → Payment Methods → Add Method → <code>UPI</code></strong> (active).</p>
+
+<h2 id="ch20" class="page-break"><span class="ch-num">20.</span> Mobile Access (RevFlo App) vs. Self-Hosted Waiter &amp; Owner PWA</h2>
+<div class="callout warn">
+  <strong class="ctitle">Why Settings → Integrations → Mobile Access Shows NO 8-Character Code</strong>
+  The <strong>Mobile Access</strong> tab is built specifically for <strong>RevFlo</strong> (FloCafe's official owner-reports companion app), which relays encrypted snapshots through <strong><code>https://connect.flo.best</code></strong> — <strong>NOT</strong> a waiter ordering app.<br/>
+  On a self-hosted or local installation, the <strong>8-character pairing code and pairing QR code stay hidden</strong> until the store is enrolled with FloCloud (<code>https://blue.flopos.com/</code>), online mode is active, Demo Mode is OFF, and OS secure storage is available. The QR code shown under <strong>Step 1</strong> is only the <strong>App Store / Play Store download link</strong> — scanning it inside the RevFlo app will not pair your store.
+</div>
+<h3>What to Use Instead (Works Today, ₹0/mo, No FloCloud Required)</h3>
+<table>
+  <thead><tr><th style="width:26%">Device / Role</th><th style="width:46%">URL to Open (Save via "Add to Home Screen")</th><th style="width:28%">Capabilities</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Owner / Admin Phone</strong></td><td><code>https://&lt;your-tailscale-host&gt;.ts.net</code></td><td>Live dashboard, reports, billing, inventory, staff, GST &amp; settings.</td></tr>
+    <tr><td><strong>Kitchen Tablet (KDS)</strong></td><td><code>https://&lt;your-tailscale-host&gt;.ts.net:8443/kds-standalone/</code></td><td>Live KOT tickets, status bumps, sound alerts, offline reconnect.</td></tr>
+    <tr><td><strong>Waiter Phone / Tablet</strong></td><td><code>https://&lt;your-tailscale-host&gt;.ts.net:10000/server-standalone/</code></td><td>Table picker, menu modifiers, send KOT, order notes, quick lock.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="ch21" class="page-break"><span class="ch-num">21.</span> Complete A–Z Settings &amp; Integrations Guide</h2>
+<p>Every tab inside <strong>Settings</strong> (<code>/settings</code>) is organized into <strong>5 groups</strong>. Use the search bar at the top of Settings to jump directly to any option.</p>
+
+<h3>Group 1: General</h3>
+<table>
+  <thead><tr><th style="width:24%">Tab</th><th style="width:76%">What It Controls &amp; Recommended Setup</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Store Details</strong> (<code>store</code>)</td><td>Business name, GSTIN/Tax ID, address, phone, currency (<code>INR</code>), country (<code>IN</code>), timezone (<code>Asia/Kolkata</code>), and quick link to <strong>Client Branding</strong> (<code>/branding</code>).</td></tr>
+    <tr><td><strong>Receipts &amp; Printers</strong> (<code>receipts-printers</code>)</td><td>Configure 58mm/80mm USB, LAN (port <code>9100</code>), or Bluetooth thermal printers, cash drawer kick-out pulse, invoice templates (classic/custom), header/footer messages, KOT format, and FY invoice series (e.g., <code>INV-2627-0001</code>).</td></tr>
+    <tr><td><strong>Payment Methods</strong> (<code>payments</code>)</td><td>Add/edit/toggle/reorder custom tenders beyond Cash &amp; Card. <strong>Add <code>UPI</code> here</strong> — it automatically jumps above Cash &amp; Card in Checkout and Payment! Also configure <em>Require Card Transaction ID</em> and view payment method merge history.</td></tr>
+    <tr><td><strong>Sounds</strong> (<code>sounds</code>)</td><td>Device mute/volume and notification chimes for button taps, new KDS orders, waiting payments, and errors across POS, KDS, and Waiter App.</td></tr>
+    <tr><td><strong>Demo Mode</strong> (<code>demo</code>)</td><td>Switch into an isolated sandbox DB with sample menu/orders and a <strong>Virtual Printer</strong> for staff training without touching real sales.</td></tr>
+    <tr><td><strong>Appearance</strong> (<code>appearance</code>)</td><td>Light / Dark / System mode and accent color theme (Admin only).</td></tr>
+    <tr><td><strong>Tax Configuration</strong> (<code>tax</code>)</td><td>Activate and manage tax packs including the <strong>India GST Pack</strong> (<code>community-india@1.0.0</code>: CGST/SGST/IGST, inclusive vs. exclusive pricing, SAC <code>9963</code>, HSN codes, Rule 46 compliance).</td></tr>
+  </tbody>
+</table>
+
+<h3>Group 2: Operations</h3>
+<table>
+  <thead><tr><th style="width:24%">Tab</th><th style="width:76%">What It Controls &amp; Recommended Setup</th></tr></thead>
+  <tbody>
+    <tr><td><strong>POS Workflow</strong> (<code>pos</code>)</td><td>Service model (<strong>QSR</strong> prepaid, <strong>FineDine</strong> postpaid, or <strong>Hybrid</strong>), order types (Dine-in / Takeaway / Delivery / Online), hold &amp; split checks, charges (packaging/delivery/service), shift open/close enforcement, and cash variance thresholds.</td></tr>
+    <tr><td><strong>Kitchen Stations</strong> (<code>kitchen-stations</code>)</td><td>Create stations (e.g., <em>Hot Kitchen</em>, <em>Tea Counter</em>, <em>Bakery</em>) and assign categories so KOTs route cleanly to the right kitchen screen or printer.</td></tr>
+    <tr><td><strong>KDS</strong> (<code>kds</code>)</td><td>Enable/disable Kitchen Display System, choose default view (<strong>Kanban</strong> vs. <strong>Tabs</strong>), toggle <em>Require Delivered</em> step, and view KDS LAN pairing URL &amp; QR code.</td></tr>
+    <tr><td><strong>Tableside Ordering</strong> (<code>server-app</code>)</td><td>Enable/disable the Waiter / Server App (<code>:3003/server-standalone/</code>), inactivity auto-lock timer, and table QR/URL pairing.</td></tr>
+    <tr><td><strong>WhatsApp</strong> (<code>whatsapp</code>)</td><td>Link your shop WhatsApp number (via QR or pairing code) to send automated digital e-receipts and bills after payment. <em>(Optional; uses Baileys — see Appendix C regarding commercial closed-source licensing.)</em></td></tr>
+    <tr><td><strong>QR Menu</strong> (<code>qr-menu</code>)</td><td>Generate printable table QR codes so seated guests can browse your digital menu.</td></tr>
+    <tr><td><strong>Online Ordering</strong> (<code>online-ordering</code>)</td><td>Configure public ordering page, online payment gateways, manual QR/UPI payment instructions (INR), and Table QR self-ordering.</td></tr>
+    <tr><td><strong>Counters</strong> (<code>counters</code>)</td><td>Set up multiple billing counters with separate printer/ticket routing.</td></tr>
+  </tbody>
+</table>
+
+<h3>Group 3: Customers</h3>
+<table>
+  <thead><tr><th style="width:24%">Tab</th><th style="width:76%">What It Controls &amp; Recommended Setup</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Customers</strong> (<code>customers</code>)</td><td>Bulk CSV customer import and guest profile options.</td></tr>
+    <tr><td><strong>Loyalty</strong> (<code>loyalty</code>)</td><td>Points earning rate per ₹ spent, redemption value, wallet credits, and minimum balance rules.</td></tr>
+    <tr><td><strong>Discounts</strong> (<code>discounts</code>)</td><td>Enable/disable discounts, default mode (percentage/fixed/both), and require Manager PIN approval above limits.</td></tr>
+  </tbody>
+</table>
+
+<h3>Group 4: Integrations &amp; Data</h3>
+<table>
+  <thead><tr><th style="width:24%">Tab</th><th style="width:76%">What It Controls &amp; Recommended Setup</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Mobile Access</strong> (<code>mobile-access</code>)</td><td>RevFlo owner-reports companion app relay (<code>https://connect.flo.best</code>). Requires FloCloud enrollment — leave OFF for local/Tailscale self-hosted deployments and use the Tailscale PWA URLs in Chapter 20.</td></tr>
+    <tr><td><strong>Backup &amp; Data</strong> (<code>data</code>)</td><td>Create manual SQLite backups, restore from a backup file (creates automatic pre-restore safety copy), configure scheduled <strong>Google Drive</strong> or <strong>Dropbox</strong> off-device backups, and export/import database archives.</td></tr>
+    <tr><td><strong>Integrations</strong> (<code>integrations</code>)</td><td>Create scoped <strong>API Keys</strong> for custom integrations, configure outbound <strong>Webhooks</strong> (order/payment events with delivery logs), and set up <strong>Delivery Partner</strong> mappings &amp; dispatch settings (e.g., Zomato/Swiggy middleware).</td></tr>
+    <tr><td><strong>AI Assistant</strong> (<code>ai</code>)</td><td>Optional LLM provider API keys, model picker, local MCP tool access, daily sales summaries, and AI usage/credit controls. Leaves core POS 100% offline when unconfigured.</td></tr>
+  </tbody>
+</table>
+
+<h3>Group 5: Account &amp; Cloud Services</h3>
+<table>
+  <thead><tr><th style="width:24%">Tab</th><th style="width:76%">What It Controls &amp; Recommended Setup</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Account</strong> (<code>account</code>)</td><td><strong>Cloud Services</strong> (default relay: <code>https://blue.flopos.com/</code>) — optional registration for email-based Owner password reset, email verification, support diagnostics, and optional cloud sync. <strong>Not required</strong> for offline/local POS or Tailscale access; <strong>Master PIN recovery</strong> always works offline.</td></tr>
+    <tr><td><strong>Privacy</strong> (<code>privacy</code>)</td><td>Opt in/out of anonymous product analytics and diagnostic error uploads, or request deletion of any registered cloud data.</td></tr>
+    <tr><td><strong>Updates</strong> (<code>updates</code>)</td><td>Auto-update check and beta channel toggles (applies to packaged Electron desktop builds).</td></tr>
+    <tr><td><strong>About</strong> (<code>about</code>)</td><td>Installed app version, license notices, and companion app links.</td></tr>
+  </tbody>
+</table>
+
 <!-- ============================ APPENDICES ============================ -->
 <h2 id="appA" class="page-break"><span class="ch-num">Appendix A.</span> Complete Route, Port &amp; API Reference</h2>
 <table>
@@ -1198,7 +1326,7 @@ fly logs</code></pre>
 
 <div class="callout ok" style="margin-top:16px;">
   <strong class="ctitle">Manual Verification Stamp</strong>
-  Generated from live workspace code &amp; verified facts — Schema <code>v166</code>, Backend API <code>:3001</code>, KDS <code>:3002</code>, Waiter App <code>:3003</code>, India GST Pack <code>community-india@1.0.0</code>, compact FY invoice series <code>INV-2627-0001</code>, all 8 Extended Suite modules tested &amp; returning <code>200 OK</code>, and December 2026 INR pricing verified at <code>1 USD ≈ ₹92.65</code>.
+  Generated from live workspace code &amp; verified facts — Schema <code>v166</code>, Backend API <code>:3001</code>, KDS <code>:3002</code>, Waiter App <code>:3003</code>, built-in local HTTPS (<code>443</code>/<code>3451</code>/<code>3461</code>), Tailscale Funnel permanent HTTPS (<code>desktop-6qh6pgv.tailb0862e.ts.net</code>), <code>UPI</code>-above-Cash/Card checkout ordering, India GST Pack <code>community-india@1.0.0</code>, compact FY invoice series <code>INV-2627-0001</code>, all 26 Settings tabs documented, and December 2026 INR pricing verified at <code>1 USD ≈ ₹92.65</code>.
 </div>
 
 </body>

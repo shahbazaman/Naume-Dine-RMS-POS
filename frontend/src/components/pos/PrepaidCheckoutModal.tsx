@@ -13,6 +13,11 @@ import { useTranslations, useLocale, type AppConfig } from 'use-intl';
 import type { Bill } from '@/lib/types';
 import toast from 'react-hot-toast';
 import { PAYMENT_METHODS, type CustomPaymentMethod } from '@/lib/payment-methods';
+import {
+  renderTenderMethodRow,
+  UpiTenderIcon,
+  isUpiTenderLabel,
+} from '@/components/pos/TenderMethodRow';
 import { useFormatCurrency } from '@/hooks/useFormatCurrency';
 import { useFormatNumber } from '@/hooks/useFormatNumber';
 import { useCurrencyUnitAdapter } from '@/hooks/useCurrencyUnitAdapter';
@@ -1909,54 +1914,60 @@ export default function PrepaidCheckoutModal({
               </span>
             </div>
 
-            {/* [2B] Core Built-in Tenders (Cash & Card) + Fixed-Height Terminal Ref Slot */}
+            {/* [2B] Core Tenders (UPI first when enabled, then Cash & Card) */}
             <div className="shrink-0 space-y-2">
-              {payments.map((payment, idx) => {
-                if (payment.payment_method_id !== undefined) return null;
-                const builtIn = PAYMENT_METHODS.find((method) => method.key === payment.method);
-                const label = builtIn ? t(BUILT_IN_PAYMENT_KEYS[builtIn.key]) : tCommon('unknown');
-                const Icon = builtIn?.icon;
-                const isFocused = amountTarget?.kind === 'payment' && amountTarget.index === idx;
-                const isAllocated = (parseFloat(payment.amount) || 0) > 0;
-                const rowClasses = getTenderRowClasses({
-                  isFocused,
-                  isAllocated,
-                  disabled: locked,
-                });
-                return (
-                  <div key={payment.method} className="flex min-h-12">
-                    <button
-                      type="button"
-                      title={label}
-                      onClick={() => handleTenderButtonClick(idx)}
-                      className={`touch-target w-32 shrink-0 justify-start gap-2 rounded-s-xl border px-3 text-sm font-semibold transition-colors sm:w-36 ${rowClasses.buttonClass}`}
-                    >
-                      {Icon && <Icon size={15} />}
-                      <span className="truncate">{label}</span>
-                    </button>
-                    <div
-                      className={`flex min-w-0 flex-1 items-center rounded-e-xl border border-s-0 transition-colors ${rowClasses.inputBoxClass}`}
-                    >
-                      <span className={`ps-3 text-xs ${rowClasses.currencyClass}`}>
-                        {inputCurrencyLabel}
-                      </span>
-                      <input
-                        type="number"
-                        aria-label={`${label} amount`}
-                        value={payment.amount}
-                        onFocus={() => setAmountTarget({ kind: 'payment', index: idx })}
-                        onChange={(e) => updatePaymentAmount(idx, e.target.value)}
-                        onKeyDown={handleTenderInputKeyDown}
-                        placeholder="0.00"
-                        inputMode="decimal"
-                        className={`min-w-0 flex-1 rounded-e-xl bg-transparent px-2.5 py-2 text-end text-base tabular-nums outline-none ${rowClasses.inputClass}`}
-                        step={inputCurrencyStep}
-                        min="0"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+              {payments
+                .map((payment, idx) => ({ payment, idx }))
+                .filter(
+                  ({ payment }) =>
+                    payment.payment_method_id === undefined ||
+                    isUpiTenderLabel(
+                      customMethods.find((m) => m.id === payment.payment_method_id)?.name,
+                    ),
+                )
+                .sort(
+                  (a, b) =>
+                    (a.payment.payment_method_id !== undefined ? -1 : 0) -
+                    (b.payment.payment_method_id !== undefined ? -1 : 0),
+                )
+                // oxlint-disable-next-line react/refs
+                .map(({ payment, idx }) => {
+                  const builtIn =
+                    payment.payment_method_id === undefined
+                      ? PAYMENT_METHODS.find((m) => m.key === payment.method)
+                      : undefined;
+                  const label =
+                    payment.payment_method_id !== undefined
+                      ? customMethods.find((m) => m.id === payment.payment_method_id)?.name ||
+                        tCommon('unknown')
+                      : builtIn
+                        ? t(BUILT_IN_PAYMENT_KEYS[builtIn.key])
+                        : tCommon('unknown');
+                  const isFocused = amountTarget?.kind === 'payment' && amountTarget.index === idx;
+                  const isAllocated = (parseFloat(payment.amount) || 0) > 0;
+                  const rowClasses = getTenderRowClasses({
+                    isFocused,
+                    isAllocated,
+                    disabled: locked,
+                  });
+                  return renderTenderMethodRow({
+                    key:
+                      payment.payment_method_id !== undefined
+                        ? `custom:${payment.payment_method_id}`
+                        : payment.method,
+                    label,
+                    amount: payment.amount,
+                    currencyLabel: inputCurrencyLabel,
+                    step: inputCurrencyStep,
+                    disabled: locked,
+                    icon: builtIn?.icon ?? UpiTenderIcon,
+                    ...rowClasses,
+                    onSelect: () => handleTenderButtonClick(idx),
+                    onFocus: () => setAmountTarget({ kind: 'payment', index: idx }),
+                    onChange: (value) => updatePaymentAmount(idx, value),
+                    onKeyDown: handleTenderInputKeyDown,
+                  });
+                })}
 
               {/* Constant-height Terminal Reference Slot prevents shifts on Cash <-> Card switch */}
               <div className="flex h-11 shrink-0 items-center">
@@ -1999,55 +2010,40 @@ export default function PrepaidCheckoutModal({
 
             {/* [2C] Contained Custom Tenders & Single Fixed-Height Loyalty Wallet Card */}
             <div className="flex flex-col gap-2 max-lg:shrink-0 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-              {customMethods.length > 0 && (
+              {customMethods.some((m) => !isUpiTenderLabel(m.name)) && (
                 <div className="max-h-[152px] shrink-0 space-y-2 overflow-y-auto pe-0.5">
-                  {payments.map((payment, idx) => {
-                    if (payment.payment_method_id === undefined) return null;
-                    const custom = customMethods.find(
-                      (method) => method.id === payment.payment_method_id,
-                    );
-                    const label = custom?.name || tCommon('unknown');
-                    const isFocused =
-                      amountTarget?.kind === 'payment' && amountTarget.index === idx;
-                    const isAllocated = (parseFloat(payment.amount) || 0) > 0;
-                    const rowClasses = getTenderRowClasses({
-                      isFocused,
-                      isAllocated,
-                      disabled: locked,
-                    });
-                    return (
-                      <div key={`custom:${payment.payment_method_id}`} className="flex min-h-12">
-                        <button
-                          type="button"
-                          title={label}
-                          onClick={() => handleTenderButtonClick(idx)}
-                          className={`touch-target w-32 shrink-0 justify-start gap-2 rounded-s-xl border px-3 text-sm font-semibold transition-colors sm:w-36 ${rowClasses.buttonClass}`}
-                        >
-                          <span className="truncate">{label}</span>
-                        </button>
-                        <div
-                          className={`flex min-w-0 flex-1 items-center rounded-e-xl border border-s-0 transition-colors ${rowClasses.inputBoxClass}`}
-                        >
-                          <span className={`ps-3 text-xs ${rowClasses.currencyClass}`}>
-                            {inputCurrencyLabel}
-                          </span>
-                          <input
-                            type="number"
-                            aria-label={`${label} amount`}
-                            value={payment.amount}
-                            onFocus={() => setAmountTarget({ kind: 'payment', index: idx })}
-                            onChange={(e) => updatePaymentAmount(idx, e.target.value)}
-                            onKeyDown={handleTenderInputKeyDown}
-                            placeholder="0.00"
-                            inputMode="decimal"
-                            className={`min-w-0 flex-1 rounded-e-xl bg-transparent px-2.5 py-2 text-end text-base tabular-nums outline-none ${rowClasses.inputClass}`}
-                            step={inputCurrencyStep}
-                            min="0"
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
+                  {
+                    // oxlint-disable-next-line react/refs
+                    payments.map((payment, idx) => {
+                      if (payment.payment_method_id === undefined) return null;
+                      const custom = customMethods.find(
+                        (method) => method.id === payment.payment_method_id,
+                      );
+                      if (custom && isUpiTenderLabel(custom.name)) return null;
+                      const label = custom?.name || tCommon('unknown');
+                      const isFocused =
+                        amountTarget?.kind === 'payment' && amountTarget.index === idx;
+                      const isAllocated = (parseFloat(payment.amount) || 0) > 0;
+                      const rowClasses = getTenderRowClasses({
+                        isFocused,
+                        isAllocated,
+                        disabled: locked,
+                      });
+                      return renderTenderMethodRow({
+                        key: `custom:${payment.payment_method_id}`,
+                        label,
+                        amount: payment.amount,
+                        currencyLabel: inputCurrencyLabel,
+                        step: inputCurrencyStep,
+                        disabled: locked,
+                        ...rowClasses,
+                        onSelect: () => handleTenderButtonClick(idx),
+                        onFocus: () => setAmountTarget({ kind: 'payment', index: idx }),
+                        onChange: (value) => updatePaymentAmount(idx, value),
+                        onKeyDown: handleTenderInputKeyDown,
+                      });
+                    })
+                  }
                 </div>
               )}
 

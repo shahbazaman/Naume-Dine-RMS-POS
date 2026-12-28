@@ -28,9 +28,42 @@ if (fs.existsSync(envPath)) {
   console.log('[DevServer] Loaded .env');
 }
 
+const crypto = require('crypto');
 const path = require('path');
 const os = require('os');
 const devUserDataPath = process.env.FLO_DEV_USER_DATA || __dirname;
+
+// File-backed AES-256-GCM safeStorage shim for standalone Node (no Electron).
+function getLocalStorageKey() {
+  const dir = path.join(devUserDataPath, 'secure-network');
+  const keyFile = path.join(dir, '.storage.key');
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  if (fs.existsSync(keyFile)) {
+    const raw = fs.readFileSync(keyFile);
+    if (raw.length === 32) return raw;
+  }
+  const key = crypto.randomBytes(32);
+  fs.writeFileSync(keyFile, key, { mode: 0o600 });
+  return key;
+}
+
+const mockSafeStorage = {
+  isEncryptionAvailable: () => true,
+  encryptString: (plain) => {
+    const key = getLocalStorageKey();
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+    const enc = Buffer.concat([cipher.update(String(plain), 'utf8'), cipher.final()]);
+    return Buffer.concat([iv, cipher.getAuthTag(), enc]);
+  },
+  decryptString: (encrypted) => {
+    const buf = Buffer.from(encrypted);
+    const key = getLocalStorageKey();
+    const decipher = crypto.createDecipheriv('aes-256-gcm', key, buf.subarray(0, 12));
+    decipher.setAuthTag(buf.subarray(12, 28));
+    return Buffer.concat([decipher.update(buf.subarray(28)), decipher.final()]).toString('utf8');
+  },
+};
 
 // ── Mock Electron's `app` module ──────────────────────────────────────────────
 const mockApp = {
@@ -60,6 +93,7 @@ Module._load = function (request, parent, isMain) {
   if (request === 'electron') {
     return {
       app: mockApp,
+      safeStorage: mockSafeStorage,
       // Stub anything else that might be imported at module level
       BrowserWindow: class {},
       ipcMain: { handle: () => {}, on: () => {} },
@@ -101,6 +135,17 @@ const {
   requestShutdown: requestWhatsAppShutdown,
 } = require('./dist/main/services/whatsapp');
 const { startStandaloneServers } = require('./dist/main/standalone-startup');
+const {
+  startSecureNetwork,
+  stopSecureNetwork,
+} = require('./dist/main/services/secure-network-wiring');
+const {
+  getAllLocalIPs,
+  getHttpsPort,
+  getKdsHttpsPort,
+  getServerAppHttpsPort,
+} = require('./dist/main/server-state');
+const { connectConnector } = require('./dist/main/services/connect/connector');
 
 let exitRequested = false;
 let shutdownRequested = false;
@@ -108,6 +153,18 @@ const requestShutdown = createExitCodeAwareShutdown(
   async () => {
     let cleanupFailed = false;
     let databaseBlocked = false;
+    try {
+      connectConnector.stop();
+    } catch (err) {
+      console.error('[DevServer] Connect shutdown failed:', err);
+      cleanupFailed = true;
+    }
+    try {
+      await stopSecureNetwork();
+    } catch (err) {
+      console.error('[DevServer] Secure Network shutdown failed:', err);
+      cleanupFailed = true;
+    }
     try {
       await stopServerApp();
     } catch (err) {
@@ -219,6 +276,35 @@ process.on('unhandledRejection', (err) => {
     console.log(`[DevServer] ✅ Server App running on http://localhost:${getServerAppPort()}`);
     console.log('[DevServer]    Frontend dev server: http://localhost:3000');
     console.log(`[DevServer]    API health: http://localhost:${getServerPort()}/api/health`);
+
+    if (process.env.FLO_E2E_SKIP_OPTIONAL_NETWORK !== '1') {
+      connectConnector.start();
+    }
+
+    if (process.env.FLO_ENABLE_LAN_HTTPS !== '0') {
+      await startSecureNetwork();
+      const lanIp = getAllLocalIPs()[0] || 'localhost';
+      const mainHttps = getHttpsPort();
+      const kdsHttps = getKdsHttpsPort();
+      const serverHttps = getServerAppHttpsPort();
+      if (mainHttps) {
+        const mainSuffix = mainHttps === 443 ? '' : `:${mainHttps}`;
+        console.log(`[DevServer] 🔒 HTTPS POS        : https://${lanIp}${mainSuffix}`);
+        if (kdsHttps) {
+          console.log(
+            `[DevServer] 🔒 HTTPS KDS        : https://${lanIp}:${kdsHttps}/kds-standalone/`,
+          );
+        }
+        if (serverHttps) {
+          console.log(
+            `[DevServer] 🔒 HTTPS Waiter App : https://${lanIp}:${serverHttps}/server-standalone/`,
+          );
+        }
+        console.log(
+          `[DevServer] 📄 One-time CA cert : http://${lanIp}:${getServerPort()}/api/secure-network/ca.cer`,
+        );
+      }
+    }
   } catch (err) {
     console.error('[DevServer] Failed to start:', err);
     const code =
