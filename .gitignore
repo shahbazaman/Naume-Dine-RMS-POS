@@ -57,3 +57,7 @@ reference/
 cloudflared-tunnel.txt
 # Local LAN TLS Root CA and encrypted key — NEVER commit
 secure-network/
+# Local runtime credentials & markers — NEVER commit
+connect-credential.bin
+google-drive-installation.marker
+partner-credentials.enc

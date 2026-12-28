@@ -15,6 +15,8 @@ import {
   Bookmark,
   Palette,
   Building2,
+  Upload,
+  Sparkles,
 } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuthStore } from '@/store/auth';
@@ -50,6 +52,18 @@ const SUITE_ITEMS: Array<{
     permission: 'catalog.manage',
   },
   { href: '/branding', label: 'Client Branding', icon: Palette, permission: 'settings.manage' },
+  {
+    href: '/import-data',
+    label: 'Import Data',
+    icon: Upload,
+    permission: 'settings.manage',
+  },
+  {
+    href: '/modern-ops',
+    label: 'Modern Ops Hub',
+    icon: Sparkles,
+    permission: 'settings.view',
+  },
 ];
 
 export function PetpoojaSuiteNav({ onNavigate }: { onNavigate: () => void }) {

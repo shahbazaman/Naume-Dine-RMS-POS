@@ -23,4 +23,12 @@ export const TOUR_EXEMPTIONS: readonly TourExemption[] = [
   { route: '/menu-extras', reason: 'Optional extended item metadata, feedback, and quick links.' },
   { route: '/branding', reason: 'Optional client logo and restaurant name branding page.' },
   { route: '/branches', reason: 'Optional multi-branch consolidated admin reports page.' },
+  {
+    route: '/import-data',
+    reason: 'Self-guided Petpooja & POS CSV migration page with preview and templates.',
+  },
+  {
+    route: '/modern-ops',
+    reason: 'Optional UPI QR, KDS SLA, EOD WhatsApp report, and attendance tools.',
+  },
 ];

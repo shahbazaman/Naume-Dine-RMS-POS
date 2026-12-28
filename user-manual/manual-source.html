@@ -1250,6 +1250,94 @@ fly logs</code></pre>
   </tbody>
 </table>
 
+<h2 id="ch22" class="page-break"><span class="ch-num">22.</span> New PC Setup to First Paid Invoice (A–Z Checklist)</h2>
+<p>Follow these exact steps in order whenever setting up <strong>Naume RMS and POS</strong> on a brand-new shop PC — from installing software all the way to taking a customer's payment and printing the GST invoice.</p>
+
+<h3>Step 1: Install Required Tools on the New PC (Windows 10/11)</h3>
+<ol>
+  <li><strong>Node.js 22 LTS or newer:</strong> Download from <code>https://nodejs.org</code> and install (keep <em>Add to PATH</em> checked).</li>
+  <li><strong>Git for Windows:</strong> Download from <code>https://git-scm.com/download/win</code> and install with default options.</li>
+  <li><strong>Google Chrome or Microsoft Edge:</strong> Used for the POS, KDS, and Waiter App screens.</li>
+  <li><strong>Tailscale (Optional — for permanent free worldwide HTTPS links):</strong> Open PowerShell and run:<br/>
+    <code>winget install --id Tailscale.Tailscale -e --accept-source-agreements --accept-package-agreements</code>
+  </li>
+</ol>
+
+<h3>Step 2: Download &amp; Build the Software</h3>
+<ol>
+  <li>Open PowerShell in your chosen folder (e.g., <code>C:\NaumePOS</code>) and run:
+    <ul>
+      <li><code>git clone https://github.com/shahbazaman/Naume-Dine-RMS-POS.git</code></li>
+      <li><code>cd Naume-Dine-RMS-POS</code></li>
+      <li><code>npm ci --ignore-scripts --no-audit --no-fund</code></li>
+      <li><code>npm --prefix frontend ci --no-audit --no-fund</code></li>
+      <li><code>npm run build</code></li>
+      <li><code>npm run build:frontend</code></li>
+    </ul>
+  </li>
+  <li><em>Moving an existing store?</em> Copy your existing <code>flo.db</code> (and <code>.env</code>) into this folder before starting. For a brand-new branch, skip this — <code>START-POS.bat</code> automatically creates a new <code>.env</code> with a random <code>JWT_SECRET</code>.</li>
+</ol>
+
+<h3>Step 3: Auto-Start on Windows Boot (No VS Code / IDE Needed)</h3>
+<ol>
+  <li>Press <strong><code>Win + R</code></strong> → type <strong><code>shell:startup</code></strong> → press <strong>Enter</strong>.</li>
+  <li>Right-click inside the Startup folder → <strong>New → Shortcut</strong> → browse to <strong><code>START-POS.bat</code></strong> → click <strong>Next → Finish</strong>.</li>
+  <li><em>Optional extra shortcuts for the same Startup folder:</em>
+    <ul>
+      <li>For <strong>Cloudflare Tunnel</strong> mode: add a shortcut to <code>START-BRANCH-WITH-TUNNEL.bat</code> instead of <code>START-POS.bat</code>.</li>
+      <li>For <strong>Tailscale Funnel</strong> mode: Tailscale already auto-starts with Windows in the background (its <code>--bg</code> Funnel routes persist across reboots).</li>
+    </ul>
+  </li>
+  <li>Now double-click <strong><code>START-POS.bat</code></strong> once to launch all 3 servers immediately:
+    <ul>
+      <li><strong>Main POS &amp; Admin:</strong> <code>http://localhost:3001</code></li>
+      <li><strong>Kitchen Display (KDS):</strong> <code>http://localhost:3002/kds-standalone/</code></li>
+      <li><strong>Waiter / Server App:</strong> <code>http://localhost:3003/server-standalone/</code></li>
+    </ul>
+  </li>
+</ol>
+
+<h3>Step 4: Connect Permanent Free HTTPS Links (Tailscale Funnel — ₹0/mo)</h3>
+<ol>
+  <li>Sign in: <code>"C:\Program Files\Tailscale\tailscale.exe" login</code></li>
+  <li>Set a custom device name (e.g., <code>chaayaco</code>): <code>"C:\Program Files\Tailscale\tailscale.exe" set --hostname=chaayaco</code></li>
+  <li>Enable Funnel once in the browser link printed by Tailscale, then run:
+    <ul>
+      <li><code>"C:\Program Files\Tailscale\tailscale.exe" funnel --bg --https=443 http://127.0.0.1:3001</code></li>
+      <li><code>"C:\Program Files\Tailscale\tailscale.exe" funnel --bg --https=8443 http://127.0.0.1:3002</code></li>
+      <li><code>"C:\Program Files\Tailscale\tailscale.exe" funnel --bg --https=10000 http://127.0.0.1:3003</code></li>
+    </ul>
+  </li>
+  <li>Your permanent links (never change on Wi-Fi switch or reboot) are now:
+    <ul>
+      <li><strong>Main POS &amp; Admin Reports:</strong> <code>https://chaayaco.tailb0862e.ts.net</code></li>
+      <li><strong>Kitchen Display (KDS):</strong> <code>https://chaayaco.tailb0862e.ts.net:8443/kds-standalone/</code></li>
+      <li><strong>Waiter / Server App:</strong> <code>https://chaayaco.tailb0862e.ts.net:10000/server-standalone/</code></li>
+    </ul>
+  </li>
+</ol>
+
+<h3>Step 5: First-Run Setup &amp; Store Configuration</h3>
+<ol>
+  <li>Open <code>http://localhost:3001</code> and complete the setup wizard: choose <strong>Empty</strong> (real store), create Owner email/password + <strong>Master PIN</strong>, and pick restaurant flow (<strong>QSR</strong>, <strong>FineDine</strong>, or <strong>Quick service + fine dining</strong>).</li>
+  <li>Go to <strong>Settings → Store Details</strong>: set GSTIN, FSSAI, address, currency (<code>INR</code>), country (<code>IN</code>), and timezone (<code>Asia/Kolkata</code>).</li>
+  <li>Go to <strong>Client Branding</strong> (<code>/branding</code>): upload client logo and restaurant name.</li>
+  <li>Go to <strong>Settings → Tax Configuration</strong>: activate the <strong>India GST Pack</strong> (<code>community-india@1.0.0</code>).</li>
+  <li>Go to <strong>Settings → Payment Methods</strong>: add <strong><code>UPI</code></strong> (it automatically appears <strong>above Cash and Card</strong> at checkout).</li>
+  <li>Go to <strong>Settings → Receipts &amp; Printers</strong>: add your USB/LAN/Bluetooth thermal printer (58mm or 80mm) and test-print via <code>/print-test</code>.</li>
+  <li>Add <strong>Categories &amp; Products</strong> (<code>/products</code>), <strong>Tables</strong> (<code>/tables</code>), and <strong>Staff accounts/PINs</strong> (<code>/staff</code>).</li>
+</ol>
+
+<h3>Step 6: Daily Service — From Order to Paid GST Invoice</h3>
+<ol>
+  <li><strong>Open Shift:</strong> Go to <strong>Dashboard</strong> → click <strong>Open Shift</strong> and enter the opening cash float (e.g., <code>₹1,000</code>).</li>
+  <li><strong>Take Order:</strong> On <strong>POS</strong> (<code>/pos</code>) or the <strong>Waiter App</strong> (<code>/server-standalone/</code>), choose order type (<strong>Dine-in / Takeaway / Delivery</strong>), pick a table if Dine-in, tap items (choose variants/add-ons if prompted), and tap <strong>Send to Kitchen / Place Order</strong>.</li>
+  <li><strong>Kitchen Prepares:</strong> The order appears live on <strong>KDS</strong> (<code>/kds-standalone/</code>) with an arrival sound chime. Staff tap through statuses until <strong>Ready / Served</strong>.</li>
+  <li><strong>Take Payment:</strong> Click <strong>Checkout / Pay</strong> — choose <strong>UPI</strong>, <strong>Cash</strong>, or <strong>Card</strong> (or split across multiple tenders), enter the amount received, and tap <strong>Confirm Payment</strong>.</li>
+  <li><strong>Print / Share Invoice:</strong> Tap <strong>Print Receipt</strong> for the thermal GST invoice (e.g., <code>INV-2627-0001</code>) or <strong>Share via WhatsApp</strong> to send a digital e-receipt.</li>
+  <li><strong>End of Day:</strong> Go to <strong>Dashboard → Close Shift</strong>, count physical cash, review reports (<code>/insights</code>, <code>/reports-hub</code>), and confirm the local backup under <strong>Store Doctor</strong>.</li>
+</ol>
+
 <!-- ============================ APPENDICES ============================ -->
 <h2 id="appA" class="page-break"><span class="ch-num">Appendix A.</span> Complete Route, Port &amp; API Reference</h2>
 <table>
