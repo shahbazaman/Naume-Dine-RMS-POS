@@ -14,16 +14,13 @@ import {
   LayoutGrid,
   LogOut,
   Mail,
-  Minus,
-  Plus,
   RefreshCw,
   Send,
   ShoppingCart,
   Smartphone,
-  SquarePen,
-  Trash2,
   UserRound,
 } from 'lucide-react';
+import { ServerDraftItemRow } from '@/components/pos/ServerDraftItemRow';
 import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -785,6 +782,7 @@ export default function ServerStandalonePage() {
     variant: ProductVariant | null = null,
   ) {
     if (sendInFlightRef.current) return;
+    setMobileCartOpen(false);
     addonModalSendSeqRef.current = sendSeqRef.current;
     setAddonModalQuantity(quantity);
     setAddonModalVariant(variant);
@@ -793,6 +791,7 @@ export default function ServerStandalonePage() {
 
   function openEditDraftModal(line: DraftLine) {
     if (sendInFlightRef.current) return;
+    setMobileCartOpen(false);
     editingDraftSendSeqRef.current = sendSeqRef.current;
     setEditingDraftLine(line);
   }
@@ -1030,6 +1029,7 @@ export default function ServerStandalonePage() {
 
   function removeDraftLine(lineId: string) {
     if (sendInFlightRef.current) return;
+    setEditingDraftLine((prev) => (prev?.id === lineId ? null : prev));
     setDraft((lines) => lines.filter((line) => line.id !== lineId));
   }
 
@@ -1722,69 +1722,24 @@ export default function ServerStandalonePage() {
         ) : (
           <div className="space-y-3">
             {draft.map((line) => (
-              <div key={line.id} className="rounded-lg border border-border p-2">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">
-                      {line.variant
-                        ? `${line.product.name} (${line.variant.name})`
-                        : line.product.name}
-                    </span>
-                    {line.addons.length > 0 && (
-                      <div className="mt-0.5 space-y-0.5">
-                        {line.addons.map((addon) => (
-                          <p key={addon.id} className="truncate text-xs text-muted-foreground">
-                            + {addon.name}
-                            {(addon.quantity || 1) > 1 ? ` x${addon.quantity}` : ''}
-                          </p>
-                        ))}
-                      </div>
-                    )}
-                    {line.special_instructions && (
-                      <p className="mt-0.5 truncate text-xs italic text-muted-foreground">
-                        {line.special_instructions}
-                      </p>
-                    )}
-                  </div>
-                  <button
-                    disabled={sending}
-                    onClick={() => removeDraftLine(line.id)}
-                    aria-label={tCommon('removeItem')}
-                    className="shrink-0 rounded-md p-1 text-muted-foreground hover:text-red-500 disabled:opacity-50"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <button
-                      disabled={sending}
-                      onClick={() => changeQty(line.id, -1)}
-                      className="rounded-md border border-border bg-card p-1 disabled:opacity-50"
-                    >
-                      <Minus size={14} />
-                    </button>
-                    <span className="w-6 text-center text-sm font-semibold">
-                      <Ltr>{line.quantity}</Ltr>
-                    </span>
-                    <button
-                      disabled={sending}
-                      onClick={() => changeQty(line.id, 1)}
-                      className="rounded-md border border-border bg-card p-1 disabled:opacity-50"
-                    >
-                      <Plus size={14} />
-                    </button>
-                  </div>
-                  <button
-                    disabled={sending}
-                    onClick={() => openEditDraftModal(line)}
-                    className="flex items-center gap-1 rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-700 hover:bg-amber-200 disabled:opacity-50 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/60"
-                  >
-                    <SquarePen size={12} />
-                    {tCommon('edit')}
-                  </button>
-                </div>
-              </div>
+              <ServerDraftItemRow
+                key={line.id}
+                title={
+                  line.variant ? `${line.product.name} (${line.variant.name})` : line.product.name
+                }
+                addons={line.addons}
+                specialInstructions={line.special_instructions}
+                quantity={line.quantity}
+                disabled={sending}
+                removeLabel={tCommon('removeItem')}
+                decreaseLabel={tPos('decreaseQuantity')}
+                increaseLabel={tPos('increaseQuantity')}
+                editLabel={tCommon('edit')}
+                onRemove={() => removeDraftLine(line.id)}
+                onDecrease={() => changeQty(line.id, -1)}
+                onIncrease={() => changeQty(line.id, 1)}
+                onEdit={() => openEditDraftModal(line)}
+              />
             ))}
           </div>
         )}
@@ -1968,8 +1923,13 @@ export default function ServerStandalonePage() {
             )}
           </button>
         </DrawerTrigger>
-        <DrawerContent className="max-h-[85vh] text-foreground">
-          <div className="max-h-[80vh] overflow-y-auto px-3 pb-3">{ticketPanelBody}</div>
+        <DrawerContent className="max-h-[85dvh] text-foreground">
+          <div
+            data-vaul-no-drag
+            className="max-h-[80dvh] overflow-y-auto px-3 pb-[calc(1rem+env(safe-area-inset-bottom))]"
+          >
+            {ticketPanelBody}
+          </div>
         </DrawerContent>
       </Drawer>
 

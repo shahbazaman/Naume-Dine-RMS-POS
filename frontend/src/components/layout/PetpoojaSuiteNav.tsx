@@ -55,17 +55,31 @@ const SUITE_ITEMS: Array<{
 export function PetpoojaSuiteNav({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
   const currentTenant = useAuthStore((s) => s.currentTenant);
+  const tenantId = currentTenant?.id ?? null;
   const [quickLinks, setQuickLinks] = useState<Array<{ id: string; label: string; href: string }>>(
     [],
   );
 
   useEffect(() => {
-    if (!currentTenant) return;
-    api
-      .get('/suite/extras/quick-links')
-      .then((res) => setQuickLinks(Array.isArray(res.data) ? res.data : []))
-      .catch(() => setQuickLinks([]));
-  }, [currentTenant, pathname]);
+    if (tenantId === null) return;
+    let active = true;
+    const fetchLinks = () => {
+      api
+        .get('/suite/extras/quick-links')
+        .then((res) => {
+          if (active) setQuickLinks(Array.isArray(res.data) ? res.data : []);
+        })
+        .catch(() => {
+          if (active) setQuickLinks([]);
+        });
+    };
+    fetchLinks();
+    window.addEventListener('naume-quick-links-updated', fetchLinks);
+    return () => {
+      active = false;
+      window.removeEventListener('naume-quick-links-updated', fetchLinks);
+    };
+  }, [tenantId]);
 
   const visible = SUITE_ITEMS.filter((item) => tenantCan(currentTenant, item.permission));
   if (visible.length === 0) return null;

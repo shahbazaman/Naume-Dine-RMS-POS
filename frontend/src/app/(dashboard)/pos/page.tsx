@@ -4173,6 +4173,7 @@ export default function POSPage() {
     ).length,
   );
 
+  const onlinePlatformSelected = cart.orderType === 'online' && Boolean(cart.onlinePlatform.trim());
   const cartPanelProps = {
     hideOrderTypeTabs: tableFirst,
     tables,
@@ -4184,7 +4185,10 @@ export default function POSPage() {
     counterRole: activeCounter?.role || null,
     multiCounterEnabled,
     scheduledOrdersEnabled,
-    onEditItem: setEditingCartItem,
+    onEditItem: (item: CartItem) => {
+      setMobileCartOpen(false);
+      setEditingCartItem(item);
+    },
     onModalOpenChange: setCartPanelModalOpen,
     existingOrder: pendingOrder,
     storeTimezone,
@@ -4930,8 +4934,8 @@ export default function POSPage() {
             )}
           </button>
         </DrawerTrigger>
-        <DrawerContent className="max-h-[85vh]">
-          <div className="overflow-y-auto max-h-[80vh] px-2 pb-2">
+        <DrawerContent className="max-h-[85dvh]">
+          <div className="overflow-y-auto max-h-[80dvh] px-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <CartPanel {...cartPanelProps} variant="drawer" />
           </div>
         </DrawerContent>
@@ -4960,9 +4964,7 @@ export default function POSPage() {
           currency={currency}
           initialQuantity={addonInitialQuantity}
           initialVariant={addonInitialVariant}
-          onlinePlatformSelected={
-            cart.orderType === 'online' && cart.onlinePlatform.trim().length > 0
-          }
+          onlinePlatformSelected={onlinePlatformSelected}
           onAdd={handleAddonAdd}
           onClose={() => {
             setAddonProduct(null);
@@ -4981,9 +4983,7 @@ export default function POSPage() {
           initialAddons={editingCartItem.addons}
           initialInstructions={editingCartItem.special_instructions}
           initialVariant={editingCartItem.variant}
-          onlinePlatformSelected={
-            cart.orderType === 'online' && cart.onlinePlatform.trim().length > 0
-          }
+          onlinePlatformSelected={onlinePlatformSelected}
           onAdd={handleEditItemSave}
           onClose={() => setEditingCartItem(null)}
         />

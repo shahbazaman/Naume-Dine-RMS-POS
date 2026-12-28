@@ -16,37 +16,65 @@ export interface ClientBranding {
   software_name: string;
 }
 
-export function useClientBranding(): ClientBranding {
-  const currentTenant = useAuthStore((s) => s.currentTenant);
-  const [branding, setBranding] = useState<ClientBranding>({
-    client_name: '',
-    client_logo: '',
-    software_name: DEFAULT_SOFTWARE_NAME,
-  });
+const DEFAULT_BRANDING: ClientBranding = {
+  client_name: '',
+  client_logo: '',
+  software_name: DEFAULT_SOFTWARE_NAME,
+};
 
-  useEffect(() => {
-    if (!currentTenant) return;
-    let active = true;
-    const fetchBranding = () => {
-      api
-        .get('/suite/extras/branding')
-        .then((res) => {
-          if (!active || !res.data) return;
-          setBranding({
+let cachedTenantId: number | null = null;
+let loadedTenantId: number | null = null;
+let cachedBranding: ClientBranding = DEFAULT_BRANDING;
+let inflightBranding: Promise<ClientBranding> | null = null;
+
+function loadBranding(tenantId: number, force = false): Promise<ClientBranding> {
+  if (!force && loadedTenantId === tenantId) return Promise.resolve(cachedBranding);
+  if (!force && inflightBranding && cachedTenantId === tenantId) return inflightBranding;
+  cachedTenantId = tenantId;
+  const req = api
+    .get('/suite/extras/branding')
+    .then((res) => {
+      if (cachedTenantId !== tenantId) return DEFAULT_BRANDING;
+      cachedBranding = res.data
+        ? {
             client_name: String(res.data.client_name || ''),
             client_logo: String(res.data.client_logo || ''),
             software_name: String(res.data.software_name || DEFAULT_SOFTWARE_NAME),
-          });
-        })
-        .catch(() => {});
+          }
+        : DEFAULT_BRANDING;
+      loadedTenantId = tenantId;
+      return cachedBranding;
+    })
+    .catch(() => (loadedTenantId === tenantId ? cachedBranding : DEFAULT_BRANDING))
+    .finally(() => {
+      if (inflightBranding === req) inflightBranding = null;
+    });
+  inflightBranding = req;
+  return req;
+}
+
+export function useClientBranding(): ClientBranding {
+  const tenantId = useAuthStore((s) => s.currentTenant?.id ?? null);
+  const [branding, setBranding] = useState<ClientBranding>(() =>
+    tenantId !== null && loadedTenantId === tenantId ? cachedBranding : DEFAULT_BRANDING,
+  );
+
+  useEffect(() => {
+    if (tenantId === null) return;
+    let active = true;
+    const sync = (force = false) => {
+      void loadBranding(tenantId, force).then((next) => {
+        if (active) setBranding(next);
+      });
     };
-    fetchBranding();
-    window.addEventListener(BRANDING_UPDATED_EVENT, fetchBranding);
+    const onUpdated = () => sync(true);
+    sync(false);
+    window.addEventListener(BRANDING_UPDATED_EVENT, onUpdated);
     return () => {
       active = false;
-      window.removeEventListener(BRANDING_UPDATED_EVENT, fetchBranding);
+      window.removeEventListener(BRANDING_UPDATED_EVENT, onUpdated);
     };
-  }, [currentTenant]);
+  }, [tenantId]);
 
   return branding;
 }

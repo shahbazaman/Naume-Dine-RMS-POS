@@ -805,6 +805,9 @@ async function run(): Promise<void> {
               return { __esModule: true, default: toastSpy };
             }
             if (request === '@/components/ui/button') return { Button: ButtonStub };
+            if (request === '@/components/layout/PageBackButton') {
+              return { PageBackButton: () => null };
+            }
             if (request === '@/store/auth') {
               return { ...authModule, useAuthStore: hookableStore(authModule.useAuthStore) };
             }

@@ -308,7 +308,7 @@ export default function AddonModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="addon-modal-title"
-      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
+      className="pointer-events-auto fixed inset-0 bg-black/50 flex items-center justify-center z-[130] p-4"
     >
       <div
         data-tour="pos-addon-modal"

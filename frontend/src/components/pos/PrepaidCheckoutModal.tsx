@@ -1135,7 +1135,7 @@ export default function PrepaidCheckoutModal({
         aria-modal="true"
         aria-labelledby="prepaid-checkout-success-title"
         data-testid="prepaid-checkout-modal"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+        className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       >
         <div
           role="status"
@@ -1405,7 +1405,7 @@ export default function PrepaidCheckoutModal({
       aria-modal="true"
       aria-labelledby="prepaid-checkout-modal-title"
       data-testid="prepaid-checkout-modal"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-3"
+      className="fixed inset-0 z-[120] flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-3"
     >
       <div
         data-tour="pos-payment-modal"

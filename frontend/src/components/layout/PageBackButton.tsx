@@ -13,7 +13,7 @@ interface PageBackButtonProps {
 /** Accessible top back button that returns to the previous page or falls back safely. */
 export function PageBackButton({
   fallbackHref = '/pos',
-  label = 'Back',
+  label = 'Previous page',
   className = '',
   showLabel = false,
 }: PageBackButtonProps) {
@@ -38,7 +38,7 @@ export function PageBackButton({
       } ${className}`}
     >
       <ArrowLeft className="size-4 shrink-0 rtl-flip" />
-      {showLabel && <span>{label}</span>}
+      {showLabel && <span>Back</span>}
     </button>
   );
 }

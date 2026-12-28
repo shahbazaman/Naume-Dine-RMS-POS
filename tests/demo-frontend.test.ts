@@ -678,6 +678,9 @@ async function testWebPrintAndPrintTestErrorToasts(): Promise<void> {
       if (request === '@/lib/whatsapp-share') {
         return { shareBillViaWhatsApp: async () => true, getWhatsAppMessage: () => '' };
       }
+      if (request === '@/components/layout/PageBackButton') {
+        return { PageBackButton: () => null };
+      }
       return undefined;
     },
     async ({ React, createRoot, container, win }) => {
