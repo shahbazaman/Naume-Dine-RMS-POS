@@ -166,6 +166,7 @@ export function loginAuthRateLimit(options: { max?: number } = {}) {
         limit: Number.isFinite(parsedEnvMax) ? parsedEnvMax! : 10,
         standardHeaders: true,
         legacyHeaders: false,
+        validate: { xForwardedForHeader: false },
         message: { error: 'Too many authentication attempts. Please try again later.' },
       });
     }
@@ -177,6 +178,7 @@ export function loginAuthRateLimit(options: { max?: number } = {}) {
     limit: options.max ?? (Number.isFinite(parsedEnvMax) ? parsedEnvMax : 10),
     standardHeaders: true,
     legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
     message: { error: 'Too many authentication attempts. Please try again later.' },
   });
 }
@@ -216,6 +218,7 @@ export function authRateLimit(
     skipSuccessfulRequests: options.skipSuccessfulRequests ?? false,
     standardHeaders: true,
     legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
     message: { error: 'Too many authentication attempts. Please try again later.' },
     ...(options.onRateLimited
       ? {
@@ -349,6 +352,7 @@ export function staticRouteRateLimit(options: { windowMs?: number; limit?: numbe
     limit: options.limit ?? 600,
     standardHeaders: true,
     legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
     skip: (req: Request) => isAllowedPrivateIp(req.ip || req.socket.remoteAddress || ''),
   });
 }

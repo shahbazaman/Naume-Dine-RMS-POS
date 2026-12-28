@@ -44,7 +44,7 @@ const snapshotKeyRateLimit = expressRateLimit({
   windowMs: 60 * 1000,
   limit: 30,
   standardHeaders: true,
-  legacyHeaders: false,
+  legacyHeaders: false, validate: { xForwardedForHeader: false },
 });
 
 function round2(n: number): number {
@@ -173,13 +173,13 @@ function parsePaymentSplit(paymentDetails: string | null): Record<string, number
 
 export function buildLocalSnapshot(range: { from: string; to: string; preset: string }): BranchSnapshot {
   const db = getDatabase();
-  const startIso = `${range.from}T00:00:00.000Z`;
-  const endIso = `${range.to}T23:59:59.999Z`;
+  const startIso = range.from;
+  const endIso = range.to;
 
   const orders = db
     .prepare(
       `SELECT type, status, subtotal, tax_amount, discount_amount, total, online_platform
-       FROM orders WHERE created_at BETWEEN ? AND ?`,
+       FROM orders WHERE substr(created_at, 1, 10) BETWEEN ? AND ?`,
     )
     .all(startIso, endIso) as Array<{
     type: string | null;
@@ -222,7 +222,7 @@ export function buildLocalSnapshot(range: { from: string; to: string; preset: st
   const bills = db
     .prepare(
       `SELECT total, paid_amount, balance, payment_status, payment_details
-       FROM bills WHERE created_at BETWEEN ? AND ?`,
+       FROM bills WHERE substr(created_at, 1, 10) BETWEEN ? AND ?`,
     )
     .all(startIso, endIso) as Array<{
     total: number;
@@ -261,7 +261,7 @@ export function buildLocalSnapshot(range: { from: string; to: string; preset: st
     .prepare(
       `SELECT product_name AS name, SUM(quantity) AS qty, SUM(total) AS revenue
        FROM order_items
-       WHERE created_at BETWEEN ? AND ? AND status NOT IN ('cancelled','voided')
+       WHERE substr(created_at, 1, 10) BETWEEN ? AND ? AND status NOT IN ('cancelled','voided')
        GROUP BY product_name
        ORDER BY revenue DESC
        LIMIT 5`,

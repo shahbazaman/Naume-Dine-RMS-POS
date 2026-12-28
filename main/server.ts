@@ -42,7 +42,7 @@ import {
   importCounterMiddleware,
 } from './services/usage-counters';
 import { API_JSON_BODY_LIMIT } from './http-limits';
-import { buildCspHeader, setStaticCacheHeaders } from './csp';
+import { buildCspHeader, createGzipStaticMiddleware, setStaticCacheHeaders } from './csp';
 import { resolveContainedPath } from './lib/path-containment';
 import { getAppVersion, setServerPort } from './server-state';
 import { recordReviewLaunch } from './services/review-prompt';
@@ -289,6 +289,7 @@ export function startServer(): Promise<void> {
         limit: 100,
         standardHeaders: true,
         legacyHeaders: false,
+        validate: { xForwardedForHeader: false },
         skip: (req: Request) => isAllowedPrivateIp(req.ip || req.socket.remoteAddress || ''),
       }),
     );
@@ -351,6 +352,7 @@ export function startServer(): Promise<void> {
         });
       }
 
+      app.use(createGzipStaticMiddleware(frontendDir));
       app.use(
         express.static(frontendDir, {
           dotfiles: 'allow',

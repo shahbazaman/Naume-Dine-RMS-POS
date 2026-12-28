@@ -58,7 +58,7 @@ import {
   setServerAppPort,
 } from './server-app-state';
 import { API_JSON_BODY_LIMIT } from './http-limits';
-import { buildCspHeader, setStaticCacheHeaders } from './csp';
+import { buildCspHeader, createGzipStaticMiddleware, setStaticCacheHeaders } from './csp';
 import { readPosSortSettings } from './lib/pos-sort';
 import { resolveContainedPath } from './lib/path-containment';
 import { RegionalNotConfiguredError, resolveRegionalSnapshot } from './countries';
@@ -271,7 +271,7 @@ export function startServerApp(): Promise<void> {
       windowMs: 60 * 1000,
       limit: 600,
       standardHeaders: true,
-      legacyHeaders: false,
+      legacyHeaders: false, validate: { xForwardedForHeader: false },
     });
 
     app.get('/api/server-app/info', serverAppApiRateLimit, (_req: Request, res: Response) => {
@@ -588,7 +588,7 @@ export function startServerApp(): Promise<void> {
       windowMs: 60 * 1000,
       limit: 1200,
       standardHeaders: true,
-      legacyHeaders: false,
+      legacyHeaders: false, validate: { xForwardedForHeader: false },
     });
     app.get('/api/sounds', soundRateLimit, requireServerAppAuth, (req, res) =>
       forwardToMainApi(req, res, '/sounds'),
@@ -662,7 +662,7 @@ export function startServerApp(): Promise<void> {
       windowMs: 60 * 1000,
       limit: 150,
       standardHeaders: true,
-      legacyHeaders: false,
+      legacyHeaders: false, validate: { xForwardedForHeader: false },
     });
     app.post('/api/customers', customerWriteRateLimit, requireServerAppAuth, (req, res) =>
       forwardToMainApi(req, res, '/customers'),
@@ -671,7 +671,7 @@ export function startServerApp(): Promise<void> {
       windowMs: 60 * 1000,
       limit: 30,
       standardHeaders: true,
-      legacyHeaders: false,
+      legacyHeaders: false, validate: { xForwardedForHeader: false },
     });
     app.post('/api/printers/print-kot', printForwardRateLimit, requireServerAppAuth, (req, res) =>
       forwardToMainApi(req, res, '/printers/print-kot'),
@@ -718,6 +718,7 @@ export function startServerApp(): Promise<void> {
         if (/^\/auth\/login(\/|$)/.test(req.path)) return res.redirect('/server-standalone');
         next();
       });
+      app.use(createGzipStaticMiddleware(staticDir));
       app.use(
         express.static(staticDir, {
           dotfiles: 'allow',

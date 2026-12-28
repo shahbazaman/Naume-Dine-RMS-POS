@@ -68,7 +68,7 @@ import {
   nextTokenIatSeconds,
   revokeToken,
 } from './middleware/security';
-import { buildCspHeader, setStaticCacheHeaders } from './csp';
+import { buildCspHeader, createGzipStaticMiddleware, setStaticCacheHeaders } from './csp';
 import { resolveContainedPath } from './lib/path-containment';
 import { ROLE_ACCESS, hasRole } from '../shared/role-permissions';
 import {
@@ -244,7 +244,7 @@ export function startKdsServer(): Promise<void> {
         windowMs: 60 * 1000,
         limit: 100,
         standardHeaders: true,
-        legacyHeaders: false,
+        legacyHeaders: false, validate: { xForwardedForHeader: false },
       }),
       (_req: Request, res: Response) => {
         // Return 404 when disabled to avoid revealing KDS presence to unauthorized LAN clients.
@@ -281,7 +281,7 @@ export function startKdsServer(): Promise<void> {
         windowMs: 60 * 1000,
         limit: 100,
         standardHeaders: true,
-        legacyHeaders: false,
+        legacyHeaders: false, validate: { xForwardedForHeader: false },
       }),
       requireAuth,
       (req: Request, res: Response) => {
@@ -662,7 +662,7 @@ export function startKdsServer(): Promise<void> {
       windowMs: 60 * 1000,
       limit: 100,
       standardHeaders: true,
-      legacyHeaders: false,
+      legacyHeaders: false, validate: { xForwardedForHeader: false },
     });
     app.get('/api/sounds', soundReadLimit, requireAuth, handleSoundLibrary);
     app.get('/api/sounds/:id/data', soundReadLimit, requireAuth, handleSoundData);
@@ -1090,7 +1090,7 @@ export function startKdsServer(): Promise<void> {
         if (/^\/auth\/login(\/|$)/.test(req.path)) return res.redirect('/kds-standalone');
         next();
       });
-      app.use(express.static(staticDir, { dotfiles: 'allow', index: false, setHeaders: setStaticCacheHeaders }));
+      app.use(createGzipStaticMiddleware(staticDir), express.static(staticDir, { dotfiles: 'allow', index: false, setHeaders: setStaticCacheHeaders }));
       app.get('/', (_req: Request, res: Response) => res.redirect('/kds-standalone'));
 
       // SPA fallback - serve the standalone KDS for any unmatched routes

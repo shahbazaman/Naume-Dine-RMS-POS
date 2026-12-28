@@ -109,9 +109,9 @@ suiteAccountingRoutes.post('/sync-pos-sales', requirePermission('settings.manage
               COALESCE(SUM(tax_amount), 0) AS tax,
               COALESCE(SUM(discount_amount), 0) AS disc,
               COALESCE(SUM(paid_amount), 0) AS paid
-       FROM bills WHERE created_at BETWEEN ? AND ? AND payment_status != 'voided'`,
+       FROM bills WHERE substr(created_at, 1, 10) BETWEEN ? AND ? AND payment_status != 'voided'`,
     )
-    .get(`${date}T00:00:00.000Z`, `${date}T23:59:59.999Z`) as { sub: number; tax: number; disc: number; paid: number };
+    .get(date, date) as { sub: number; tax: number; disc: number; paid: number };
 
   const gross = Number(agg.paid || 0);
   if (gross <= 0) return res.json({ synced: false, message: `No paid bills found on ${date}.` });

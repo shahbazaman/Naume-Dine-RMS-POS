@@ -119,7 +119,7 @@ const settingsReadRateLimit = expressRateLimit({
       ? configuredSettingsReadLimit
       : 120,
   standardHeaders: true,
-  legacyHeaders: false,
+  legacyHeaders: false, validate: { xForwardedForHeader: false },
   skip: (req: Request) => isAllowedPrivateIp(req.ip || req.socket.remoteAddress || ''),
 });
 const configuredSettingsWriteLimit = Number.parseInt(
@@ -133,7 +133,7 @@ const settingsWriteRateLimit = expressRateLimit({
       ? configuredSettingsWriteLimit
       : 60,
   standardHeaders: true,
-  legacyHeaders: false,
+  legacyHeaders: false, validate: { xForwardedForHeader: false },
   skip: (req: Request) => isAllowedPrivateIp(req.ip || req.socket.remoteAddress || ''),
 });
 

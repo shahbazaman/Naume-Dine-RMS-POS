@@ -13,6 +13,7 @@ import DesktopDragSurface from '@/components/layout/DesktopDragSurface';
 import { I18nProvider } from '@/components/providers/I18nProvider';
 import { PostHogBootstrap } from '@/components/analytics/PostHogBootstrap';
 import { DemoBanner } from '@/components/demo/DemoBanner';
+import { GlobalUiSoundProvider } from '@/components/sound/GlobalUiSoundProvider';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -81,6 +82,7 @@ export default function RootLayout({
           <PostHogBootstrap />
         </Suspense>
         <I18nProvider>
+          <GlobalUiSoundProvider />
           <DesktopDragSurface />
           <MenuActionHandler />
           <HtmlLangSync />

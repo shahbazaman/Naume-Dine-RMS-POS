@@ -205,20 +205,20 @@ const orderReadRateLimit = expressRateLimit({
       ? configuredOrderReadLimit
       : 120,
   standardHeaders: true,
-  legacyHeaders: false,
+  legacyHeaders: false, validate: { xForwardedForHeader: false },
 });
 const scheduledOrderReadRateLimit = expressRateLimit({
   windowMs: 60 * 1000,
   limit: 240,
   standardHeaders: true,
-  legacyHeaders: false,
+  legacyHeaders: false, validate: { xForwardedForHeader: false },
   message: ORDER_WRITE_RATE_LIMIT_ERROR,
 });
 const orderWriteRateLimit = expressRateLimit({
   windowMs: 60 * 1000,
   limit: () => resolveOrderWriteRateLimitMax(),
   standardHeaders: true,
-  legacyHeaders: false,
+  legacyHeaders: false, validate: { xForwardedForHeader: false },
   message: ORDER_WRITE_RATE_LIMIT_ERROR,
   skip: shouldSkipOrderWriteRateLimit,
 });
@@ -229,7 +229,7 @@ const orderItemCancelRateLimit = expressRateLimit({
   windowMs: 60 * 1000,
   limit: () => resolveOrderWriteRateLimitMax(),
   standardHeaders: true,
-  legacyHeaders: false,
+  legacyHeaders: false, validate: { xForwardedForHeader: false },
   message: ORDER_WRITE_RATE_LIMIT_ERROR,
   skip: shouldSkipOrderWriteRateLimit,
 });

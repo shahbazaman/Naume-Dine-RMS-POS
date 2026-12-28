@@ -88,7 +88,7 @@ const inlineCustomerLookupRateLimit = expressRateLimit({
   windowMs: 60 * 1000,
   limit: 120,
   standardHeaders: true,
-  legacyHeaders: false,
+  legacyHeaders: false, validate: { xForwardedForHeader: false },
   skip: (req: Request) => isAllowedPrivateIp(req.ip || req.socket.remoteAddress || ''),
 });
 

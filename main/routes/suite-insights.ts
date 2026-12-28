@@ -93,13 +93,13 @@ suiteInsightsRoutes.get('/insights', requirePermission('reports.view'), (req: Re
   try {
     const db = getDatabase();
     const { from, to } = resolveDateRange(req);
-    const startIso = `${from}T00:00:00.000Z`;
-    const endIso = `${to}T23:59:59.999Z`;
+    const startIso = from;
+    const endIso = to;
 
     const orders = db
       .prepare(
         `SELECT id, type, status, total, discount_amount, online_platform, created_at
-         FROM orders WHERE created_at BETWEEN ? AND ?`,
+         FROM orders WHERE substr(created_at, 1, 10) BETWEEN ? AND ?`,
       )
       .all(startIso, endIso) as Array<{
       id: string;
@@ -114,7 +114,7 @@ suiteInsightsRoutes.get('/insights', requirePermission('reports.view'), (req: Re
     const bills = db
       .prepare(
         `SELECT id, order_id, total, paid_amount, balance, payment_status, payment_details, created_at
-         FROM bills WHERE created_at BETWEEN ? AND ?`,
+         FROM bills WHERE substr(created_at, 1, 10) BETWEEN ? AND ?`,
       )
       .all(startIso, endIso) as Array<{
       id: string;
@@ -192,7 +192,7 @@ suiteInsightsRoutes.get('/insights', requirePermission('reports.view'), (req: Re
                 SUM(quantity) AS qty,
                 SUM(total) AS revenue
          FROM order_items
-         WHERE created_at BETWEEN ? AND ? AND status NOT IN ('cancelled','voided')
+         WHERE substr(created_at, 1, 10) BETWEEN ? AND ? AND status NOT IN ('cancelled','voided')
          GROUP BY product_name
          ORDER BY revenue DESC`,
       )
@@ -253,27 +253,27 @@ suiteInsightsRoutes.get('/risk-analysis', requirePermission('reports.view'), (re
   try {
     const db = getDatabase();
     const { from, to } = resolveDateRange(req);
-    const startIso = `${from}T00:00:00.000Z`;
-    const endIso = `${to}T23:59:59.999Z`;
+    const startIso = from;
+    const endIso = to;
 
     const cancellations = db
       .prepare(
         `SELECT COUNT(*) AS cnt, COALESCE(SUM(total), 0) AS amt
-         FROM orders WHERE status IN ('cancelled','voided') AND created_at BETWEEN ? AND ?`,
+         FROM orders WHERE status IN ('cancelled','voided') AND substr(created_at, 1, 10) BETWEEN ? AND ?`,
       )
       .get(startIso, endIso) as { cnt: number; amt: number };
 
     const discounts = db
       .prepare(
         `SELECT COUNT(*) AS cnt, COALESCE(SUM(discount_amount), 0) AS amt
-         FROM bills WHERE discount_amount > 0 AND created_at BETWEEN ? AND ?`,
+         FROM bills WHERE discount_amount > 0 AND substr(created_at, 1, 10) BETWEEN ? AND ?`,
       )
       .get(startIso, endIso) as { cnt: number; amt: number };
 
     const complimentary = db
       .prepare(
         `SELECT COUNT(*) AS cnt, COALESCE(SUM(subtotal), 0) AS amt
-         FROM orders WHERE total = 0 AND subtotal > 0 AND created_at BETWEEN ? AND ?`,
+         FROM orders WHERE total = 0 AND subtotal > 0 AND substr(created_at, 1, 10) BETWEEN ? AND ?`,
       )
       .get(startIso, endIso) as { cnt: number; amt: number };
 
@@ -281,7 +281,7 @@ suiteInsightsRoutes.get('/risk-analysis', requirePermission('reports.view'), (re
       .prepare(
         `SELECT COUNT(*) AS cnt,
                 COALESCE(SUM(MAX(0, (COALESCE(original_unit_price, unit_price) - unit_price) * quantity)), 0) AS amt
-         FROM order_items WHERE price_overridden = 1 AND created_at BETWEEN ? AND ?`,
+         FROM order_items WHERE price_overridden = 1 AND substr(created_at, 1, 10) BETWEEN ? AND ?`,
       )
       .get(startIso, endIso) as { cnt: number; amt: number };
 
@@ -289,14 +289,14 @@ suiteInsightsRoutes.get('/risk-analysis', requirePermission('reports.view'), (re
       .prepare(
         `SELECT COUNT(*) AS cnt, COALESCE(SUM(o.total), 0) AS amt
          FROM orders o LEFT JOIN bills b ON b.order_id = o.id
-         WHERE b.id IS NULL AND o.status NOT IN ('cancelled','voided') AND o.created_at BETWEEN ? AND ?`,
+         WHERE b.id IS NULL AND o.status NOT IN ('cancelled','voided') AND substr(o.created_at, 1, 10) BETWEEN ? AND ?`,
       )
       .get(startIso, endIso) as { cnt: number; amt: number };
 
     const reprints = db
       .prepare(
         `SELECT COUNT(*) AS cnt FROM order_audit_log
-         WHERE lower(action) LIKE '%print%' AND created_at BETWEEN ? AND ?`,
+         WHERE lower(action) LIKE '%print%' AND substr(created_at, 1, 10) BETWEEN ? AND ?`,
       )
       .get(startIso, endIso) as { cnt: number };
 
@@ -447,10 +447,10 @@ suiteInsightsRoutes.get('/reports/kot-history', requirePermission('reports.view'
        FROM orders o
        LEFT JOIN order_items oi ON oi.order_id = o.id AND oi.status NOT IN ('voided')
        LEFT JOIN bills b ON b.order_id = o.id
-       WHERE o.created_at BETWEEN ? AND ?
+       WHERE substr(o.created_at, 1, 10) BETWEEN ? AND ?
        GROUP BY o.id ORDER BY o.created_at DESC LIMIT 200`,
     )
-    .all(`${from}T00:00:00.000Z`, `${to}T23:59:59.999Z`) as Array<Record<string, unknown>>;
+    .all(from, to) as Array<Record<string, unknown>>;
 
   const enriched = rows.map((r) => {
     const start = r.cookingStartedAt ? new Date(String(r.cookingStartedAt)).getTime() : new Date(String(r.createdAt)).getTime();
@@ -475,10 +475,10 @@ suiteInsightsRoutes.get('/reports/hsn-summary', requirePermission('reports.view'
               SUM(oi.total) AS invoiceValue
        FROM order_items oi
        LEFT JOIN products p ON p.id = oi.product_id
-       WHERE oi.created_at BETWEEN ? AND ? AND oi.status NOT IN ('cancelled','voided')
+       WHERE substr(oi.created_at, 1, 10) BETWEEN ? AND ? AND oi.status NOT IN ('cancelled','voided')
        GROUP BY hsnCode ORDER BY taxableValue DESC`,
     )
-    .all(`${from}T00:00:00.000Z`, `${to}T23:59:59.999Z`) as Array<{
+    .all(from, to) as Array<{
     hsnCode: string;
     sampleItem: string;
     lineCount: number;
@@ -512,10 +512,10 @@ suiteInsightsRoutes.get('/reports/fcr', requirePermission('reports.view'), (req:
               SUM(oi.total) AS salesValue,
               SUM(COALESCE(oi.ingredient_cost, 0) * oi.quantity) AS theoreticalCost
        FROM order_items oi
-       WHERE oi.created_at BETWEEN ? AND ? AND oi.status NOT IN ('cancelled','voided')
+       WHERE substr(oi.created_at, 1, 10) BETWEEN ? AND ? AND oi.status NOT IN ('cancelled','voided')
        GROUP BY oi.product_name ORDER BY salesValue DESC LIMIT 100`,
     )
-    .all(`${from}T00:00:00.000Z`, `${to}T23:59:59.999Z`) as Array<{
+    .all(from, to) as Array<{
     itemName: string;
     qtySold: number;
     salesValue: number;
@@ -546,10 +546,10 @@ suiteInsightsRoutes.get('/reports/reprint-audit', requirePermission('reports.vie
       `SELECT l.id, l.order_id AS orderId, l.action, l.created_at AS createdAt,
               COALESCE(u.name, 'System') AS actorName, l.details_json AS detailsJson
        FROM order_audit_log l LEFT JOIN users u ON u.id = l.actor_user_id
-       WHERE lower(l.action) LIKE '%print%' AND l.created_at BETWEEN ? AND ?
+       WHERE lower(l.action) LIKE '%print%' AND substr(l.created_at, 1, 10) BETWEEN ? AND ?
        ORDER BY l.created_at DESC LIMIT 200`,
     )
-    .all(`${from}T00:00:00.000Z`, `${to}T23:59:59.999Z`);
+    .all(from, to);
   res.json({ range: { from, to }, rows });
 });
 
