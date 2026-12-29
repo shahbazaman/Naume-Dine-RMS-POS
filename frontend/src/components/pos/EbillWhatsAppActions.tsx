@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { FileDown, FileText, LoaderCircle } from 'lucide-react';
 import api from '@/lib/api';
 import { Button } from '@/components/ui/button';
+import { readDraftCustomerPhone } from '@/components/pos/OrderCustomerQuickBar';
 
 interface EbillWhatsAppActionsProps {
   billId: number;
@@ -25,7 +26,7 @@ export function EbillWhatsAppActions({
     if (sending) return;
     setSending(true);
     try {
-      const targetPhone = (customerPhone || manualPhone).trim();
+      const targetPhone = (customerPhone || manualPhone || readDraftCustomerPhone()).trim();
       const { data } = await api.post<{
         ok: boolean;
         mode?: string;

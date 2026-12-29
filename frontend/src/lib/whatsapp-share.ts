@@ -263,9 +263,24 @@ export function getWhatsAppShareUrl(
   const message = lines.join('\n');
   const encoded = encodeURIComponent(message);
 
-  if (customer && customer.phone) {
-    const cleanPhone = customer.phone.replace(/[^0-9]/g, '');
-    return `https://wa.me/${cleanPhone}?text=${encoded}`;
+  const fallbackRaw =
+    customer && customer.phone
+      ? customer.phone
+      : (() => {
+          try {
+            return typeof window !== 'undefined'
+              ? window.sessionStorage.getItem('naume_draft_customer_phone') || ''
+              : '';
+          } catch {
+            return '';
+          }
+        })();
+  if (fallbackRaw) {
+    let cleanPhone = fallbackRaw.replace(/[^0-9]/g, '');
+    if (cleanPhone.length === 10 && (tenant.country || 'IN').toUpperCase() === 'IN') {
+      cleanPhone = `91${cleanPhone}`;
+    }
+    if (cleanPhone) return `https://wa.me/${cleanPhone}?text=${encoded}`;
   }
 
   return `https://wa.me/?text=${encoded}`;

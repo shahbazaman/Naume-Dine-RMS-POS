@@ -28,6 +28,26 @@ export function OrderCustomerQuickTrigger({ onOpen }: { onOpen: () => void }) {
  * Compact inline Customer Phone & Name bar shown inside the POS order-taking cart/modal
  * when the cashier taps "+ Phone" on the cart footer row.
  */
+const DRAFT_PHONE_KEY = 'naume_draft_customer_phone';
+
+export function readDraftCustomerPhone(): string {
+  try {
+    return typeof window !== 'undefined'
+      ? window.sessionStorage.getItem(DRAFT_PHONE_KEY) || ''
+      : '';
+  } catch {
+    return '';
+  }
+}
+
+export function clearDraftCustomerPhone(): void {
+  try {
+    if (typeof window !== 'undefined') window.sessionStorage.removeItem(DRAFT_PHONE_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function OrderCustomerQuickBar({
   onClose,
   showAttached = false,
@@ -107,6 +127,7 @@ export function OrderCustomerQuickBar({
       const created = (data as unknown as { customer?: Customer }).customer || data;
       if (created?.id) {
         setCustomer(created);
+        clearDraftCustomerPhone();
         setPhone('');
         setName('');
         setMatchedName(null);
@@ -161,7 +182,17 @@ export function OrderCustomerQuickBar({
             onChange={(e) => {
               const next = e.target.value;
               setPhone(next);
-              if (next.replace(/\D/g, '').length < 7) setMatchedName(null);
+              const digits = next.replace(/\D/g, '');
+              try {
+                if (digits.length >= 7) window.sessionStorage.setItem(DRAFT_PHONE_KEY, next.trim());
+                else window.sessionStorage.removeItem(DRAFT_PHONE_KEY);
+              } catch {
+                // ignore
+              }
+              if (digits.length < 7) setMatchedName(null);
+            }}
+            onBlur={() => {
+              if (phone.replace(/\D/g, '').length >= 10 && !saving) void handleAttach();
             }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') void handleAttach();

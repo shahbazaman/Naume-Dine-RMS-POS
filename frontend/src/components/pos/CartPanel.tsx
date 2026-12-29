@@ -650,7 +650,11 @@ export default function CartPanel({
             </div>
           </TooltipProvider>
         )}
-
+        {!existingOrder && (
+          <div className="hidden [@media(min-height:650px)]:block">
+            <OrderCustomerQuickBar />
+          </div>
+        )}
         {!existingOrder && cart.orderType === 'dine_in' && (
           <div
             data-testid="pos-order-details-summary"
@@ -1130,9 +1134,6 @@ export default function CartPanel({
         data-tour="pos-cart-footer"
         className="px-2.5 py-1 border-t border-border dark:border-border bg-card space-y-1"
       >
-        {customerQuickOpen && !cart.customer && (
-          <OrderCustomerQuickBar onClose={() => setCustomerQuickOpen(false)} />
-        )}
         {(cart.orderNotes.length > 0 || orderNotesExpanded) && (
           <div className="relative flex items-center">
             <StickyNote
