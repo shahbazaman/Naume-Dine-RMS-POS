@@ -1162,8 +1162,8 @@ export default function CartPanel({
             </button>
           </div>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs">
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+        <div className="flex flex-nowrap items-center justify-between gap-x-1.5 text-xs">
+          <span className="inline-flex min-w-0 items-center gap-1 text-xs text-muted-foreground whitespace-nowrap">
             <span>
               {t('items')}{' '}
               <span className="ms-0.5 font-semibold text-foreground tabular-nums">
