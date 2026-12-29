@@ -28,7 +28,13 @@ export function OrderCustomerQuickTrigger({ onOpen }: { onOpen: () => void }) {
  * Compact inline Customer Phone & Name bar shown inside the POS order-taking cart/modal
  * when the cashier taps "+ Phone" on the cart footer row.
  */
-export function OrderCustomerQuickBar({ onClose }: { onClose: () => void }) {
+export function OrderCustomerQuickBar({
+  onClose,
+  showAttached = false,
+}: {
+  onClose?: () => void;
+  showAttached?: boolean;
+}) {
   const customer = useCartStore((s) => s.customer);
   const setCustomer = useCartStore((s) => s.setCustomer);
   const country = useAuthStore((s) => s.currentTenant?.country) || 'IN';
@@ -78,7 +84,10 @@ export function OrderCustomerQuickBar({ onClose }: { onClose: () => void }) {
           .catch(() => null);
         if (lookup?.data?.found && lookup.data.customer) {
           setCustomer(lookup.data.customer);
-          onClose();
+          setPhone('');
+          setName('');
+          setMatchedName(null);
+          onClose?.();
           return;
         }
       }
@@ -98,8 +107,11 @@ export function OrderCustomerQuickBar({ onClose }: { onClose: () => void }) {
       const created = (data as unknown as { customer?: Customer }).customer || data;
       if (created?.id) {
         setCustomer(created);
+        setPhone('');
+        setName('');
+        setMatchedName(null);
         toast.success(`Customer attached: ${created.name}`);
-        onClose();
+        onClose?.();
       }
     } catch {
       toast.error('Could not save customer');
@@ -108,7 +120,32 @@ export function OrderCustomerQuickBar({ onClose }: { onClose: () => void }) {
     }
   };
 
-  if (customer) return null;
+  if (customer) {
+    if (!showAttached) return null;
+    return (
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/8 px-3 py-2 text-xs">
+        <div className="flex min-w-0 items-center gap-2 text-emerald-800 dark:text-emerald-200">
+          <User size={14} className="shrink-0" />
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{customer.name}</p>
+            {customer.phone && (
+              <p className="truncate text-[11px] opacity-80" dir="ltr">
+                {customer.phone}
+              </p>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setCustomer(null)}
+          aria-label="Remove customer"
+          className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <X size={14} />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-1">
@@ -159,14 +196,16 @@ export function OrderCustomerQuickBar({ onClose }: { onClose: () => void }) {
         >
           {saving ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
         </button>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close customer fields"
-          className="inline-flex h-8 shrink-0 items-center justify-center rounded-md px-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          <X size={13} />
-        </button>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close customer fields"
+            className="inline-flex h-8 shrink-0 items-center justify-center rounded-md px-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <X size={13} />
+          </button>
+        )}
       </div>
       {matchedName && (
         <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">

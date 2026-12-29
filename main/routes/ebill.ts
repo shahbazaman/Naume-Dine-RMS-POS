@@ -66,15 +66,31 @@ export function verifyEbillToken(token: string): number | null {
   }
 }
 
+function isPrivateOrLocalHost(hostname: string): boolean {
+  const h = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!h || h === 'localhost' || h === '127.0.0.1' || h === '::1') return true;
+  if (/^10\./.test(h) || /^192\.168\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) return true;
+  if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(h)) return true;
+  return h.endsWith('.local');
+}
+
 function resolvePublicBaseUrl(req: Request, rawOverride?: unknown): string {
-  if (typeof rawOverride === 'string' && rawOverride.trim()) {
+  const saved = String(
+    getSettingValue('ebill_public_base_url') || process.env.PUBLIC_BASE_URL || '',
+  ).trim();
+  const candidates = [rawOverride, saved];
+  for (const cand of candidates) {
+    if (typeof cand !== 'string' || !cand.trim()) continue;
     try {
-      const u = new URL(rawOverride.trim());
-      if (u.protocol === 'http:' || u.protocol === 'https:') {
+      const u = new URL(cand.trim());
+      if (
+        (u.protocol === 'http:' || u.protocol === 'https:') &&
+        !isPrivateOrLocalHost(u.hostname)
+      ) {
         return u.origin;
       }
     } catch {
-      // Fall back to request host
+      // Ignore invalid override
     }
   }
   const protoHeader = String(req.headers['x-forwarded-proto'] || '')
@@ -84,6 +100,13 @@ function resolvePublicBaseUrl(req: Request, rawOverride?: unknown): string {
   const host = String(req.headers['x-forwarded-host'] || req.get('host') || 'localhost:3001')
     .split(',')[0]
     .trim();
+  if (saved) {
+    try {
+      return new URL(saved).origin;
+    } catch {
+      // Ignore
+    }
+  }
   return `${proto}://${host}`;
 }
 
@@ -98,11 +121,13 @@ function loadBillForEbill(
   const bill = db
     .prepare(
       `SELECT b.*, o.order_number, o.type AS order_type, t.number AS table_name,
-              c.name AS customer_name, c.phone AS customer_phone
+              COALESCE(c.name, oc.name) AS customer_name,
+              COALESCE(c.phone, oc.phone) AS customer_phone
        FROM bills b
        LEFT JOIN orders o ON o.id = b.order_id
        LEFT JOIN tables t ON t.id = o.table_id
        LEFT JOIN customers c ON c.id = b.customer_id
+       LEFT JOIN customers oc ON oc.id = o.customer_id
        WHERE b.id = ?`,
     )
     .get(billId) as Record<string, unknown> | undefined;
@@ -286,6 +311,39 @@ ebillRoutes.get('/public/:token/pdf', publicRateLimit, (req: Request, res: Respo
 
 // ── Authenticated endpoints ──
 
+ebillRoutes.get('/config', requirePermission('settings.view'), (_req: Request, res: Response) => {
+  res.json({
+    publicBaseUrl: String(
+      getSettingValue('ebill_public_base_url') || process.env.PUBLIC_BASE_URL || '',
+    ),
+  });
+});
+
+ebillRoutes.put('/config', requirePermission('settings.manage'), (req: Request, res: Response) => {
+  const raw = String(req.body?.publicBaseUrl || '')
+    .trim()
+    .replace(/\/+$/, '');
+  if (raw) {
+    try {
+      const u = new URL(raw);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') {
+        res.status(400).json({ error: 'Enter a valid http:// or https:// URL' });
+        return;
+      }
+    } catch {
+      res.status(400).json({ error: 'Enter a valid http:// or https:// URL' });
+      return;
+    }
+  }
+  getDatabase()
+    .prepare(
+      `INSERT INTO settings (key, value, updated_at) VALUES ('ebill_public_base_url', ?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+    )
+    .run(raw, new Date().toISOString());
+  res.json({ publicBaseUrl: raw });
+});
+
 ebillRoutes.post(
   '/:billId/link',
   requirePermission('bills.read'),
@@ -352,22 +410,25 @@ ebillRoutes.post(
     const currencyPrefix =
       invoice.currencyCode.toUpperCase() === 'INR' ? '₹' : `${invoice.currencyCode} `;
     const caption = [
-      `*${invoice.storeName}* — Tax Invoice`,
+      `Thank you for ordering from *${invoice.storeName}*!`,
+      '',
+      'Tax Invoice',
       `Bill No: *${invoice.billNumber}*`,
       `Total: *${currencyPrefix}${invoice.total.toFixed(2)}* (${invoice.paymentStatus.toUpperCase()})`,
       '',
       `View E-Bill: ${urls.viewUrl}`,
       `Download PDF: ${urls.downloadUrl}`,
-      '',
-      'Thank you for dining with us!',
     ].join('\n');
 
     const rawPhone = String(req.body?.phone_e164 || invoice.customerPhone || '').trim();
-    const tenantCountry = getSettingValue('country') || '';
+    const tenantCountry = getSettingValue('country') || 'IN';
     const parsedPhone = rawPhone ? parsePhoneE164(rawPhone, tenantCountry) : null;
-    const digitsForWa = parsedPhone
+    let digitsForWa = parsedPhone
       ? parsedPhone.e164.replace(/\D/g, '')
       : rawPhone.replace(/\D/g, '');
+    if (digitsForWa.length === 10 && tenantCountry.toUpperCase() === 'IN') {
+      digitsForWa = `91${digitsForWa}`;
+    }
     const fallbackUrl = digitsForWa
       ? `https://wa.me/${digitsForWa}?text=${encodeURIComponent(caption)}`
       : `https://wa.me/?text=${encodeURIComponent(caption)}`;

@@ -17,6 +17,7 @@ import {
 import { useTranslations } from 'use-intl';
 import { Button } from '@/components/ui/button';
 import { DatePickerInput } from '@/components/ui/date-picker-input';
+import { OrderCustomerQuickBar } from '@/components/pos/OrderCustomerQuickBar';
 import {
   Sheet,
   SheetContent,
@@ -103,6 +104,10 @@ export function OrderDetailsDrawer({
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-4">
+          <div className="space-y-1.5">
+            <p className="text-xs font-medium text-muted-foreground">Customer (Phone &amp; Name)</p>
+            <OrderCustomerQuickBar showAttached />
+          </div>
           {cart.orderType === 'dine_in' && (
             <div className="flex items-center justify-between rounded-lg border border-border bg-muted/30 px-3 py-2.5">
               <div className="flex items-center gap-2 text-sm font-medium text-foreground">
