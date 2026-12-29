@@ -996,6 +996,8 @@ async function main() {
     3,
     'the replica holds the menu',
   );
+  // pushStatus runs immediately after pushMenu on connect, so wait for its frame.
+  await until('ordering status arrives', () => gateway.hub.replica(record.id).status.accepting);
   assertEqualOrThrow(
     gateway.hub.replica(record.id).status.accepting,
     true,
