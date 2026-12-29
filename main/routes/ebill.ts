@@ -97,7 +97,7 @@ function loadBillForEbill(
   const db = getDatabase();
   const bill = db
     .prepare(
-      `SELECT b.*, o.order_number, o.type AS order_type, t.name AS table_name,
+      `SELECT b.*, o.order_number, o.type AS order_type, t.number AS table_name,
               c.name AS customer_name, c.phone AS customer_phone
        FROM bills b
        LEFT JOIN orders o ON o.id = b.order_id
