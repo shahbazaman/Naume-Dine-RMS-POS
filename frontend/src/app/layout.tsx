@@ -29,26 +29,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Naume POS',
-  description: 'Naume RMS and POS — Smart Restaurant Management, Billing, Inventory & Accounting',
+  title: 'Chaaya Co',
+  description: 'Chaaya Co — A Little Joy In Every Sip | POS, Billing & Kitchen',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Naume POS',
+    title: 'Chaaya Co',
   },
   icons: {
     icon: [
-      { url: '/favicon-32x32.png?v=2', sizes: '32x32', type: 'image/png' },
-      { url: '/favicon-16x16.png?v=2', sizes: '16x16', type: 'image/png' },
-      { url: '/icon-192.png?v=2', sizes: '192x192', type: 'image/png' },
+      { url: '/favicon-32x32.png?v=3', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-16x16.png?v=3', sizes: '16x16', type: 'image/png' },
+      { url: '/icon-192.png?v=3', sizes: '192x192', type: 'image/png' },
     ],
-    apple: '/apple-touch-icon.png?v=2',
+    apple: '/apple-touch-icon.png?v=3',
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#7c3428',
+  themeColor: '#a4976b',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,

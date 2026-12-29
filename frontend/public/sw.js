@@ -1,9 +1,9 @@
-const CACHE_NAME = 'naume-v20';
+const CACHE_NAME = 'chaayaco-v21';
 const PRECACHE_URLS = [
-  '/icon-192.png?v=2',
-  '/icon-512.png?v=2',
-  '/apple-touch-icon.png?v=2',
-  '/naume-logo.png',
+  '/icon-192.png?v=3',
+  '/icon-512.png?v=3',
+  '/apple-touch-icon.png?v=3',
+  '/chaayaco-logo.png',
 ];
 
 self.addEventListener('install', (event) => {
