@@ -108,7 +108,7 @@ export function PetpoojaSuiteNav({ onNavigate }: { onNavigate: () => void }) {
               {quickLinks.map((q) => (
                 <SidebarMenuItem key={q.id}>
                   <SidebarMenuButton asChild isActive={pathname === q.href} tooltip={q.label}>
-                    <Link href={q.href} onClick={onNavigate}>
+                    <Link href={q.href} prefetch={false} onClick={onNavigate}>
                       <Bookmark className="size-4 shrink-0" />
                       <span>{q.label}</span>
                     </Link>
@@ -128,7 +128,7 @@ export function PetpoojaSuiteNav({ onNavigate }: { onNavigate: () => void }) {
               return (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton asChild isActive={isActive} tooltip={item.label}>
-                    <Link href={item.href} onClick={onNavigate}>
+                    <Link href={item.href} prefetch={false} onClick={onNavigate}>
                       <item.icon className="size-4 shrink-0" />
                       <span>{item.label}</span>
                     </Link>

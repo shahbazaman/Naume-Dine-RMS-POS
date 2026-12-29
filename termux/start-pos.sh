@@ -5,7 +5,9 @@ APP_DIR="${APP_DIR:-$HOME/naume-pos}"
 cd "$APP_DIR"
 
 termux-wake-lock || true
+pkill -f "node dev-server.js" >/dev/null 2>&1 || true
 node kill-ports.js 3001 3002 3003 >/dev/null 2>&1 || true
+sleep 1
 
 LAN_IP="$(node -e "const os=require('os');for(const list of Object.values(os.networkInterfaces())){for(const i of list||[]){if(i.family==='IPv4'&&!i.internal){console.log(i.address);process.exit(0);}}}console.log('localhost');" 2>/dev/null || echo "localhost")"
 

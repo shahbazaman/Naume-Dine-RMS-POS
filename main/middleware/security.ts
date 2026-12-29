@@ -707,9 +707,14 @@ export function isAllowedOrigin(origin: string | undefined, requestHost?: string
       return true;
     }
 
-    // Allow strictly same-origin requests when hosted on a public HTTPS domain (e.g. cloud containers).
-    if (requestHost && hostname === requestHost.toLowerCase()) {
-      return true;
+    // Allow strictly same-origin requests when hosted on a public HTTPS domain (e.g. cloud containers),
+    // and same-tailnet *.ts.net cross-port requests (e.g. POS :3001 <-> KDS :3002 <-> Waiter :3003).
+    if (requestHost) {
+      const reqHost = requestHost.toLowerCase();
+      if (hostname === reqHost) return true;
+      const originTailnet = hostname.match(/\.([a-z0-9-]+\.ts\.net)$/)?.[1];
+      const reqTailnet = reqHost.match(/\.([a-z0-9-]+\.ts\.net)$/)?.[1];
+      if (originTailnet && reqTailnet && originTailnet === reqTailnet) return true;
     }
 
     return false;

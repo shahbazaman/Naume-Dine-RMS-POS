@@ -273,7 +273,7 @@ export default function AppSidebar() {
       window.removeEventListener('flo-variance-reviewed', refresh);
       window.removeEventListener('flo-shift-changed', refresh);
     };
-  }, [canReviewVariance, pathname]);
+  }, [canReviewVariance]);
   const refreshChannelOrders = useChannelOrderStore((s) => s.refresh);
   const clearChannelOrders = useChannelOrderStore((s) => s.clear);
   const canUseChannelOrders = tenantCan(currentTenant, 'channel-orders.manage');
@@ -363,7 +363,7 @@ export default function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link href={homeHref}>
+              <Link href={homeHref} prefetch={false}>
                 {branding.client_logo ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -413,6 +413,7 @@ export default function AppSidebar() {
                       <SidebarMenuButton asChild isActive={isActive} tooltip={t(item.labelKey)}>
                         <Link
                           href={item.href}
+                          prefetch={false}
                           data-tour={`nav-${item.href.slice(1).replace(/[?=&/]+/g, '-')}`}
                           onClick={closeMobile}
                           aria-describedby={
