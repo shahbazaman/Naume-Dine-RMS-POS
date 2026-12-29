@@ -1,6 +1,7 @@
 'use client';
 
 import OrderChannelExtras from './OrderChannelExtras';
+import { EbillWhatsAppActions } from '@/components/pos/EbillWhatsAppActions';
 import { useState } from 'react';
 import {
   DropdownMenu,
@@ -994,6 +995,15 @@ function OrderDetailContent({
                 )}
                 {tOrders('sendReceipt')}
               </Button>
+            )}
+            {bill && (
+              <div className="w-full">
+                <EbillWhatsAppActions
+                  billId={bill.id}
+                  billNumber={bill.bill_number}
+                  customerPhone={order.customer?.phone}
+                />
+              </div>
             )}
             {canCorrectPaymentMethod && hasCorrectablePayment && onCorrectPaymentMethod && (
               <Button

@@ -18,6 +18,7 @@ import { parsePhoneE164 } from '../lib/phone';
 import { isSweepStopReason, sendBirthdayGreetings } from './birthday-messages';
 import { printLabel } from '../print/print-labels.generated';
 import { getTenantCurrency } from './refund';
+import { sendWhatsAppPayload, type WhatsAppDocumentAttachment } from './whatsapp-payload';
 import {
   WHATSAPP_AUTOMATION_SETTING_KEY,
   WHATSAPP_PLACEHOLDER_KEYS,
@@ -235,6 +236,7 @@ interface QueuedSend {
   signal?: AbortSignal;
   retryMessageId?: number | null;
   preclaimedMessageId?: number | null;
+  document?: WhatsAppDocumentAttachment;
 }
 
 const AUTOMATION_SWEEP_INTERVAL_MS = 5 * 60 * 1000;
@@ -2646,15 +2648,9 @@ async function sendMessageInternal(req: QueuedSend, signal: AbortSignal): Promis
     submittedToSocket = true;
     const sent = await abortable(
       () =>
-        Promise.resolve(socket.sendMessage(jid, { text: req.body })).then((res) => {
-          const extId = res?.key?.id ?? null;
-          if (extId) {
-            try {
-              recordMessageAttemptExternalId(messageId, extId);
-            } catch {}
-          }
-          return res;
-        }),
+        sendWhatsAppPayload(socket, jid, req.body, req.document, (extId) =>
+          recordMessageAttemptExternalId(messageId, extId),
+        ),
       signal,
     );
     if (isWhatsAppTerminal() || signal.aborted) return shutdownFailure();

@@ -95,6 +95,14 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
     next();
     return;
   }
+  // Signed, expiring public e-bill view & PDF download (HMAC-verified inside handler).
+  if (
+    req.method === 'GET' &&
+    /^\/api\/ebill\/public\/[a-z0-9_-]+\.[a-z0-9_-]+(\/pdf)?$/i.test(reqPath)
+  ) {
+    next();
+    return;
+  }
   // Paired display devices authenticate with their own scoped token in the handler.
   // Exact path and method, so no lookalike path can skip auth.
   if (req.method === 'GET' && reqPath === '/api/customer-display/feed') {

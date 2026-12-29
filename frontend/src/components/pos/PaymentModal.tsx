@@ -70,6 +70,7 @@ import {
 } from '@/components/pos/checkout-ui';
 import { useWhatsAppReady } from '@/hooks/useWhatsAppReady';
 import { sendBillViaFlo, shareBillViaWhatsApp } from '@/lib/whatsapp-share';
+import { EbillWhatsAppActions } from '@/components/pos/EbillWhatsAppActions';
 import { useAuthStore } from '@/store/auth';
 import { tenantCan } from '@/lib/permissions';
 import { hasRole, ROLE_ACCESS } from '@shared/role-permissions';
@@ -3933,6 +3934,11 @@ export default function PaymentModal({
                     {tCommon('shareViaWhatsApp')}
                   </Button>
                 )}
+                <EbillWhatsAppActions
+                  billId={bill.id}
+                  billNumber={bill.bill_number}
+                  customerPhone={cartCustomer?.phone}
+                />
                 <Button
                   ref={doneButtonRef}
                   onClick={onPaid}

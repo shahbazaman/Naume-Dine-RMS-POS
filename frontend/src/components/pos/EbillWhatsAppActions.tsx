@@ -1,0 +1,115 @@
+'use client';
+
+import { useState } from 'react';
+import toast from 'react-hot-toast';
+import { FileDown, FileText, LoaderCircle } from 'lucide-react';
+import api from '@/lib/api';
+import { Button } from '@/components/ui/button';
+
+interface EbillWhatsAppActionsProps {
+  billId: number;
+  billNumber?: string | null;
+  customerPhone?: string | null;
+}
+
+export function EbillWhatsAppActions({
+  billId,
+  billNumber,
+  customerPhone,
+}: EbillWhatsAppActionsProps) {
+  const [sending, setSending] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+
+  const handleSendPdf = async () => {
+    if (sending) return;
+    setSending(true);
+    try {
+      const { data } = await api.post<{
+        ok: boolean;
+        mode?: string;
+        fallbackUrl?: string;
+        viewUrl?: string;
+        downloadUrl?: string;
+      }>(`/ebill/${billId}/whatsapp-pdf`, {
+        phone_e164: customerPhone || undefined,
+        baseUrl: window.location.origin,
+      });
+
+      if (data.ok && data.mode === 'sent_pdf') {
+        toast.success('E-Bill PDF & link sent via WhatsApp!');
+        return;
+      }
+
+      if (data.fallbackUrl) {
+        if (data.viewUrl) {
+          try {
+            await navigator.clipboard.writeText(data.viewUrl);
+          } catch {
+            // ignore clipboard failure
+          }
+        }
+        window.open(data.fallbackUrl, '_blank', 'noopener,noreferrer');
+        toast.success('Opened WhatsApp with E-Bill PDF & download link');
+      } else {
+        toast.error('Could not prepare WhatsApp E-Bill link');
+      }
+    } catch {
+      toast.error('Could not send E-Bill PDF via WhatsApp');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    try {
+      const res = await api.get(`/ebill/${billId}/pdf`, { responseType: 'blob' });
+      const url = URL.createObjectURL(res.data as Blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Invoice-${String(billNumber || billId).replace(/[^a-zA-Z0-9_-]+/g, '-')}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error('Could not download Invoice PDF');
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        disabled={sending}
+        onClick={() => void handleSendPdf()}
+        className="min-h-11 w-full rounded-xl border-emerald-500/35 bg-emerald-500/8 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300"
+      >
+        {sending ? (
+          <LoaderCircle size={15} className="me-1.5 animate-spin" />
+        ) : (
+          <FileText size={15} className="me-1.5" />
+        )}
+        WhatsApp PDF + Link
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        disabled={downloading}
+        onClick={() => void handleDownloadPdf()}
+        className="min-h-11 w-full rounded-xl text-xs font-semibold"
+      >
+        {downloading ? (
+          <LoaderCircle size={15} className="me-1.5 animate-spin" />
+        ) : (
+          <FileDown size={15} className="me-1.5" />
+        )}
+        Download PDF
+      </Button>
+    </div>
+  );
+}
