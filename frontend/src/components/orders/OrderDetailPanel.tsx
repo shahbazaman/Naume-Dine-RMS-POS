@@ -897,6 +897,15 @@ function OrderDetailContent({
               ))}
             </div>
           )}
+          {bill && (
+            <div className="mt-3">
+              <EbillWhatsAppActions
+                billId={bill.id}
+                billNumber={bill.bill_number}
+                customerPhone={order.customer?.phone}
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -995,15 +1004,6 @@ function OrderDetailContent({
                 )}
                 {tOrders('sendReceipt')}
               </Button>
-            )}
-            {bill && (
-              <div className="w-full">
-                <EbillWhatsAppActions
-                  billId={bill.id}
-                  billNumber={bill.bill_number}
-                  customerPhone={order.customer?.phone}
-                />
-              </div>
             )}
             {canCorrectPaymentMethod && hasCorrectablePayment && onCorrectPaymentMethod && (
               <Button

@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import api from '@/lib/api';
 import DriveThroughPanel from './DriveThroughPanel';
-import { OrderCustomerQuickBar } from './OrderCustomerQuickBar';
+import { OrderCustomerQuickBar, OrderCustomerQuickTrigger } from './OrderCustomerQuickBar';
 import {
   ORDER_TYPES,
   makeTypeFilter,
@@ -251,6 +251,7 @@ export default function CartPanel({
   const priceOverrideOpen = Boolean(priceOverrideTarget);
   const [detailsDrawerOpen, setDetailsDrawerOpen] = useState(false);
   const [orderNotesExpanded, setOrderNotesExpanded] = useState(false);
+  const [customerQuickOpen, setCustomerQuickOpen] = useState(false);
   const effectiveDetailsDrawerOpen = detailsDrawerOpen && !existingOrder;
   useEffect(() => {
     onModalOpenChange?.(priceOverrideOpen || effectiveDetailsDrawerOpen);
@@ -551,7 +552,6 @@ export default function CartPanel({
           : 'pos-cart-shell w-full h-full bg-card rounded-2xl border border-border flex flex-col shadow-sm overflow-hidden'
       }
     >
-      {/* Order Type + Compact OrderDetailsSummary */}
       <div className="px-2.5 py-1 border-b border-border dark:border-border space-y-1">
         {existingOrder &&
           existingOrder.release_status &&
@@ -928,7 +928,6 @@ export default function CartPanel({
         )}
       </div>
 
-      {/* Cart Items */}
       {/* min-h-0 overrides the content-based automatic minimum size, so a long
           cart scrolls its rows instead of pushing the totals and checkout out. */}
       <div
@@ -939,7 +938,6 @@ export default function CartPanel({
             : 'pos-cart-items flex-1 min-h-0 overflow-y-auto px-2.5 py-1.5'
         }
       >
-        {/* Previously ordered items (add-items mode) */}
         {existingOrder &&
           existingOrder.items &&
           existingOrder.items.filter((i: OrderItem) => !isTerminalItemStatus(i.status)).length >
@@ -1132,7 +1130,9 @@ export default function CartPanel({
         data-tour="pos-cart-footer"
         className="px-2.5 py-1 border-t border-border dark:border-border bg-card space-y-1"
       >
-        <OrderCustomerQuickBar />
+        {customerQuickOpen && !cart.customer && (
+          <OrderCustomerQuickBar onClose={() => setCustomerQuickOpen(false)} />
+        )}
         {(cart.orderNotes.length > 0 || orderNotesExpanded) && (
           <div className="relative flex items-center">
             <StickyNote
@@ -1170,6 +1170,9 @@ export default function CartPanel({
                 {cart.itemCount()}
               </span>
             </span>
+            {!cart.customer && !customerQuickOpen && (
+              <OrderCustomerQuickTrigger onOpen={() => setCustomerQuickOpen(true)} />
+            )}
             {cart.orderNotes.length === 0 && !orderNotesExpanded && (
               <button
                 type="button"

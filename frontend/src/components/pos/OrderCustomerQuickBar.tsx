@@ -9,12 +9,24 @@ import { useAuthStore } from '@/store/auth';
 import { normalizeOptionalPhone } from '@/lib/phone';
 import type { Customer } from '@/lib/types';
 
+export function OrderCustomerQuickTrigger({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      data-testid="pos-quick-customer-toggle"
+      onClick={onOpen}
+      className="inline-flex h-5 items-center gap-0.5 rounded px-1 text-[11px] whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground"
+    >
+      + Phone
+    </button>
+  );
+}
+
 /**
- * Compact inline Customer Phone & Name bar right inside the POS order-taking cart/modal.
- * Auto-matches existing customers by phone and lets staff attach/create a customer in one tap
- * so receipts and WhatsApp E-Bill PDF links immediately have the customer's details.
+ * Compact inline Customer Phone & Name bar shown inside the POS order-taking cart/modal
+ * when the cashier taps "+ Phone" on the cart footer row.
  */
-export function OrderCustomerQuickBar() {
+export function OrderCustomerQuickBar({ onClose }: { onClose: () => void }) {
   const customer = useCartStore((s) => s.customer);
   const setCustomer = useCartStore((s) => s.setCustomer);
   const country = useAuthStore((s) => s.currentTenant?.country) || 'IN';
@@ -64,9 +76,7 @@ export function OrderCustomerQuickBar() {
           .catch(() => null);
         if (lookup?.data?.found && lookup.data.customer) {
           setCustomer(lookup.data.customer);
-          setPhone('');
-          setName('');
-          setMatchedName(null);
+          onClose();
           return;
         }
       }
@@ -86,10 +96,8 @@ export function OrderCustomerQuickBar() {
       const created = (data as unknown as { customer?: Customer }).customer || data;
       if (created?.id) {
         setCustomer(created);
-        setPhone('');
-        setName('');
-        setMatchedName(null);
         toast.success(`Customer attached: ${created.name}`);
+        onClose();
       }
     } catch {
       toast.error('Could not save customer');
@@ -98,29 +106,7 @@ export function OrderCustomerQuickBar() {
     }
   };
 
-  if (customer) {
-    return (
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/8 px-2.5 py-1.5 text-xs">
-        <div className="flex min-w-0 items-center gap-1.5 text-emerald-800 dark:text-emerald-200">
-          <User size={13} className="shrink-0" />
-          <span className="truncate font-semibold">{customer.name}</span>
-          {customer.phone && (
-            <span className="truncate text-[11px] opacity-80" dir="ltr">
-              · {customer.phone}
-            </span>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={() => setCustomer(null)}
-          aria-label="Remove customer"
-          className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-        >
-          <X size={13} />
-        </button>
-      </div>
-    );
-  }
+  if (customer) return null;
 
   return (
     <div className="space-y-1">
@@ -170,6 +156,14 @@ export function OrderCustomerQuickBar() {
           className="inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-card px-2 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-40"
         >
           {saving ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close customer fields"
+          className="inline-flex h-8 shrink-0 items-center justify-center rounded-md px-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <X size={13} />
         </button>
       </div>
       {matchedName && (
