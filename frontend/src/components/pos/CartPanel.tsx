@@ -651,9 +651,7 @@ export default function CartPanel({
           </TooltipProvider>
         )}
         {!existingOrder && (
-          <div className="hidden [@media(min-height:650px)]:block">
-            <OrderCustomerQuickBar />
-          </div>
+          <OrderCustomerQuickBar open={customerQuickOpen} onOpenChange={setCustomerQuickOpen} />
         )}
         {!existingOrder && cart.orderType === 'dine_in' && (
           <div

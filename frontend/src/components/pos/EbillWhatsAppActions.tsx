@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FileDown, FileText, LoaderCircle } from 'lucide-react';
 import api from '@/lib/api';
@@ -21,12 +21,18 @@ export function EbillWhatsAppActions({
   const [sending, setSending] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [manualPhone, setManualPhone] = useState('');
+  const phoneInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleSendPdf = async () => {
     if (sending) return;
+    const targetPhone = (manualPhone || customerPhone || readDraftCustomerPhone()).trim();
+    if (!targetPhone.replace(/\D/g, '')) {
+      toast.error('Enter customer WhatsApp phone number to open their chat directly');
+      phoneInputRef.current?.focus();
+      return;
+    }
     setSending(true);
     try {
-      const targetPhone = (customerPhone || manualPhone || readDraftCustomerPhone()).trim();
       const { data } = await api.post<{
         ok: boolean;
         mode?: string;
@@ -34,7 +40,7 @@ export function EbillWhatsAppActions({
         viewUrl?: string;
         downloadUrl?: string;
       }>(`/ebill/${billId}/whatsapp-pdf`, {
-        phone_e164: targetPhone || undefined,
+        phone_e164: targetPhone,
         baseUrl: window.location.origin,
       });
 
@@ -85,11 +91,12 @@ export function EbillWhatsAppActions({
     <div className="space-y-1.5">
       {!customerPhone && (
         <input
+          ref={phoneInputRef}
           type="tel"
           dir="ltr"
           value={manualPhone}
           onChange={(e) => setManualPhone(e.target.value)}
-          placeholder="Customer WhatsApp phone (optional)"
+          placeholder="Customer WhatsApp phone (e.g. 9876543210)"
           className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-emerald-500 focus:outline-none"
         />
       )}

@@ -51,9 +51,13 @@ export function clearDraftCustomerPhone(): void {
 export function OrderCustomerQuickBar({
   onClose,
   showAttached = false,
+  open = false,
+  onOpenChange,
 }: {
   onClose?: () => void;
   showAttached?: boolean;
+  open?: boolean;
+  onOpenChange?: (next: boolean) => void;
 }) {
   const customer = useCartStore((s) => s.customer);
   const setCustomer = useCartStore((s) => s.setCustomer);
@@ -64,6 +68,8 @@ export function OrderCustomerQuickBar({
   const [saving, setSaving] = useState(false);
   const [matchedName, setMatchedName] = useState<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const closeBar = onClose ?? (onOpenChange && open ? () => onOpenChange(false) : undefined);
 
   useEffect(() => {
     if (customer) return;
@@ -104,10 +110,11 @@ export function OrderCustomerQuickBar({
           .catch(() => null);
         if (lookup?.data?.found && lookup.data.customer) {
           setCustomer(lookup.data.customer);
+          clearDraftCustomerPhone();
           setPhone('');
           setName('');
           setMatchedName(null);
-          onClose?.();
+          closeBar?.();
           return;
         }
       }
@@ -132,7 +139,7 @@ export function OrderCustomerQuickBar({
         setName('');
         setMatchedName(null);
         toast.success(`Customer attached: ${created.name}`);
-        onClose?.();
+        closeBar?.();
       }
     } catch {
       toast.error('Could not save customer');
@@ -168,8 +175,21 @@ export function OrderCustomerQuickBar({
     );
   }
 
+  const handleFieldBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && containerRef.current?.contains(next)) return;
+    if (phone.replace(/\D/g, '').length >= 10 && !saving) void handleAttach();
+  };
+
+  const visibilityClass =
+    onOpenChange && !open ? 'hidden [@media(min-height:615px)]:block' : 'block';
+
   return (
-    <div className="space-y-1">
+    <div
+      ref={containerRef}
+      data-testid="pos-customer-quick-bar"
+      className={`space-y-1 ${visibilityClass}`}
+    >
       <div className="flex items-center gap-1.5">
         <div className="relative flex-1 min-w-0">
           <Phone
@@ -191,9 +211,7 @@ export function OrderCustomerQuickBar({
               }
               if (digits.length < 7) setMatchedName(null);
             }}
-            onBlur={() => {
-              if (phone.replace(/\D/g, '').length >= 10 && !saving) void handleAttach();
-            }}
+            onBlur={handleFieldBlur}
             onKeyDown={(e) => {
               if (e.key === 'Enter') void handleAttach();
             }}
@@ -211,6 +229,7 @@ export function OrderCustomerQuickBar({
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            onBlur={handleFieldBlur}
             onKeyDown={(e) => {
               if (e.key === 'Enter') void handleAttach();
             }}
@@ -227,10 +246,10 @@ export function OrderCustomerQuickBar({
         >
           {saving ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
         </button>
-        {onClose && (
+        {closeBar && (
           <button
             type="button"
-            onClick={onClose}
+            onClick={closeBar}
             aria-label="Close customer fields"
             className="inline-flex h-8 shrink-0 items-center justify-center rounded-md px-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
