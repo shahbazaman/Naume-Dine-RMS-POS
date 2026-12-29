@@ -379,9 +379,43 @@ const branchLookup: net.LookupFunction = (hostname, options, cb) => {
   });
 };
 
-function normalizeBranchBaseUrl(raw: unknown): string {
+function isTailscaleUrlHost(rawHost: string): boolean {
+  const host = rawHost
+    .replace(/^\[|\]$/g, '')
+    .toLowerCase()
+    .replace(/\.$/, '');
+  return isTailscaleHost(host) || isTailscaleCgnatAddress(host);
+}
+
+/**
+ * Parse a remote branch URL:
+ * - Allows http:// or https:// for Tailscale mesh targets (*.ts.net or 100.64.0.0/10 / fd7a:115c:a1e0::/48)
+ *   so Android Termux branches work via the official Tailscale app without root/Funnel.
+ *   (Traffic inside the Tailscale mesh is already WireGuard-encrypted.)
+ * - Delegates all other URLs to strict parseOutboundUrl (HTTPS + public IPs only).
+ */
+function parseBranchUrl(raw: unknown): URL {
   const isDev = process.env.NODE_ENV !== 'production';
-  const parsed = parseOutboundUrl(raw, isDev);
+  if (typeof raw === 'string' && raw.length <= 500) {
+    try {
+      const candidate = new URL(raw.trim());
+      if (
+        !candidate.username &&
+        !candidate.password &&
+        (candidate.protocol === 'http:' || candidate.protocol === 'https:') &&
+        isTailscaleUrlHost(candidate.hostname)
+      ) {
+        return candidate;
+      }
+    } catch {
+      // Fall through to parseOutboundUrl for canonical error message
+    }
+  }
+  return parseOutboundUrl(raw, isDev);
+}
+
+function normalizeBranchBaseUrl(raw: unknown): string {
+  const parsed = parseBranchUrl(raw);
   parsed.pathname = parsed.pathname.replace(/\/+$/, '');
   parsed.search = '';
   parsed.hash = '';
@@ -392,8 +426,7 @@ function fetchRemoteSnapshot(
   branch: LinkedBranch,
   range: { from: string; to: string; preset: string },
 ): Promise<BranchSnapshot> {
-  const isDev = process.env.NODE_ENV !== 'production';
-  const baseUrl = parseOutboundUrl(branch.url, isDev);
+  const baseUrl = parseBranchUrl(branch.url);
   const basePath = baseUrl.pathname.replace(/\/+$/, '');
   const qs = new URLSearchParams({ preset: range.preset, from: range.from, to: range.to });
   const target = new URL(
@@ -401,6 +434,9 @@ function fetchRemoteSnapshot(
     baseUrl.origin,
   );
   const transport = target.protocol === 'https:' ? https : http;
+  const hostBare = target.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  const lookupFn =
+    target.protocol === 'https:' || isTailscaleHost(hostBare) ? branchLookup : undefined;
 
   return new Promise((resolve, reject) => {
     const req = transport.request(
@@ -409,7 +445,7 @@ function fetchRemoteSnapshot(
         method: 'GET',
         headers: { 'x-branch-key': branch.apiKey, Accept: 'application/json' },
         timeout: FETCH_TIMEOUT_MS,
-        lookup: target.protocol === 'https:' ? branchLookup : undefined,
+        lookup: lookupFn,
       },
       (resp) => {
         let size = 0;

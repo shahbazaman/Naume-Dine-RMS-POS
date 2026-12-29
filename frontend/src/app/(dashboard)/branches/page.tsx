@@ -862,7 +862,7 @@ export default function BranchesPage() {
                 <Input
                   value={newUrl}
                   onChange={(e) => setNewUrl(e.target.value)}
-                  placeholder="HTTPS / Tailscale URL (e.g. https://branch2.tailxxxx.ts.net)"
+                  placeholder="Tailscale URL (PC: https://b2.tailxxxx.ts.net | Android: http://100.x.y.z:3001)"
                   disabled={!canManage}
                 />
                 <Input

@@ -61,7 +61,7 @@ echo "[6/7] Installing npm packages (skipping Electron desktop postinstall)..."
 npm ci --ignore-scripts --no-audit --no-fund
 
 echo "[6b/7] Building native SQLite addon (better-sqlite3) for Android ARM64..."
-npm rebuild better-sqlite3 --build-from-source
+(cd node_modules/better-sqlite3 && GYP_DEFINES="android_ndk_path=''" npx --yes node-gyp rebuild)
 node -e "const D = require('better-sqlite3'); const db = new D(':memory:'); db.prepare('SELECT 1 AS ok').get(); db.close(); console.log('[OK] better-sqlite3 works on Android!');"
 
 echo "[7/7] Building backend & frontend (skip frontend build if frontend/out already copied)..."
