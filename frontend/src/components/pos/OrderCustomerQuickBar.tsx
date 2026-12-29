@@ -50,19 +50,33 @@ export function clearDraftCustomerPhone(): void {
 
 export function notifyMissingCustomer(customer: Pick<Customer, 'name' | 'phone'> | null): void {
   const hasDraftPhone = readDraftCustomerPhone().replace(/\D/g, '').length >= 7;
-  if (!customer && !hasDraftPhone) {
-    toast('Customer name & phone not added — add them to send WhatsApp E-Bill directly', {
-      id: 'missing-customer-notice',
-      icon: 'ℹ️',
-      duration: 4000,
-    });
-  } else if (customer && !customer.phone?.trim() && !hasDraftPhone) {
-    toast('Customer phone not added — add a number to send WhatsApp E-Bill directly', {
-      id: 'missing-customer-notice',
-      icon: 'ℹ️',
-      duration: 4000,
-    });
-  }
+  const message =
+    !customer && !hasDraftPhone
+      ? 'Customer name & phone not added — add them to send WhatsApp E-Bill directly'
+      : customer && !customer.phone?.trim() && !hasDraftPhone
+        ? 'Customer phone not added — add a number to send WhatsApp E-Bill directly'
+        : null;
+  if (!message) return;
+  toast.custom(
+    (t) => (
+      <div
+        role="note"
+        className={`flex max-w-sm items-center gap-2 rounded-lg border border-amber-500/40 bg-card px-3 py-2 text-xs font-medium text-foreground shadow-lg transition-opacity ${t.visible ? 'opacity-100' : 'opacity-0'}`}
+      >
+        <Phone size={14} className="shrink-0 text-amber-600 dark:text-amber-400" />
+        <span className="flex-1">{message}</span>
+        <button
+          type="button"
+          onClick={() => toast.dismiss(t.id)}
+          aria-label="Dismiss notice"
+          className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <X size={12} />
+        </button>
+      </div>
+    ),
+    { id: 'missing-customer-notice', duration: 4000 },
+  );
 }
 
 export function withCustomerNotice(
