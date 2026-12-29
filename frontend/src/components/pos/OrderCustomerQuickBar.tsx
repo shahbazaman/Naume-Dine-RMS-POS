@@ -48,6 +48,34 @@ export function clearDraftCustomerPhone(): void {
   }
 }
 
+export function notifyMissingCustomer(customer: Pick<Customer, 'name' | 'phone'> | null): void {
+  const hasDraftPhone = readDraftCustomerPhone().replace(/\D/g, '').length >= 7;
+  if (!customer && !hasDraftPhone) {
+    toast('Customer name & phone not added — add them to send WhatsApp E-Bill directly', {
+      id: 'missing-customer-notice',
+      icon: 'ℹ️',
+      duration: 4000,
+    });
+  } else if (customer && !customer.phone?.trim() && !hasDraftPhone) {
+    toast('Customer phone not added — add a number to send WhatsApp E-Bill directly', {
+      id: 'missing-customer-notice',
+      icon: 'ℹ️',
+      duration: 4000,
+    });
+  }
+}
+
+export function withCustomerNotice(
+  fn: () => void,
+  customer: Pick<Customer, 'name' | 'phone'> | null,
+  skip = false,
+): () => void {
+  return () => {
+    if (!skip) notifyMissingCustomer(customer);
+    fn();
+  };
+}
+
 export function OrderCustomerQuickBar({
   onClose,
   showAttached = false,

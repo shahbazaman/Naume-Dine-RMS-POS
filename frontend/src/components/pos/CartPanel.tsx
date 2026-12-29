@@ -23,6 +23,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import api from '@/lib/api';
 import DriveThroughPanel from './DriveThroughPanel';
 import { OrderCustomerQuickBar, OrderCustomerQuickTrigger } from './OrderCustomerQuickBar';
+import { withCustomerNotice } from './OrderCustomerQuickBar';
 import {
   ORDER_TYPES,
   makeTypeFilter,
@@ -216,7 +217,7 @@ function ItemQuantityControl({
 export default function CartPanel({
   tables,
   submitting,
-  onPlaceOrder,
+  onPlaceOrder: rawPlaceOrder,
   onSendToPayment,
   onOpenPaymentQueue,
   counterRole,
@@ -231,6 +232,7 @@ export default function CartPanel({
   hideOrderTypeTabs = false,
 }: Props) {
   const cart = useCartStore();
+  const onPlaceOrder = withCustomerNotice(rawPlaceOrder, cart.customer, !!existingOrder);
   const heldOrders = useHeldOrdersStore();
   const { user, currentTenant } = useAuthStore();
   const canOverridePrice = tenantCan(currentTenant, 'orders.item.price_override');

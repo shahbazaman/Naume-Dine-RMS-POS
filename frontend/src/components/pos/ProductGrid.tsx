@@ -566,103 +566,124 @@ export default function ProductGrid({
         >
           {filtered.map((product) => {
             const inCartQty = cartQuantities.get(product.id) || 0;
+            const needsCustomizer = productNeedsCustomizer(product);
+            const hasInCartMatch = !cartQuantitiesOverride && needsCustomizer && inCartQty > 0;
 
             return (
-              <button
-                key={product.id}
-                data-testid="pos-product-card"
-                data-tour="pos-product-card"
-                type="button"
-                disabled={disabled}
-                onClick={() => {
-                  if (disabled) return;
-                  const quantity = parsedSearch?.quantity ?? 1;
-                  if (!validateSelectionQuantity(product, quantity)) return;
-                  onProductClick(product, quantity);
-                }}
-                className="min-h-36 flex flex-col bg-card rounded-2xl p-2.5 border border-border hover:border-brand/40 active:border-brand active:bg-muted/40 hover:shadow-md transition-all text-start relative cursor-pointer overflow-hidden touch-manipulation focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {!!product.track_inventory && (
-                  <>
-                    {product.stock_quantity <= 0 ? (
-                      <span className="absolute top-2 start-2 bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-[10px] font-bold px-2 py-0.5 rounded-full z-10 shadow-sm border border-red-200 dark:border-red-800/40 pointer-events-none">
-                        {t('outOfStock')}
-                      </span>
-                    ) : product.stock_quantity <= (product.low_stock_threshold || 0) ? (
-                      <span className="absolute top-2 start-2 bg-orange-100 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 text-[10px] font-bold px-2 py-0.5 rounded-full z-10 shadow-sm border border-orange-200 dark:border-orange-800/40 pointer-events-none">
-                        {t('lowStock')}
-                      </span>
-                    ) : null}
-                  </>
-                )}
-                {inCartQty > 0 && (
-                  <span className="absolute top-0 end-0 bg-brand text-white text-xs w-6 h-6 rounded-es-xl flex items-center justify-center font-bold z-10">
-                    {inCartQty}
-                  </span>
-                )}
+              <div key={product.id} className="relative flex">
+                <button
+                  data-testid="pos-product-card"
+                  data-tour="pos-product-card"
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => {
+                    if (disabled) return;
+                    const quantity = parsedSearch?.quantity ?? 1;
+                    if (!validateSelectionQuantity(product, quantity)) return;
+                    if (hasInCartMatch) {
+                      for (let idx = cart.items.length - 1; idx >= 0; idx -= 1) {
+                        const existing = cart.items[idx];
+                        if (existing && String(existing.product.id) === String(product.id)) {
+                          cart.updateQuantity(existing.id, existing.quantity + quantity);
+                          return;
+                        }
+                      }
+                    }
+                    onProductClick(product, quantity);
+                  }}
+                  className="flex-1 min-h-36 flex flex-col bg-card rounded-2xl p-2.5 border border-border hover:border-brand/40 active:border-brand active:bg-muted/40 hover:shadow-md transition-all text-start relative cursor-pointer overflow-hidden touch-manipulation focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {!!product.track_inventory && (
+                    <>
+                      {product.stock_quantity <= 0 ? (
+                        <span className="absolute top-2 start-2 bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-[10px] font-bold px-2 py-0.5 rounded-full z-10 shadow-sm border border-red-200 dark:border-red-800/40 pointer-events-none">
+                          {t('outOfStock')}
+                        </span>
+                      ) : product.stock_quantity <= (product.low_stock_threshold || 0) ? (
+                        <span className="absolute top-2 start-2 bg-orange-100 dark:bg-orange-950/40 text-orange-700 dark:text-orange-300 text-[10px] font-bold px-2 py-0.5 rounded-full z-10 shadow-sm border border-orange-200 dark:border-orange-800/40 pointer-events-none">
+                          {t('lowStock')}
+                        </span>
+                      ) : null}
+                    </>
+                  )}
+                  {inCartQty > 0 && (
+                    <span className="absolute top-0 end-0 bg-brand text-white text-xs w-6 h-6 rounded-es-xl flex items-center justify-center font-bold z-10">
+                      {inCartQty}
+                    </span>
+                  )}
 
-                {showProductImages && (
-                  <div className="w-full shrink-0 aspect-square rounded-lg mb-3 relative overflow-hidden">
-                    {/* Always-visible background tile — no flash when image loads */}
-                    <div
-                      className="absolute inset-0 flex items-center justify-center"
-                      style={{ backgroundColor: nameToColor(product.name) }}
-                    >
-                      <span className="text-2xl font-bold text-white/80">
-                        {product.name.substring(0, 2).toUpperCase()}
-                      </span>
-                    </div>
-
-                    {/* Image overlays the tile when available */}
-                    {product.has_image && (
-                      <img
-                        src={`${api.defaults.baseURL}/products/${product.id}/image?t=${product.updated_at ? parseDbTimestamp(product.updated_at).getTime() : 0}`}
-                        alt={product.name}
-                        className="absolute inset-0 w-full h-full object-cover rounded-lg"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = 'none';
-                        }}
-                      />
-                    )}
-
-                    {product.tags && product.tags.length > 0 && (
-                      <span className="absolute bottom-1.5 end-1.5 z-10">
-                        <TagBadge tag={product.tags[0]} />
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                <h3 className="font-medium text-foreground text-sm line-clamp-2 leading-snug flex items-start gap-1.5">
-                  <DietaryBadges
-                    tags={[...(product.dietary_tags ?? []), ...(product.tags ?? [])]}
-                    className="mt-0.5"
-                  />
-                  <span className="min-w-0">{product.name}</span>
-                </h3>
-                {product.requires_kitchen === false && (
-                  <p className="text-[11px] text-muted-foreground leading-snug">
-                    {t('readyMadeNoKitchen')}
-                  </p>
-                )}
-                <div className="mt-auto pt-1 flex items-center justify-between gap-1">
-                  <p className="text-brand font-bold">{fmt(Number(product.price))}</p>
-                  <div className="flex items-center gap-1 shrink-0">
-                    {!showProductImages && product.tags && product.tags.length > 0 && (
-                      <TagBadge tag={product.tags[0]} />
-                    )}
-                    {productNeedsCustomizer(product) && (
-                      <span
-                        className="touch-target -me-2 -my-2 rounded-lg text-muted-foreground"
-                        title={t('customisable')}
-                        aria-label={t('customisable')}
+                  {showProductImages && (
+                    <div className="w-full shrink-0 aspect-square rounded-lg mb-3 relative overflow-hidden">
+                      {/* Always-visible background tile — no flash when image loads */}
+                      <div
+                        className="absolute inset-0 flex items-center justify-center"
+                        style={{ backgroundColor: nameToColor(product.name) }}
                       >
-                        <SlidersHorizontal size={16} />
-                      </span>
-                    )}
+                        <span className="text-2xl font-bold text-white/80">
+                          {product.name.substring(0, 2).toUpperCase()}
+                        </span>
+                      </div>
+
+                      {/* Image overlays the tile when available */}
+                      {product.has_image && (
+                        <img
+                          src={`${api.defaults.baseURL}/products/${product.id}/image?t=${product.updated_at ? parseDbTimestamp(product.updated_at).getTime() : 0}`}
+                          alt={product.name}
+                          className="absolute inset-0 w-full h-full object-cover rounded-lg"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                          }}
+                        />
+                      )}
+
+                      {product.tags && product.tags.length > 0 && (
+                        <span className="absolute bottom-1.5 end-1.5 z-10">
+                          <TagBadge tag={product.tags[0]} />
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  <h3 className="font-medium text-foreground text-sm line-clamp-2 leading-snug flex items-start gap-1.5">
+                    <DietaryBadges
+                      tags={[...(product.dietary_tags ?? []), ...(product.tags ?? [])]}
+                      className="mt-0.5"
+                    />
+                    <span className="min-w-0">{product.name}</span>
+                  </h3>
+                  {product.requires_kitchen === false && (
+                    <p className="text-[11px] text-muted-foreground leading-snug">
+                      {t('readyMadeNoKitchen')}
+                    </p>
+                  )}
+                  <div className="mt-auto pt-1 flex items-center justify-between gap-1">
+                    <p className="text-brand font-bold">{fmt(Number(product.price))}</p>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {!showProductImages && product.tags && product.tags.length > 0 && (
+                        <TagBadge tag={product.tags[0]} />
+                      )}
+                      {needsCustomizer && <span className="inline-block w-8 h-6" aria-hidden />}
+                    </div>
                   </div>
-                </div>
-              </button>
+                </button>
+                {needsCustomizer && (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => {
+                      if (disabled) return;
+                      const quantity = parsedSearch?.quantity ?? 1;
+                      if (!validateSelectionQuantity(product, quantity)) return;
+                      onProductClick(product, quantity);
+                    }}
+                    className="touch-target absolute bottom-1 end-1 z-10 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed"
+                    title={t('customisable')}
+                    aria-label={t('customisable')}
+                  >
+                    <SlidersHorizontal size={16} />
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>
