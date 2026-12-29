@@ -77,6 +77,8 @@ const PUBLIC_PATHS = [
   '/kds-standalone',
   '/server-standalone',
   '/customer-display',
+  '/qr-menu',
+  '/ebill',
   '/trust',
   '/auth/login',
   '/auth/register',
