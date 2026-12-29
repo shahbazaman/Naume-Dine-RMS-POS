@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import api from '@/lib/api';
 import DriveThroughPanel from './DriveThroughPanel';
+import { OrderCustomerQuickBar } from './OrderCustomerQuickBar';
 import {
   ORDER_TYPES,
   makeTypeFilter,
@@ -1126,13 +1127,12 @@ export default function CartPanel({
         )}
       </div>
 
-      {/* Cart Footer */}
       <div
         data-testid="cart-footer"
         data-tour="pos-cart-footer"
         className="px-2.5 py-1 border-t border-border dark:border-border bg-card space-y-1"
       >
-        {/* Order Notes (shown only when non-empty or toggled open) */}
+        <OrderCustomerQuickBar />
         {(cart.orderNotes.length > 0 || orderNotesExpanded) && (
           <div className="relative flex items-center">
             <StickyNote
@@ -1144,11 +1144,7 @@ export default function CartPanel({
               type="text"
               value={cart.orderNotes}
               onChange={(e) => cart.setOrderNotes(e.target.value.slice(0, 200))}
-              onBlur={() => {
-                if (!cart.orderNotes.trim()) {
-                  setOrderNotesExpanded(false);
-                }
-              }}
+              onBlur={() => !cart.orderNotes.trim() && setOrderNotesExpanded(false)}
               placeholder={t('orderNotesPlaceholder')}
               maxLength={200}
               className="w-full h-7 ps-7 pe-7 text-xs border border-border bg-muted/40 rounded-md focus:outline-none focus:ring-1 focus:ring-brand/30 focus:border-brand"

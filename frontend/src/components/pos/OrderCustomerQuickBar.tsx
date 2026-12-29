@@ -1,0 +1,182 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Check, Loader2, Phone, User, X } from 'lucide-react';
+import api from '@/lib/api';
+import { useCartStore } from '@/store/cart';
+import { useAuthStore } from '@/store/auth';
+import { normalizeOptionalPhone } from '@/lib/phone';
+import type { Customer } from '@/lib/types';
+
+/**
+ * Compact inline Customer Phone & Name bar right inside the POS order-taking cart/modal.
+ * Auto-matches existing customers by phone and lets staff attach/create a customer in one tap
+ * so receipts and WhatsApp E-Bill PDF links immediately have the customer's details.
+ */
+export function OrderCustomerQuickBar() {
+  const customer = useCartStore((s) => s.customer);
+  const setCustomer = useCartStore((s) => s.setCustomer);
+  const country = useAuthStore((s) => s.currentTenant?.country) || 'IN';
+
+  const [phone, setPhone] = useState('');
+  const [name, setName] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [matchedName, setMatchedName] = useState<string | null>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (customer) return;
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 7) return;
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      api
+        .get<{ found?: boolean; customer?: Customer | null }>('/crm/lookup', {
+          params: { phone: phone.trim(), country_code: country },
+        })
+        .then(({ data }) => {
+          if (data?.found && data.customer) {
+            setMatchedName(data.customer.name || null);
+            setName((prev) => prev || data.customer?.name || '');
+          } else {
+            setMatchedName(null);
+          }
+        })
+        .catch(() => setMatchedName(null));
+    }, 350);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [phone, country, customer]);
+
+  const handleAttach = async () => {
+    const trimmedName = name.trim();
+    const trimmedPhone = phone.trim();
+    if (!trimmedName && !trimmedPhone) return;
+    setSaving(true);
+    try {
+      if (trimmedPhone) {
+        const lookup = await api
+          .get<{ found?: boolean; customer?: Customer | null }>('/crm/lookup', {
+            params: { phone: trimmedPhone, country_code: country },
+          })
+          .catch(() => null);
+        if (lookup?.data?.found && lookup.data.customer) {
+          setCustomer(lookup.data.customer);
+          setPhone('');
+          setName('');
+          setMatchedName(null);
+          return;
+        }
+      }
+
+      const norm = normalizeOptionalPhone(trimmedPhone, country);
+      if (!norm.valid) {
+        toast.error('Enter a valid phone number');
+        return;
+      }
+
+      const finalName = trimmedName || trimmedPhone || 'Guest';
+      const { data } = await api.post<Customer>('/customers', {
+        name: finalName,
+        phone: norm.e164 ?? '',
+        country_code: norm.countryCode ?? '',
+      });
+      const created = (data as unknown as { customer?: Customer }).customer || data;
+      if (created?.id) {
+        setCustomer(created);
+        setPhone('');
+        setName('');
+        setMatchedName(null);
+        toast.success(`Customer attached: ${created.name}`);
+      }
+    } catch {
+      toast.error('Could not save customer');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (customer) {
+    return (
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/8 px-2.5 py-1.5 text-xs">
+        <div className="flex min-w-0 items-center gap-1.5 text-emerald-800 dark:text-emerald-200">
+          <User size={13} className="shrink-0" />
+          <span className="truncate font-semibold">{customer.name}</span>
+          {customer.phone && (
+            <span className="truncate text-[11px] opacity-80" dir="ltr">
+              · {customer.phone}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => setCustomer(null)}
+          aria-label="Remove customer"
+          className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <X size={13} />
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center gap-1.5">
+        <div className="relative flex-1 min-w-0">
+          <Phone
+            size={12}
+            className="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => {
+              const next = e.target.value;
+              setPhone(next);
+              if (next.replace(/\D/g, '').length < 7) setMatchedName(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void handleAttach();
+            }}
+            dir="ltr"
+            placeholder="Phone"
+            className="h-8 w-full rounded-md border border-border bg-muted/40 ps-6 pe-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand/30"
+          />
+        </div>
+        <div className="relative flex-1 min-w-0">
+          <User
+            size={12}
+            className="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void handleAttach();
+            }}
+            placeholder="Customer name"
+            className="h-8 w-full rounded-md border border-border bg-muted/40 ps-6 pe-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand/30"
+          />
+        </div>
+        <button
+          type="button"
+          disabled={saving || (!phone.trim() && !name.trim())}
+          onClick={() => void handleAttach()}
+          aria-label="Save customer"
+          className="inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-card px-2 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-40"
+        >
+          {saving ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
+        </button>
+      </div>
+      {matchedName && (
+        <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+          Found: {matchedName} — tap ✓ to attach
+        </p>
+      )}
+    </div>
+  );
+}

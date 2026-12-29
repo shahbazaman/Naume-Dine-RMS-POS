@@ -19,11 +19,13 @@ export function EbillWhatsAppActions({
 }: EbillWhatsAppActionsProps) {
   const [sending, setSending] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [manualPhone, setManualPhone] = useState('');
 
   const handleSendPdf = async () => {
     if (sending) return;
     setSending(true);
     try {
+      const targetPhone = (customerPhone || manualPhone).trim();
       const { data } = await api.post<{
         ok: boolean;
         mode?: string;
@@ -31,7 +33,7 @@ export function EbillWhatsAppActions({
         viewUrl?: string;
         downloadUrl?: string;
       }>(`/ebill/${billId}/whatsapp-pdf`, {
-        phone_e164: customerPhone || undefined,
+        phone_e164: targetPhone || undefined,
         baseUrl: window.location.origin,
       });
 
@@ -79,37 +81,49 @@ export function EbillWhatsAppActions({
   };
 
   return (
-    <div className="grid grid-cols-2 gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        size="lg"
-        disabled={sending}
-        onClick={() => void handleSendPdf()}
-        className="min-h-11 w-full rounded-xl border-emerald-500/35 bg-emerald-500/8 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300"
-      >
-        {sending ? (
-          <LoaderCircle size={15} className="me-1.5 animate-spin" />
-        ) : (
-          <FileText size={15} className="me-1.5" />
-        )}
-        WhatsApp PDF + Link
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        size="lg"
-        disabled={downloading}
-        onClick={() => void handleDownloadPdf()}
-        className="min-h-11 w-full rounded-xl text-xs font-semibold"
-      >
-        {downloading ? (
-          <LoaderCircle size={15} className="me-1.5 animate-spin" />
-        ) : (
-          <FileDown size={15} className="me-1.5" />
-        )}
-        Download PDF
-      </Button>
+    <div className="space-y-1.5">
+      {!customerPhone && (
+        <input
+          type="tel"
+          dir="ltr"
+          value={manualPhone}
+          onChange={(e) => setManualPhone(e.target.value)}
+          placeholder="Customer WhatsApp phone (optional)"
+          className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-emerald-500 focus:outline-none"
+        />
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          disabled={sending}
+          onClick={() => void handleSendPdf()}
+          className="min-h-11 w-full rounded-xl border-emerald-500/35 bg-emerald-500/8 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300"
+        >
+          {sending ? (
+            <LoaderCircle size={15} className="me-1.5 animate-spin" />
+          ) : (
+            <FileText size={15} className="me-1.5" />
+          )}
+          WhatsApp PDF + Link
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          disabled={downloading}
+          onClick={() => void handleDownloadPdf()}
+          className="min-h-11 w-full rounded-xl text-xs font-semibold"
+        >
+          {downloading ? (
+            <LoaderCircle size={15} className="me-1.5 animate-spin" />
+          ) : (
+            <FileDown size={15} className="me-1.5" />
+          )}
+          Download PDF
+        </Button>
+      </div>
     </div>
   );
 }
