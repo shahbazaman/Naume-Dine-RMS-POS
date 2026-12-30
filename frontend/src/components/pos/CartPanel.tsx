@@ -598,7 +598,7 @@ export default function CartPanel({
               data-testid="pos-order-type-tabs"
               data-tour="pos-order-types"
               data-compact={isOrderTypeCompact ? 'true' : 'false'}
-              className="flex h-7 w-full min-w-0 items-center gap-0.5 rounded-lg bg-muted dark:bg-background/60 p-0.5"
+              className="flex h-7 [@media(max-height:620px)]:h-6 w-full min-w-0 items-center gap-0.5 rounded-lg bg-muted dark:bg-background/60 p-0.5"
             >
               {visibleOrderTypes.map((type) => {
                 const Icon = orderTypeIcons[type];
@@ -658,14 +658,14 @@ export default function CartPanel({
         {!existingOrder && cart.orderType === 'dine_in' && (
           <div
             data-testid="pos-order-details-summary"
-            className="flex min-h-7 items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/50 px-2.5"
+            className="flex min-h-7 [@media(max-height:620px)]:min-h-6 items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/50 px-2.5"
           >
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Users size={13} className="shrink-0" />
               <span className="font-medium text-foreground">{t('pax')}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="inline-flex items-center rounded-full border border-border bg-card p-0.5">
+              <div className="inline-flex items-center rounded-full border border-border bg-card p-0.5 [@media(max-height:620px)]:p-0">
                 <button
                   type="button"
                   aria-label={t('decreasePax')}
@@ -721,7 +721,7 @@ export default function CartPanel({
                   setDetailsDrawerOpen(true);
                 }
               }}
-              className="flex min-h-7 cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/50 px-2.5 py-0.5 text-xs transition-colors hover:bg-muted"
+              className="flex min-h-7 [@media(max-height:620px)]:min-h-6 cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/50 px-2.5 py-0.5 text-xs transition-colors hover:bg-muted"
             >
               <div className="flex min-w-0 flex-1 items-center gap-1.5 truncate">
                 <CalendarClock size={13} className="shrink-0 text-muted-foreground" />
@@ -900,7 +900,7 @@ export default function CartPanel({
                 setDetailsDrawerOpen(true);
               }
             }}
-            className="flex min-h-7 cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/50 px-2.5 py-0.5 text-xs transition-colors hover:bg-muted"
+            className="flex min-h-7 [@media(max-height:620px)]:min-h-6 cursor-pointer items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/50 px-2.5 py-0.5 text-xs transition-colors hover:bg-muted"
           >
             <div className="flex min-w-0 flex-1 items-center gap-1.5 truncate">
               <Globe size={13} className="shrink-0 text-muted-foreground" />
@@ -1270,7 +1270,7 @@ export default function CartPanel({
               variant="outline"
               onClick={handleHold}
               data-tour="pos-hold"
-              className="shrink-0 px-3"
+              className="[@media(max-height:620px)]:h-8 shrink-0 px-3"
             >
               <Pause size={14} className="me-1 shrink-0" />
               <span className="truncate">{t('holdButton')}</span>
@@ -1286,7 +1286,7 @@ export default function CartPanel({
             <Button
               onClick={onPlaceOrder}
               disabled={submitting || cart.items.length === 0 || Boolean(scheduleErrorMessage)}
-              className={`flex-1 min-w-0 px-3 ${CHECKOUT_PRIMARY_CTA_CLASS}`}
+              className={`[@media(max-height:620px)]:h-8 flex-1 min-w-0 px-3 ${CHECKOUT_PRIMARY_CTA_CLASS}`}
               data-tour="pos-place-order"
               data-testid="pos-append-existing-order-btn"
             >
@@ -1305,7 +1305,7 @@ export default function CartPanel({
               <Button
                 type="button"
                 onClick={onOpenPaymentQueue}
-                className={`flex-1 min-w-0 px-3 ${CHECKOUT_PRIMARY_CTA_CLASS}`}
+                className={`[@media(max-height:620px)]:h-8 flex-1 min-w-0 px-3 ${CHECKOUT_PRIMARY_CTA_CLASS}`}
                 data-testid="pos-open-payment-queue-btn"
               >
                 <CreditCard className="me-2 h-4 w-4 shrink-0" />
@@ -1328,7 +1328,7 @@ export default function CartPanel({
                 <Button
                   onClick={onPlaceOrder}
                   disabled={submitting || Boolean(scheduleErrorMessage)}
-                  className={`flex-1 min-w-0 px-3 ${CHECKOUT_PRIMARY_CTA_CLASS}`}
+                  className={`[@media(max-height:620px)]:h-8 flex-1 min-w-0 px-3 ${CHECKOUT_PRIMARY_CTA_CLASS}`}
                   data-tour="pos-place-order"
                 >
                   <span className="truncate">
@@ -1352,7 +1352,7 @@ export default function CartPanel({
             <Button
               onClick={onSendToPayment}
               disabled={submitting || cart.items.length === 0 || Boolean(scheduleErrorMessage)}
-              className={`flex-1 min-w-0 px-3 ${CHECKOUT_PRIMARY_CTA_CLASS}`}
+              className={`[@media(max-height:620px)]:h-8 flex-1 min-w-0 px-3 ${CHECKOUT_PRIMARY_CTA_CLASS}`}
               data-tour="pos-place-order"
               data-testid="pos-send-to-payment-btn"
             >
@@ -1383,7 +1383,7 @@ export default function CartPanel({
               <Button
                 onClick={onPlaceOrder}
                 disabled={submitting || cart.items.length === 0 || Boolean(scheduleErrorMessage)}
-                className={`flex-1 min-w-0 px-3 ${CHECKOUT_PRIMARY_CTA_CLASS}`}
+                className={`[@media(max-height:620px)]:h-8 flex-1 min-w-0 px-3 ${CHECKOUT_PRIMARY_CTA_CLASS}`}
                 data-tour="pos-place-order"
               >
                 <span className="truncate">
@@ -1403,7 +1403,7 @@ export default function CartPanel({
             <Button
               onClick={onPlaceOrder}
               disabled={submitting || cart.items.length === 0 || Boolean(scheduleErrorMessage)}
-              className={`flex-1 min-w-0 px-3 ${CHECKOUT_PRIMARY_CTA_CLASS}`}
+              className={`[@media(max-height:620px)]:h-8 flex-1 min-w-0 px-3 ${CHECKOUT_PRIMARY_CTA_CLASS}`}
               data-tour="pos-place-order"
             >
               <span className="truncate">{submitting ? t('placing') : t('placeOrderButton')}</span>
