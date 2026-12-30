@@ -1,7 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  GripVertical,
+  Search,
+  SlidersHorizontal,
+  X,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import type { Category, Product, ProductVariant } from '@/lib/types';
 import { useCartStore } from '@/store/cart';
@@ -351,6 +359,12 @@ export default function ProductGrid({
 }: Props) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const cart = useCartStore();
+  const [reorderMode, setReorderMode] = useState(false);
+  const [categoryOrderIds, setCategoryOrderIds] = useState<string[] | null>(null);
+  const [productOrderIds, setProductOrderIds] = useState<string[] | null>(null);
+  const [dragCatId, setDragCatId] = useState<string | null>(null);
+  const [dragProdId, setDragProdId] = useState<string | null>(null);
+  const canReorder = !cartQuantitiesOverride && !disabled;
   const { showProductImages: showProductImagesSetting } = usePosSettingsStore();
   const showProductImages = showImages ?? showProductImagesSetting;
   const t = useTranslations('pos');
@@ -389,10 +403,14 @@ export default function ProductGrid({
     () => categories.filter((cat) => cat.is_active !== false && !cat.parent_id),
     [categories],
   );
-  const sortedCategories = useMemo(
-    () => sortCategories(rootCategories, categorySort),
-    [rootCategories, categorySort],
-  );
+  const sortedCategories = useMemo(() => {
+    const base = sortCategories(rootCategories, categorySort);
+    if (!categoryOrderIds) return base;
+    const rank = new Map(categoryOrderIds.map((id, idx) => [id, idx]));
+    return [...base].sort(
+      (a, b) => (rank.get(String(a.id)) ?? 99999) - (rank.get(String(b.id)) ?? 99999),
+    );
+  }, [rootCategories, categorySort, categoryOrderIds]);
   const selectedCategoryObj = selectedCategory ? categoryById.get(String(selectedCategory)) : null;
   const activeRootId = selectedCategoryObj
     ? selectedCategoryObj.parent_id && categoryById.has(String(selectedCategoryObj.parent_id))
@@ -414,9 +432,69 @@ export default function ProductGrid({
 
   const filterCategoryId = selectedCategory ? activeSubcategoryId || String(activeRootId) : null;
 
-  const sortedProducts = useMemo(() => sortProducts(products, itemSort), [products, itemSort]);
+  const sortedProducts = useMemo(() => {
+    const base = sortProducts(products, itemSort);
+    if (!productOrderIds) return base;
+    const rank = new Map(productOrderIds.map((id, idx) => [id, idx]));
+    return [...base].sort(
+      (a, b) => (rank.get(String(a.id)) ?? 99999) - (rank.get(String(b.id)) ?? 99999),
+    );
+  }, [products, itemSort, productOrderIds]);
 
   const filtered = filterProductsByCategoryAndQuery(sortedProducts, filterCategoryId, activeQuery);
+
+  const persistCategoryOrder = async (nextActiveIds: string[]) => {
+    setCategoryOrderIds(nextActiveIds);
+    const activeSet = new Set(nextActiveIds);
+    const hiddenRootIds = categories
+      .filter((cat) => !cat.parent_id && !activeSet.has(String(cat.id)))
+      .map((cat) => String(cat.id));
+    try {
+      await api.post('/categories/reorder', {
+        parent_id: null,
+        category_ids: [...nextActiveIds, ...hiddenRootIds],
+      });
+      toast.success('Category order saved', { id: 'pos-reorder-ok', duration: 1500 });
+    } catch {
+      setCategoryOrderIds(null);
+      toast.error('Could not save category order');
+    }
+  };
+
+  const moveCategory = (fromId: string, toId: string) => {
+    if (fromId === toId) return;
+    const ids = sortedCategories.map((c) => String(c.id));
+    const from = ids.indexOf(fromId);
+    const to = ids.indexOf(toId);
+    if (from < 0 || to < 0) return;
+    const next = [...ids];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    void persistCategoryOrder(next);
+  };
+
+  const persistProductOrder = async (nextFullIds: string[]) => {
+    setProductOrderIds(nextFullIds);
+    try {
+      await api.post('/products/reorder', { product_ids: nextFullIds });
+      toast.success('Item order saved', { id: 'pos-reorder-ok', duration: 1500 });
+    } catch {
+      setProductOrderIds(null);
+      toast.error('Could not save item order');
+    }
+  };
+
+  const moveProduct = (fromId: string, toId: string) => {
+    if (fromId === toId) return;
+    const allIds = sortedProducts.map((p) => String(p.id));
+    const from = allIds.indexOf(fromId);
+    const to = allIds.indexOf(toId);
+    if (from < 0 || to < 0) return;
+    const next = [...allIds];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    void persistProductOrder(next);
+  };
 
   return (
     <div
@@ -424,109 +502,191 @@ export default function ProductGrid({
       className="flex-1 flex flex-col min-w-0 h-full overflow-hidden"
     >
       <div className="shrink-0 mb-3">
-        <div className="relative mb-2">
-          <Search
-            size={16}
-            className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
-          />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => {
-              if (
-                e.nativeEvent?.isComposing ||
-                (e as { isComposing?: boolean }).isComposing ||
-                e.keyCode === 229
-              ) {
-                return;
-              }
-              const currentSearch =
-                typeof e.currentTarget?.value === 'string' ? e.currentTarget.value : search;
-              if (e.key === 'Escape' && currentSearch) {
-                e.stopPropagation?.();
-                setSearch('');
-                return;
-              }
-              if (e.key !== 'Enter' || disabled) return;
-              // Typed or pasted barcode, or multiplier search (e.g. 3*latte)
-              const trimmed = currentSearch.trim();
-              if (!trimmed) return;
-              const rawMatch = resolveScannedProduct(trimmed, products);
-              const parsedQty = rawMatch ? null : parseQuantitySearch(trimmed);
-              const targetCode = parsedQty ? parsedQty.query : trimmed;
-              if (!targetCode) return;
-              const quantityToAdd = parsedQty ? parsedQty.quantity : 1;
-              const match = rawMatch ?? resolveScannedProduct(targetCode, products);
-              if (match) {
-                if (match.scaleBarcode) {
-                  const matchedQuantity = match.quantity * quantityToAdd;
-                  if (!validateSelectionQuantity(match.product, matchedQuantity)) return;
-                  onScaledProduct(match.product, matchedQuantity);
-                } else if (match.variant) {
-                  if (!validateSelectionQuantity(match.product, quantityToAdd)) return;
-                  onScannedVariant(match.product, match.variant, quantityToAdd);
-                } else {
-                  if (!validateSelectionQuantity(match.product, quantityToAdd)) return;
-                  onProductClick(match.product, quantityToAdd);
+        <div className="mb-2 flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
+            <Search
+              size={16}
+              className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+            />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.nativeEvent?.isComposing ||
+                  (e as { isComposing?: boolean }).isComposing ||
+                  e.keyCode === 229
+                ) {
+                  return;
                 }
-                setSearch('');
-                return;
-              }
+                const currentSearch =
+                  typeof e.currentTarget?.value === 'string' ? e.currentTarget.value : search;
+                if (e.key === 'Escape' && currentSearch) {
+                  e.stopPropagation?.();
+                  setSearch('');
+                  return;
+                }
+                if (e.key !== 'Enter' || disabled) return;
+                // Typed or pasted barcode, or multiplier search (e.g. 3*latte)
+                const trimmed = currentSearch.trim();
+                if (!trimmed) return;
+                const rawMatch = resolveScannedProduct(trimmed, products);
+                const parsedQty = rawMatch ? null : parseQuantitySearch(trimmed);
+                const targetCode = parsedQty ? parsedQty.query : trimmed;
+                if (!targetCode) return;
+                const quantityToAdd = parsedQty ? parsedQty.quantity : 1;
+                const match = rawMatch ?? resolveScannedProduct(targetCode, products);
+                if (match) {
+                  if (match.scaleBarcode) {
+                    const matchedQuantity = match.quantity * quantityToAdd;
+                    if (!validateSelectionQuantity(match.product, matchedQuantity)) return;
+                    onScaledProduct(match.product, matchedQuantity);
+                  } else if (match.variant) {
+                    if (!validateSelectionQuantity(match.product, quantityToAdd)) return;
+                    onScannedVariant(match.product, match.variant, quantityToAdd);
+                  } else {
+                    if (!validateSelectionQuantity(match.product, quantityToAdd)) return;
+                    onProductClick(match.product, quantityToAdd);
+                  }
+                  setSearch('');
+                  return;
+                }
 
-              const liveFiltered =
-                currentSearch === search
-                  ? filtered
-                  : filterProductsByCategoryAndQuery(sortedProducts, filterCategoryId, targetCode);
-              const matchedProduct =
-                liveFiltered.find((p) => p.name.toLowerCase() === targetCode.toLowerCase()) ||
-                (liveFiltered.length === 1 ? liveFiltered[0] : null);
+                const liveFiltered =
+                  currentSearch === search
+                    ? filtered
+                    : filterProductsByCategoryAndQuery(
+                        sortedProducts,
+                        filterCategoryId,
+                        targetCode,
+                      );
+                const matchedProduct =
+                  liveFiltered.find((p) => p.name.toLowerCase() === targetCode.toLowerCase()) ||
+                  (liveFiltered.length === 1 ? liveFiltered[0] : null);
 
-              if (matchedProduct) {
-                if (!validateSelectionQuantity(matchedProduct, quantityToAdd)) return;
-                onProductClick(matchedProduct, quantityToAdd);
-                setSearch('');
-              }
-            }}
-            placeholder={searchPlaceholder ?? `${t('searchProducts')} [/]`}
-            data-testid="pos-product-search"
-            className="w-full ps-9 pe-9 py-2 bg-card border border-border rounded-xl focus:border-brand outline-none transition-colors text-sm"
-          />
-          {search ? (
+                if (matchedProduct) {
+                  if (!validateSelectionQuantity(matchedProduct, quantityToAdd)) return;
+                  onProductClick(matchedProduct, quantityToAdd);
+                  setSearch('');
+                }
+              }}
+              placeholder={searchPlaceholder ?? `${t('searchProducts')} [/]`}
+              data-testid="pos-product-search"
+              className="w-full ps-9 pe-9 py-2 bg-card border border-border rounded-xl focus:border-brand outline-none transition-colors text-sm"
+            />
+            {search ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  searchInputRef.current?.focus();
+                }}
+                aria-label={tCommon('clear')}
+                data-testid="pos-product-search-clear"
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              >
+                <X size={14} />
+              </button>
+            ) : (
+              <kbd className="hidden sm:inline-flex absolute end-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded border border-border bg-muted text-[10px] font-mono text-muted-foreground pointer-events-none">
+                /
+              </kbd>
+            )}
+          </div>
+          {canReorder && (sortedCategories.length > 1 || sortedProducts.length > 1) && (
             <button
               type="button"
-              onClick={() => {
-                setSearch('');
-                searchInputRef.current?.focus();
-              }}
-              aria-label={tCommon('clear')}
-              data-testid="pos-product-search-clear"
-              className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              data-testid="pos-reorder-toggle"
+              onClick={() => setReorderMode((v) => !v)}
+              title={
+                reorderMode ? 'Finish reordering' : 'Drag & drop to reorder categories & items'
+              }
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors ${
+                reorderMode
+                  ? 'border-brand bg-brand text-white'
+                  : 'border-border bg-card text-foreground hover:bg-muted'
+              }`}
             >
-              <X size={14} />
+              {reorderMode ? <Check size={14} /> : <GripVertical size={14} />}
+              <span>{reorderMode ? 'Done' : 'Reorder'}</span>
             </button>
-          ) : (
-            <kbd className="hidden sm:inline-flex absolute end-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded border border-border bg-muted text-[10px] font-mono text-muted-foreground pointer-events-none">
-              /
-            </kbd>
           )}
         </div>
-        <CategoryRow
-          className="pb-1"
-          collapse={collapseCategories}
-          categories={sortedCategories}
-          selectedCategory={activeRootId}
-          setSelectedCategory={setSelectedCategory}
-          allLabel={t('allCategories')}
-          resetKey={
-            collapseCategories
-              ? cart.customer?.id == null
-                ? null
-                : String(cart.customer.id)
-              : null
-          }
-        />
+        {reorderMode ? (
+          <div
+            data-testid="pos-category-reorder-row"
+            className="flex flex-wrap items-center gap-2 pb-1"
+          >
+            {sortedCategories.map((cat, idx) => {
+              const id = String(cat.id);
+              const isSelected = activeRootId != null && String(activeRootId) === id;
+              return (
+                <div
+                  key={id}
+                  draggable
+                  onDragStart={() => setDragCatId(id)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragCatId) moveCategory(dragCatId, id);
+                    setDragCatId(null);
+                  }}
+                  onDragEnd={() => setDragCatId(null)}
+                  className={`inline-flex items-center gap-1 rounded-lg border-2 border-dashed px-2 py-1 text-xs font-medium cursor-grab active:cursor-grabbing ${
+                    isSelected
+                      ? 'border-brand bg-brand/10 text-foreground'
+                      : 'border-brand/50 bg-card text-foreground'
+                  } ${dragCatId === id ? 'opacity-50' : ''}`}
+                >
+                  <GripVertical size={13} className="shrink-0 text-muted-foreground" />
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className="max-w-36 truncate"
+                  >
+                    {cat.name}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === 0}
+                    onClick={() => moveCategory(id, String(sortedCategories[idx - 1].id))}
+                    aria-label={`Move ${cat.name} left`}
+                    className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30"
+                  >
+                    <ArrowLeft size={12} />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={idx === sortedCategories.length - 1}
+                    onClick={() => moveCategory(id, String(sortedCategories[idx + 1].id))}
+                    aria-label={`Move ${cat.name} right`}
+                    className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30"
+                  >
+                    <ArrowRight size={12} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <CategoryRow
+            className="pb-1"
+            collapse={collapseCategories}
+            categories={sortedCategories}
+            selectedCategory={activeRootId}
+            setSelectedCategory={setSelectedCategory}
+            allLabel={t('allCategories')}
+            resetKey={
+              collapseCategories
+                ? cart.customer?.id == null
+                  ? null
+                  : String(cart.customer.id)
+                : null
+            }
+          />
+        )}
         {activeSubcategories.length > 0 && (
           <div
             data-testid="pos-subcategory-row"
@@ -564,26 +724,44 @@ export default function ProductGrid({
               : 'grid-cols-1 @[260px]:grid-cols-2 @[400px]:grid-cols-3 @[640px]:grid-cols-4 @[860px]:grid-cols-5')
           }`}
         >
-          {filtered.map((product) => {
+          {filtered.map((product, prodIdx) => {
             const inCartQty = cartQuantities.get(product.id) || 0;
             const needsCustomizer = productNeedsCustomizer(product);
             const hasInCartMatch = !cartQuantitiesOverride && needsCustomizer && inCartQty > 0;
+            const prodId = String(product.id);
 
             return (
-              <div key={product.id} className="relative flex">
+              <div
+                key={product.id}
+                draggable={reorderMode}
+                onDragStart={() => {
+                  if (reorderMode) setDragProdId(prodId);
+                }}
+                onDragOver={(e) => {
+                  if (reorderMode) e.preventDefault();
+                }}
+                onDrop={(e) => {
+                  if (!reorderMode) return;
+                  e.preventDefault();
+                  if (dragProdId) moveProduct(dragProdId, prodId);
+                  setDragProdId(null);
+                }}
+                onDragEnd={() => setDragProdId(null)}
+                className={`relative flex ${reorderMode ? 'cursor-grab active:cursor-grabbing' : ''} ${dragProdId === prodId ? 'opacity-50' : ''}`}
+              >
                 <button
                   data-testid="pos-product-card"
                   data-tour="pos-product-card"
                   type="button"
                   disabled={disabled}
                   onClick={() => {
-                    if (disabled) return;
+                    if (disabled || reorderMode) return;
                     const quantity = parsedSearch?.quantity ?? 1;
                     if (!validateSelectionQuantity(product, quantity)) return;
                     if (hasInCartMatch) {
                       for (let idx = cart.items.length - 1; idx >= 0; idx -= 1) {
                         const existing = cart.items[idx];
-                        if (existing && String(existing.product.id) === String(product.id)) {
+                        if (existing && String(existing.product.id) === prodId) {
                           cart.updateQuantity(existing.id, existing.quantity + quantity);
                           return;
                         }
@@ -591,7 +769,7 @@ export default function ProductGrid({
                     }
                     onProductClick(product, quantity);
                   }}
-                  className="flex-1 min-h-36 flex flex-col bg-card rounded-2xl p-2.5 border border-border hover:border-brand/40 active:border-brand active:bg-muted/40 hover:shadow-md transition-all text-start relative cursor-pointer overflow-hidden touch-manipulation focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 disabled:cursor-not-allowed"
+                  className={`flex-1 min-h-36 flex flex-col bg-card rounded-2xl p-2.5 border ${reorderMode ? 'border-2 border-dashed border-brand/60 cursor-grab' : 'border-border hover:border-brand/40'} active:border-brand active:bg-muted/40 hover:shadow-md transition-all text-start relative cursor-pointer overflow-hidden touch-manipulation focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 disabled:cursor-not-allowed`}
                 >
                   {!!product.track_inventory && (
                     <>
@@ -666,7 +844,30 @@ export default function ProductGrid({
                     </div>
                   </div>
                 </button>
-                {needsCustomizer && (
+                {reorderMode && (
+                  <div className="absolute top-1.5 end-1.5 z-20 flex items-center gap-1 rounded-lg border border-brand/40 bg-card/95 p-0.5 shadow-sm">
+                    <GripVertical size={13} className="text-brand" />
+                    <button
+                      type="button"
+                      disabled={prodIdx === 0}
+                      onClick={() => moveProduct(prodId, String(filtered[prodIdx - 1].id))}
+                      aria-label={`Move ${product.name} earlier`}
+                      className="rounded p-1 text-foreground hover:bg-muted disabled:opacity-30"
+                    >
+                      <ArrowLeft size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={prodIdx === filtered.length - 1}
+                      onClick={() => moveProduct(prodId, String(filtered[prodIdx + 1].id))}
+                      aria-label={`Move ${product.name} later`}
+                      className="rounded p-1 text-foreground hover:bg-muted disabled:opacity-30"
+                    >
+                      <ArrowRight size={12} />
+                    </button>
+                  </div>
+                )}
+                {!reorderMode && needsCustomizer && (
                   <button
                     type="button"
                     disabled={disabled}

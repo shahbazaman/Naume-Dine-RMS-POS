@@ -4,6 +4,7 @@ import { authRoutes } from './auth';
 import { requireAnyPermission, requirePermission } from '../services/authorization';
 import { categoryRoutes } from './categories';
 import { productRoutes } from './products';
+import { productReorderRoutes } from './product-reorder';
 import { addonGroupRoutes } from './addon-groups';
 import { orderRoutes } from './orders';
 import { orderItemRoutes } from './order-items';
@@ -135,6 +136,7 @@ export function registerRoutes(app: Express): void {
 
   // Resource routes
   app.use('/api/categories', categoryRoutes);
+  app.use('/api/products', productReorderRoutes);
   app.use('/api/products', productRoutes);
   app.use('/api/addon-groups', addonGroupRoutes);
   app.use('/api/orders', orderRoutes);

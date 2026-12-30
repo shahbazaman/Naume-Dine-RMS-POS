@@ -153,14 +153,14 @@ function ItemQuantityControl({
         <button
           type="button"
           onClick={() => stepBy(-1)}
-          className="touch-target h-7 w-7 min-h-7 min-w-7 rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
+          className="touch-target h-9 w-9 min-h-9 min-w-9 rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
           aria-label={t('remove')}
         >
-          <Minus size={13} />
+          <Minus size={16} />
         </button>
         <span
           data-testid="cart-item-qty"
-          className="min-w-6 px-1 text-center text-xs font-semibold tabular-nums text-foreground"
+          className="min-w-7 px-1 text-center text-sm font-bold tabular-nums text-foreground"
         >
           {item.quantity}
         </span>
@@ -168,10 +168,10 @@ function ItemQuantityControl({
           type="button"
           onClick={() => stepBy(1)}
           data-tour="pos-cart-plus"
-          className="touch-target h-7 w-7 min-h-7 min-w-7 rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
+          className="touch-target h-9 w-9 min-h-9 min-w-9 rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
           aria-label={t('addItems')}
         >
-          <Plus size={13} />
+          <Plus size={16} />
         </button>
       </>
     );
@@ -182,10 +182,10 @@ function ItemQuantityControl({
       <button
         type="button"
         onClick={() => stepBy(-1)}
-        className="touch-target h-7 w-7 min-h-7 min-w-7 rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
+        className="touch-target h-9 w-9 min-h-9 min-w-9 rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
         aria-label={t('remove')}
       >
-        <Minus size={13} />
+        <Minus size={16} />
       </button>
       <input
         type="number"
@@ -199,13 +199,13 @@ function ItemQuantityControl({
           if (e.key === 'Enter') commitDraft();
         }}
         aria-label={t('quantity')}
-        className="w-12 text-center text-xs font-semibold tabular-nums border-0 bg-transparent px-0.5 outline-none focus:ring-1 focus:ring-brand/30 rounded"
+        className="w-12 text-center text-sm font-bold tabular-nums border-0 bg-transparent px-0.5 outline-none focus:ring-1 focus:ring-brand/30 rounded"
       />
       <button
         type="button"
         onClick={() => stepBy(1)}
         data-tour="pos-cart-plus"
-        className="touch-target h-7 w-7 min-h-7 min-w-7 rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
+        className="touch-target h-9 w-9 min-h-9 min-w-9 rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
         aria-label={t('addItems')}
       >
         <Plus size={13} />
@@ -999,24 +999,24 @@ export default function CartPanel({
                       type="button"
                       data-testid="cart-item-remove-btn"
                       onClick={() => cart.removeItem(item.id)}
-                      className="touch-target h-7 w-7 min-h-7 min-w-7 shrink-0 rounded-md text-red-500 dark:text-red-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-300 active:bg-red-100 dark:active:bg-red-950/60"
+                      className="touch-target h-8 w-8 min-h-8 min-w-8 shrink-0 rounded-md text-red-500 dark:text-red-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40 dark:hover:text-red-300 active:bg-red-100 dark:active:bg-red-950/60"
                       aria-label={t('remove')}
                       title={t('remove')}
                     >
-                      <Trash2 size={13} />
+                      <Trash2 size={15} />
                     </button>
-                    <p className="min-w-0 flex-1 break-words text-sm font-medium leading-snug text-foreground">
+                    <p className="min-w-0 flex-1 break-words text-[15px] font-semibold leading-snug text-foreground">
                       {item.variant
                         ? `${item.product.name} (${item.variant.name})`
                         : item.product.name}
                     </p>
                     <div className="flex items-baseline gap-1.5 shrink-0">
                       {item.quantity > 1 && (
-                        <span className="text-[11px] text-muted-foreground tabular-nums">
+                        <span className="text-xs text-muted-foreground tabular-nums">
                           {fmt(effectiveUnitPrice)}
                         </span>
                       )}
-                      <span className="text-sm font-semibold tabular-nums text-foreground">
+                      <span className="text-[15px] font-bold tabular-nums text-foreground">
                         {fmt(lineTotal)}
                       </span>
                     </div>
@@ -1099,22 +1099,22 @@ export default function CartPanel({
                         <button
                           type="button"
                           onClick={() => setPriceOverrideItemId(item.id)}
-                          className="touch-target h-7 w-7 min-h-7 min-w-7 shrink-0 rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
+                          className="touch-target h-9 w-9 min-h-9 min-w-9 shrink-0 rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
                           aria-label={tOrders('overridePrice')}
                           title={tOrders('overridePrice')}
                         >
-                          <Tag size={13} />
+                          <Tag size={16} />
                         </button>
                       )}
                       {onEditItem && (
                         <button
                           type="button"
                           onClick={() => onEditItem(item)}
-                          className="touch-target h-7 w-7 min-h-7 min-w-7 shrink-0 rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
+                          className="touch-target h-9 w-9 min-h-9 min-w-9 shrink-0 rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted"
                           aria-label={tCommon('edit')}
                           title={tCommon('edit')}
                         >
-                          <SquarePen size={13} />
+                          <SquarePen size={16} />
                         </button>
                       )}
                       <div className="inline-flex items-center rounded-full border border-border bg-muted/50 p-0.5">

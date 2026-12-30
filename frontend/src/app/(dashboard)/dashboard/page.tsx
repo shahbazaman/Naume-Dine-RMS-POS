@@ -1131,7 +1131,8 @@ export default function DashboardPage() {
                   </h2>
                 </div>
                 <Link
-                  href="/orders"
+                  href="/orders/"
+                  prefetch={false}
                   className="flex items-center gap-1 text-xs text-brand hover:text-brand-hover font-medium"
                 >
                   {t('viewAll')} <ArrowRight size={12} className="rtl-flip" />
@@ -1197,7 +1198,8 @@ export default function DashboardPage() {
                   </h2>
                 </div>
                 <Link
-                  href={`/dashboard/product-sales?start=${encodeURIComponent(range.startDate)}&end=${encodeURIComponent(range.endDate)}`}
+                  href={`/dashboard/product-sales/?start=${encodeURIComponent(range.startDate)}&end=${encodeURIComponent(range.endDate)}`}
+                  prefetch={false}
                   className="flex items-center gap-1 text-xs text-brand hover:text-brand-hover font-medium"
                 >
                   {t('viewAll')} <ArrowRight size={12} className="rtl-flip" />
@@ -1245,7 +1247,8 @@ export default function DashboardPage() {
                   <h2 className="font-semibold text-foreground">{t('topStaff')}</h2>
                 </div>
                 <Link
-                  href="/staff"
+                  href="/staff/"
+                  prefetch={false}
                   className="flex items-center gap-1 text-xs text-brand hover:text-brand-hover font-medium"
                 >
                   {t('viewAll')} <ArrowRight size={12} className="rtl-flip" />
@@ -1294,7 +1297,8 @@ export default function DashboardPage() {
                   <h2 className="font-semibold text-foreground">{t('topCategories')}</h2>
                 </div>
                 <Link
-                  href="/products"
+                  href="/products/"
+                  prefetch={false}
                   className="flex items-center gap-1 text-xs text-brand hover:text-brand-hover font-medium"
                 >
                   {t('viewAll')} <ArrowRight size={12} className="rtl-flip" />

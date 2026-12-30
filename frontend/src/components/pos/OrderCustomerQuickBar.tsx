@@ -223,15 +223,8 @@ export function OrderCustomerQuickBar({
     if (phone.replace(/\D/g, '').length >= 10 && !saving) void handleAttach();
   };
 
-  const visibilityClass =
-    onOpenChange && !open ? 'hidden [@media(min-height:615px)]:block' : 'block';
-
   return (
-    <div
-      ref={containerRef}
-      data-testid="pos-customer-quick-bar"
-      className={`space-y-1 ${visibilityClass}`}
-    >
+    <div ref={containerRef} data-testid="pos-customer-quick-bar" className="space-y-1">
       <div className="flex items-center gap-1.5">
         <div className="relative flex-1 min-w-0">
           <Phone
@@ -259,7 +252,7 @@ export function OrderCustomerQuickBar({
             }}
             dir="ltr"
             placeholder="Phone"
-            className="h-8 w-full rounded-md border border-border bg-muted/40 ps-6 pe-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand/30"
+            className="h-8 [@media(max-height:620px)]:h-7 w-full rounded-md border border-border bg-muted/40 ps-6 pe-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand/30"
           />
         </div>
         <div className="relative flex-1 min-w-0">
@@ -276,7 +269,7 @@ export function OrderCustomerQuickBar({
               if (e.key === 'Enter') void handleAttach();
             }}
             placeholder="Customer name"
-            className="h-8 w-full rounded-md border border-border bg-muted/40 ps-6 pe-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand/30"
+            className="h-8 [@media(max-height:620px)]:h-7 w-full rounded-md border border-border bg-muted/40 ps-6 pe-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand/30"
           />
         </div>
         <button
@@ -284,9 +277,9 @@ export function OrderCustomerQuickBar({
           disabled={saving || (!phone.trim() && !name.trim())}
           onClick={() => void handleAttach()}
           aria-label="Save customer"
-          className="inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-border bg-card px-2 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-40"
+          className="inline-flex h-8 [@media(max-height:620px)]:h-7 shrink-0 items-center justify-center rounded-md border border-border bg-card px-2.5 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-40"
         >
-          {saving ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
+          {saving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
         </button>
         {closeBar && (
           <button

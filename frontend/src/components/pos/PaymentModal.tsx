@@ -3510,14 +3510,14 @@ export default function PaymentModal({
               {/* Unified Split section (contained internally so even 20 Equal Share rows never grow Column 2) */}
               {!justPaid && (remainingMinor > 0 || hasSplitChecksPanel) && (
                 <div
-                  className={`flex flex-col rounded-xl border border-border bg-card shadow-2xs max-lg:shrink-0 lg:flex-1 lg:overflow-hidden dark:border-white/10 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] ${
+                  className={`flex flex-col rounded-xl border border-border bg-card shadow-2xs max-lg:shrink-0 lg:flex-1 [@media(max-height:720px)]:shrink-0 [@media(max-height:720px)]:flex-none dark:border-white/10 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] ${
                     (
                       hasSplitChecksPanel
                         ? !splitSectionCollapsed
                         : showEqualShare || Boolean(equalShareNotice)
                     )
                       ? 'lg:min-h-[168px]'
-                      : 'lg:min-h-[52px]'
+                      : 'lg:min-h-[48px]'
                   }`}
                   data-testid="unified-split-card"
                 >
@@ -3566,7 +3566,7 @@ export default function PaymentModal({
                             aria-pressed={!showEqualShare}
                             data-testid="split-mode-items-tab"
                             onClick={() => setShowEqualShare(false)}
-                            className={`min-h-11 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                            className={`min-h-9 rounded-lg px-2 py-1 text-xs font-semibold transition-colors ${
                               !showEqualShare
                                 ? 'bg-brand text-white shadow-xs'
                                 : 'text-muted-foreground hover:text-foreground'
@@ -3582,7 +3582,7 @@ export default function PaymentModal({
                               setShowEqualShare(true);
                               setEqualShareNotice(null);
                             }}
-                            className={`min-h-11 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                            className={`min-h-9 rounded-lg px-2 py-1 text-xs font-semibold transition-colors ${
                               showEqualShare
                                 ? 'bg-brand text-white shadow-xs'
                                 : 'text-muted-foreground hover:text-foreground'
