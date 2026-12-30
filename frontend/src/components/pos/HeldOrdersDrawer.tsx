@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import {
   ChefHat,
@@ -16,10 +15,12 @@ import {
 } from 'lucide-react';
 import { Overlay } from '@/components/ui/overlay';
 import api from '@/lib/api';
+import { useAuthStore } from '@/store/auth';
 import { useCartStore } from '@/store/cart';
 import { useHeldDraftsStore, type HeldDraftOrder } from '@/store/held-drafts';
 import { useFormatCurrency } from '@/hooks/useFormatCurrency';
-import type { Customer, Order } from '@/lib/types';
+import PaymentModal from '@/components/pos/PaymentModal';
+import type { Bill, Customer, Order } from '@/lib/types';
 
 function formatStamp(raw: string | null | undefined): string {
   if (!raw) return '—';
@@ -35,8 +36,8 @@ function formatStamp(raw: string | null | undefined): string {
 }
 
 export function HeldOrdersDrawer() {
-  const router = useRouter();
   const fmt = useFormatCurrency();
+  const currentTenant = useAuthStore((s) => s.currentTenant);
   const drawerOpen = useHeldDraftsStore((s) => s.drawerOpen);
   const setDrawerOpen = useHeldDraftsStore((s) => s.setDrawerOpen);
   const drafts = useHeldDraftsStore((s) => s.drafts);
@@ -44,6 +45,7 @@ export function HeldOrdersDrawer() {
   const loading = useHeldDraftsStore((s) => s.loading);
   const fetchDrafts = useHeldDraftsStore((s) => s.fetchDrafts);
   const recallDraft = useHeldDraftsStore((s) => s.recallDraft);
+  const completeDraft = useHeldDraftsStore((s) => s.completeDraft);
   const deleteDraft = useHeldDraftsStore((s) => s.deleteDraft);
 
   const [query, setQuery] = useState('');
@@ -53,6 +55,11 @@ export function HeldOrdersDrawer() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [activeOrders, setActiveOrders] = useState<Order[]>([]);
   const [activeLoading, setActiveLoading] = useState(false);
+  const [paying, setPaying] = useState<{
+    bill: Bill;
+    orderId: number;
+    draftId?: string | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -79,6 +86,54 @@ export function HeldOrdersDrawer() {
     }, 150);
     return () => clearTimeout(handle);
   }, [drawerOpen, statusTab, dateFilter, query, fetchDrafts]);
+
+  const closeModal = () => {
+    setStatusTab('held');
+    setConfirmDeleteId(null);
+    setDrawerOpen(false);
+  };
+
+  const handlePayOrderDirect = async (orderId: number, draftId?: string | null) => {
+    if (useCartStore.getState().items.length > 0) {
+      toast.error('Hold, pay, or clear the current POS cart first before paying another bill');
+      return;
+    }
+    if (busyId) return;
+    const key = draftId || `order-${orderId}`;
+    setBusyId(key);
+    try {
+      const res = await api.post<{ bill?: Bill }>('/bills/generate', { order_id: orderId });
+      if (!res.data?.bill) {
+        toast.error('Could not open bill for payment');
+        return;
+      }
+      setDrawerOpen(false);
+      setPaying({ bill: res.data.bill, orderId, draftId });
+    } catch (err) {
+      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      toast.error(msg || 'Could not open payment screen');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  if (paying) {
+    return (
+      <PaymentModal
+        bill={paying.bill}
+        currency={currentTenant?.currency || 'INR'}
+        onBillUpdate={(bill) => setPaying((prev) => (prev ? { ...prev, bill } : null))}
+        onClose={() => setPaying(null)}
+        onPaid={() => {
+          const { draftId, orderId } = paying;
+          setPaying(null);
+          if (draftId) void completeDraft(draftId, orderId).catch(() => {});
+          void fetchDrafts({ status: 'held' }).catch(() => {});
+          toast.success('Payment completed');
+        }}
+      />
+    );
+  }
 
   if (!drawerOpen) return null;
 
@@ -134,7 +189,7 @@ export function HeldOrdersDrawer() {
       if (restored.deliveryNote) cart.setDeliveryNote(restored.deliveryNote);
       if (restored.onlinePlatform) cart.setOnlinePlatform(restored.onlinePlatform);
       if (restored.externalOrderId) cart.setExternalOrderId(restored.externalOrderId);
-      setDrawerOpen(false);
+      closeModal();
       toast.success(`Recalled ${restored.referenceCode}`);
     } catch (err) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
@@ -163,13 +218,13 @@ export function HeldOrdersDrawer() {
 
   return (
     <Overlay
-      onEscape={() => setDrawerOpen(false)}
+      onEscape={closeModal}
       role="dialog"
       aria-modal="true"
       aria-label="Recall Bill and POS Orders"
       className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-3 backdrop-blur-[2px]"
       onClick={(e) => {
-        if (e.target === e.currentTarget) setDrawerOpen(false);
+        if (e.target === e.currentTarget) closeModal();
       }}
     >
       <div className="flex max-h-[88dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
@@ -181,13 +236,13 @@ export function HeldOrdersDrawer() {
             <div>
               <h2 className="text-base font-bold leading-tight text-foreground">Recall Bill</h2>
               <p className="text-[11px] text-muted-foreground">
-                View and reopen held bills and active orders without leaving POS
+                View, recall to cart, or pay held and active orders right inside POS
               </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={() => setDrawerOpen(false)}
+            onClick={closeModal}
             aria-label="Close recall bill"
             className="touch-target rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
@@ -313,13 +368,11 @@ export function HeldOrdersDrawer() {
                       <td className="px-4 py-3 text-end">
                         <button
                           type="button"
-                          onClick={() => {
-                            setDrawerOpen(false);
-                            router.push('/orders/');
-                          }}
-                          className="inline-flex h-8 items-center gap-1 rounded-lg bg-brand px-3 text-xs font-semibold text-white hover:bg-brand/90"
+                          disabled={busyId === `order-${order.id}`}
+                          onClick={() => void handlePayOrderDirect(order.id)}
+                          className="inline-flex h-9 items-center gap-1 rounded-lg bg-brand px-3 text-xs font-semibold text-white hover:bg-brand/90 disabled:opacity-50"
                         >
-                          <CreditCard size={12} /> Pay / Open
+                          <CreditCard size={13} /> Pay
                         </button>
                       </td>
                     </tr>
@@ -386,7 +439,7 @@ export function HeldOrdersDrawer() {
                               type="button"
                               disabled={busyId === draft.id}
                               onClick={() => void handleDelete(draft.id)}
-                              className="h-8 rounded-lg bg-destructive px-2.5 text-xs font-semibold text-white"
+                              className="h-9 rounded-lg bg-destructive px-2.5 text-xs font-semibold text-white"
                             >
                               Delete?
                             </button>
@@ -413,17 +466,17 @@ export function HeldOrdersDrawer() {
                               <RotateCcw size={15} />
                             </button>
                           )}
-                          {isKitchen && (
+                          {isKitchen && draft.originalOrderId && (
                             <button
                               type="button"
-                              title="Pay order"
-                              onClick={() => {
-                                setDrawerOpen(false);
-                                router.push('/orders/');
-                              }}
-                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-brand px-2.5 text-xs font-semibold text-white hover:bg-brand/90"
+                              disabled={busyId === draft.id}
+                              title="Open payment directly"
+                              onClick={() =>
+                                void handlePayOrderDirect(draft.originalOrderId!, draft.id)
+                              }
+                              className="inline-flex h-9 items-center gap-1 rounded-lg bg-brand px-3 text-xs font-semibold text-white hover:bg-brand/90 disabled:opacity-50"
                             >
-                              <CreditCard size={12} /> Pay
+                              <CreditCard size={13} /> Pay
                             </button>
                           )}
                         </div>
