@@ -101,7 +101,7 @@ export function getWalletBalance(customerId: string | number | null): number {
   `)
     .get(customerId) as { total: number };
 
-  return Math.max(0, credits.total - debits.total);
+  return Math.round(Math.max(0, credits.total - debits.total) * 100) / 100;
 }
 
 export const CUSTOMER_TOP_ITEMS_LIMIT = 5;
@@ -430,8 +430,8 @@ router.get(
         bills,
         summary: {
           totalSpent: totals.total_spent,
-          totalPointsEarned: totals.total_points_earned,
-          totalPointsRedeemed: totals.total_points_redeemed,
+          totalPointsEarned: Math.round((Number(totals.total_points_earned) || 0) * 100) / 100,
+          totalPointsRedeemed: Math.round((Number(totals.total_points_redeemed) || 0) * 100) / 100,
         },
       });
     } catch (error: any) {

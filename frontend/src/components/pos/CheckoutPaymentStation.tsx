@@ -101,7 +101,7 @@ export function CheckoutPaymentStation({
     <div
       data-testid="checkout-payment-station"
       className={cn(
-        'relative flex h-full min-h-0 flex-col gap-2 [@media(max-height:660px)]:gap-1.5',
+        'relative flex min-h-0 flex-col gap-2 lg:h-full [@media(max-height:660px)]:gap-1.5',
         className,
       )}
     >

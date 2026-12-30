@@ -563,7 +563,7 @@ export default function CustomersPage() {
                       {tCustomers('totalPointsEarned')}
                     </p>
                     <p className="text-lg font-bold text-green-600">
-                      +{ledgerData.summary.totalPointsEarned}
+                      +{fmtNum(ledgerData.summary.totalPointsEarned)}
                     </p>
                   </div>
                   <div>
@@ -571,7 +571,7 @@ export default function CustomersPage() {
                       {tCustomers('totalPointsRedeemed')}
                     </p>
                     <p className="text-lg font-bold text-red-500">
-                      -{ledgerData.summary.totalPointsRedeemed}
+                      -{fmtNum(ledgerData.summary.totalPointsRedeemed)}
                     </p>
                   </div>
                   <div>
@@ -579,7 +579,7 @@ export default function CustomersPage() {
                       {tCustomers('totalBalance')}
                     </p>
                     <p className="text-lg font-bold text-foreground">
-                      {ledgerData.balance}{' '}
+                      {fmtNum(ledgerData.balance)}{' '}
                       <span className="text-xs font-normal text-muted-foreground">
                         {tCustomer('ptsSuffix')}
                       </span>

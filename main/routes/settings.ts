@@ -651,6 +651,8 @@ router.get('/loyalty', requirePermission('settings.view'), (req: Request, res: R
     res.json({
       loyalty_enabled: s.loyalty_enabled === 'true' || s.loyalty_enabled === '1',
       global_cashback_percent: parseFloat(s.global_cashback_percent || '0'),
+      loyalty_fractional_points:
+        s.loyalty_fractional_points === 'true' || s.loyalty_fractional_points === '1',
     });
   } catch (error: any) {
     res.locals.postHogError = error;
@@ -661,7 +663,7 @@ router.get('/loyalty', requirePermission('settings.view'), (req: Request, res: R
 
 router.put('/loyalty', requirePermission('settings.manage'), (req: Request, res: Response) => {
   try {
-    const { loyalty_enabled, global_cashback_percent } = req.body;
+    const { loyalty_enabled, global_cashback_percent, loyalty_fractional_points } = req.body;
 
     let finalGlobalCb: number | undefined = undefined;
     if (global_cashback_percent !== undefined) {
@@ -683,12 +685,17 @@ router.put('/loyalty', requirePermission('settings.manage'), (req: Request, res:
       upsertSettings(db, {
         loyalty_enabled,
         ...(finalGlobalCb !== undefined && { global_cashback_percent: String(finalGlobalCb) }),
+        ...(loyalty_fractional_points !== undefined && {
+          loyalty_fractional_points: loyalty_fractional_points ? 'true' : 'false',
+        }),
       }),
     );
     const s = getAllSettings(db);
     res.json({
       loyalty_enabled: s.loyalty_enabled === 'true' || s.loyalty_enabled === '1',
       global_cashback_percent: parseFloat(s.global_cashback_percent || '0'),
+      loyalty_fractional_points:
+        s.loyalty_fractional_points === 'true' || s.loyalty_fractional_points === '1',
     });
   } catch (error: any) {
     res.locals.postHogError = error;

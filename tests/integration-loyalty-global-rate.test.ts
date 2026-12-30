@@ -306,6 +306,55 @@ async function main() {
       headers: authHeader,
     });
     assertEqual(afterCount.data.count, 0, 'no candidates remain after the bulk apply');
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Scenario 6: fractional 1% accrual (small tea orders accumulate cleanly)
+    // ═══════════════════════════════════════════════════════════════════
+    console.log('\n─── Scenario 6: fractional 1% accrual ───');
+    const fracSetting = await api(baseUrl, '/api/settings/loyalty', {
+      method: 'PUT',
+      body: {
+        loyalty_enabled: true,
+        global_cashback_percent: 1,
+        loyalty_fractional_points: true,
+      },
+      headers: authHeader,
+    });
+    assertEqual(fracSetting.status, 200, 'enabled fractional 1% loyalty');
+    assertEqual(
+      fracSetting.data.loyalty_fractional_points,
+      true,
+      'API returns loyalty_fractional_points=true',
+    );
+    seedProduct(db, 'prod-tea-25', 'cat-global', 'Tea', 25, { cb_percent: null });
+    seedCustomer(db, 'cust-tea', 'Tea Customer', '3333333333');
+    for (let i = 0; i < 4; i++) {
+      const o = await api(baseUrl, '/api/orders', {
+        method: 'POST',
+        body: {
+          type: 'takeaway',
+          customer_id: 'cust-tea',
+          items: [{ product_id: 'prod-tea-25', quantity: 1 }],
+        },
+        headers: authHeader,
+      });
+      const b = await api(baseUrl, '/api/bills/generate', {
+        method: 'POST',
+        body: { order_id: o.data.order.id },
+        headers: authHeader,
+      });
+      const p = await api(baseUrl, `/api/bills/${b.data.bill.id}/payment`, {
+        method: 'POST',
+        body: { method: 'cash', amount: b.data.bill.total, customer_id: 'cust-tea' },
+        headers: authHeader,
+      });
+      assertEqual(p.status, 200, `tea order ${i + 1} paid`);
+      assertEqual(p.data.loyaltyPointsEarned, 0.25, `tea order ${i + 1} earned 0.25 pts`);
+    }
+    const teaWallet = await api(baseUrl, '/api/customers/cust-tea/wallet', {
+      headers: authHeader,
+    });
+    assertEqual(teaWallet.data.balance, 1, '4 x ₹25 orders at 1% accumulate to 1.00 point (₹1)');
   } finally {
     server.close();
     closeDatabase();

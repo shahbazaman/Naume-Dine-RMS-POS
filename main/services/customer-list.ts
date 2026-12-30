@@ -54,7 +54,7 @@ export function listCustomersWithStats(
       SELECT c.*,
         COALESCE(os.visits_count, 0) as visits_count,
         COALESCE(os.total_spent, 0) as total_spent,
-        MAX(0, COALESCE(lc.credits, 0) - COALESCE(ld.debits, 0)) as wallet_balance,
+        ROUND(MAX(0, COALESCE(lc.credits, 0) - COALESCE(ld.debits, 0)), 2) as wallet_balance,
         os.last_visit_at
       FROM customers c
       LEFT JOIN order_stats os ON os.customer_id = c.id
