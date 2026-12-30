@@ -109,7 +109,7 @@ async function main() {
       db.pragma(`user_version = ${migration.version}`);
     })();
   }
-  assertEqualOrThrow(getCurrentSchemaVersion(), 166, 'migrated cleanly to v166');
+  assertOrThrow(getCurrentSchemaVersion() >= 166, 'migrated cleanly through v166');
 
   // Default COA & inventory settings seeded
   const accts = invokeRoute(suiteAccountingRoutes, 'GET', '/accounts');

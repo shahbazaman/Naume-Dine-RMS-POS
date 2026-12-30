@@ -154,7 +154,7 @@ export function HoldOrderControls({
           ) : (
             <PauseCircle size={13} />
           )}
-          <span>Hold</span>
+          <span>Save Draft</span>
         </button>
         <button
           type="button"
