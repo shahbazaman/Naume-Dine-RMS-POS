@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   User,
   Percent,
-  Send,
   ChevronDown,
   Users,
   Minus,
@@ -33,7 +32,7 @@ import {
 import { resolveTaxComponents } from '@/lib/printer/tax-components';
 import { useCartStore } from '@/store/cart';
 import { useConfirm } from '@/hooks/use-confirm';
-import { useTranslations, useLocale, type AppConfig } from 'use-intl';
+import { useTranslations, type AppConfig } from 'use-intl';
 import { PAYMENT_METHODS, type CustomPaymentMethod } from '@/lib/payment-methods';
 import {
   renderTenderMethodRow,
@@ -68,8 +67,6 @@ import {
   getCardReferenceSlotClasses,
   getTenderRowClasses,
 } from '@/components/pos/checkout-ui';
-import { useWhatsAppReady } from '@/hooks/useWhatsAppReady';
-import { sendBillViaFlo, shareBillViaWhatsApp } from '@/lib/whatsapp-share';
 import { EbillWhatsAppActions } from '@/components/pos/EbillWhatsAppActions';
 import { useAuthStore } from '@/store/auth';
 import { tenantCan } from '@/lib/permissions';
@@ -234,26 +231,10 @@ export default function PaymentModal({
   const { confirm, ConfirmDialog, isConfirmOpen } = useConfirm();
   const t = useTranslations('pos');
   const tExpenses = useTranslations('expenses');
-  const locale = useLocale();
   const tCommon = useTranslations('common');
   const tOrders = useTranslations('orders');
   const tReceipt = useTranslations('receipt');
-  const tWhatsappSend = useTranslations('whatsapp.send');
-
-  // sendBillViaFlo (shared with OrdersPage) takes a translator callback;
-  // bridge the typed `whatsapp.send` namespace to that contract.
-  const whatsappSendT = (key: string): string =>
-    tWhatsappSend(
-      key.replace(/^whatsapp\.send\./, '') as
-        | 'success'
-        | 'failed'
-        | 'error.notConnected'
-        | 'error.notOnWhatsapp'
-        | 'error.blocked'
-        | 'error.rateLimited',
-    );
   const { currentTenant, user } = useAuthStore();
-  const isWhatsAppReady = useWhatsAppReady();
   const unitAdapter = useCurrencyUnitAdapter();
   const {
     toDisplay: toDisplayUnit,
@@ -341,7 +322,6 @@ export default function PaymentModal({
   const [paidChangeAmount, setPaidChangeAmount] = useState(0);
   const [settledBill, setSettledBill] = useState<Bill | null>(null);
   const [printingReceipt, setPrintingReceipt] = useState(false);
-  const [sendingWa, setSendingWa] = useState(false);
   const [pointsEarned, setPointsEarned] = useState(0);
   const modalRef = useRef<HTMLDivElement>(null);
   const doneButtonRef = useRef<HTMLButtonElement>(null);
@@ -2176,54 +2156,10 @@ export default function PaymentModal({
     }
   };
 
-  const tenantForShare = {
-    business_name: currentTenant?.business_name || tCommon('businessNameFallback'),
-    currency: currentTenant?.currency || '',
-    country: currentTenant?.country || '',
-  };
-
   const completionBill = (() => {
     const base = settledBill ?? bill;
     return base.order || !contextOrder ? base : { ...base, order: contextOrder };
   })();
-
-  const handleSendWhatsApp = async () => {
-    const phone = cartCustomer?.phone;
-    if (!phone) {
-      toast.error(tWhatsappSend('customerPhoneRequired'));
-      return;
-    }
-    setSendingWa(true);
-    try {
-      await sendBillViaFlo(
-        completionBill,
-        phone,
-        tenantForShare,
-        whatsappSendT,
-        { pointsEarned },
-        locale,
-      );
-    } finally {
-      setSendingWa(false);
-    }
-  };
-
-  const handleShareWhatsApp = async () => {
-    try {
-      const opened = await shareBillViaWhatsApp(
-        completionBill,
-        cartCustomer?.phone
-          ? { phone: cartCustomer.phone, country_code: cartCustomer.country_code }
-          : null,
-        tenantForShare,
-        { pointsEarned },
-        locale,
-      );
-      if (!opened) toast.error(tOrders('whatsappFailed'));
-    } catch {
-      toast.error(tOrders('whatsappFailed'));
-    }
-  };
 
   const handlePrintCompletionReceipt = async () => {
     if (printingReceipt) return;
@@ -3929,32 +3865,13 @@ export default function PaymentModal({
                   <Printer size={16} className="me-2" />
                   {tOrders('printReceiptTitle')}
                 </Button>
-                {/* Without a customer phone, wa.me opens WhatsApp's own contact picker. */}
-                {cartCustomer?.phone && isWhatsAppReady ? (
-                  <Button
-                    onClick={handleSendWhatsApp}
-                    disabled={sendingWa}
-                    className="min-h-11 w-full rounded-xl bg-emerald-600 text-white hover:bg-emerald-700"
-                    size="lg"
-                  >
-                    <Send size={16} className="me-2" />
-                    {sendingWa ? t('processingPayment') : t('sendViaWhatsApp')}
-                  </Button>
-                ) : (
-                  <Button
-                    onClick={handleShareWhatsApp}
-                    variant="outline"
-                    className="min-h-11 w-full rounded-xl border-emerald-500/35 bg-emerald-500/8 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300"
-                    size="lg"
-                  >
-                    <Send size={16} className="me-2" />
-                    {tCommon('shareViaWhatsApp')}
-                  </Button>
-                )}
                 <EbillWhatsAppActions
-                  billId={bill.id}
-                  billNumber={bill.bill_number}
+                  billId={completionBill.id}
+                  billNumber={completionBill.bill_number}
                   customerPhone={cartCustomer?.phone}
+                  customerCountryCode={cartCustomer?.country_code}
+                  customerId={effectiveCustomerId}
+                  pointsEarned={pointsEarned}
                 />
                 <Button
                   ref={doneButtonRef}

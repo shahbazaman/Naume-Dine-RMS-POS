@@ -8,6 +8,10 @@ import { asyncHandler } from '../middleware/async-handler';
 import { getJWTSecret } from '../security/jwt-secret';
 import { requirePermission } from '../services/authorization';
 import * as whatsapp from '../services/whatsapp';
+import {
+  DEFAULT_WHATSAPP_TEMPLATES,
+  renderWhatsAppTemplate,
+} from '../../shared/whatsapp-automation';
 
 export const ebillRoutes = Router();
 
@@ -389,6 +393,53 @@ ebillRoutes.get('/:billId/pdf', requirePermission('bills.read'), (req: Request, 
   res.send(pdf);
 });
 
+function buildReceiptTemplateCaption(opts: {
+  billId: number;
+  customerId?: string | number | null;
+  pointsEarned?: number;
+  urls: { viewUrl: string; pdfUrl: string; downloadUrl: string };
+  invoice: InvoicePdfData;
+}): string {
+  const { billId, customerId, pointsEarned, urls, invoice } = opts;
+  const config = whatsapp.getAutomationConfig();
+  const afterPaymentRule = config.rules.find((r) => r.trigger === 'after_payment');
+  const tpl =
+    (afterPaymentRule
+      ? config.templates.find((t) => t.id === afterPaymentRule.templateId)
+      : undefined) ??
+    config.templates.find((t) => t.id === 'receipt') ??
+    DEFAULT_WHATSAPP_TEMPLATES.find((t) => t.id === 'receipt');
+
+  const context = whatsapp.buildWhatsAppTemplateContext({
+    billId,
+    customerId: customerId ?? null,
+    pointsEarned,
+  });
+  context.ebill_link = urls.viewUrl;
+  context.ebill_pdf_link = urls.downloadUrl;
+
+  let caption = tpl ? renderWhatsAppTemplate(tpl.body, context) : '';
+  if (!caption) {
+    const currencyPrefix =
+      invoice.currencyCode.toUpperCase() === 'INR' ? '₹' : `${invoice.currencyCode} `;
+    caption = [
+      `Thank you for ordering from *${invoice.storeName}*!`,
+      '',
+      `Bill No: *${invoice.billNumber}*`,
+      `Total: *${currencyPrefix}${invoice.total.toFixed(2)}* (${invoice.paymentStatus.toUpperCase()})`,
+    ].join('\n');
+  }
+
+  // Always include working E-Bill & PDF links even if a saved template omits the placeholders.
+  const missingLinks: string[] = [];
+  if (!caption.includes(urls.viewUrl)) missingLinks.push(`View E-Bill: ${urls.viewUrl}`);
+  if (!caption.includes(urls.downloadUrl)) missingLinks.push(`Download PDF: ${urls.downloadUrl}`);
+  if (missingLinks.length > 0) {
+    caption = `${caption}\n\n${missingLinks.join('\n')}`;
+  }
+  return caption;
+}
+
 ebillRoutes.post(
   '/:billId/whatsapp-pdf',
   requirePermission('whatsapp.use'),
@@ -407,18 +458,22 @@ ebillRoutes.post(
     const token = signEbillToken(billId);
     const baseUrl = resolvePublicBaseUrl(req, req.body?.baseUrl);
     const urls = buildShareUrls(baseUrl, token);
-    const currencyPrefix =
-      invoice.currencyCode.toUpperCase() === 'INR' ? '₹' : `${invoice.currencyCode} `;
-    const caption = [
-      `Thank you for ordering from *${invoice.storeName}*!`,
-      '',
-      'Tax Invoice',
-      `Bill No: *${invoice.billNumber}*`,
-      `Total: *${currencyPrefix}${invoice.total.toFixed(2)}* (${invoice.paymentStatus.toUpperCase()})`,
-      '',
-      `View E-Bill: ${urls.viewUrl}`,
-      `Download PDF: ${urls.downloadUrl}`,
-    ].join('\n');
+    const customerId =
+      req.body?.customerId !== undefined && req.body?.customerId !== null
+        ? String(req.body.customerId)
+        : null;
+    const rawPoints = req.body?.pointsEarned;
+    const pointsEarned =
+      rawPoints !== undefined && rawPoints !== null && Number.isFinite(Number(rawPoints))
+        ? Number(rawPoints)
+        : undefined;
+    const caption = buildReceiptTemplateCaption({
+      billId,
+      customerId,
+      pointsEarned,
+      urls,
+      invoice,
+    });
 
     const rawPhone = String(req.body?.phone_e164 || invoice.customerPhone || '').trim();
     const tenantCountry = getSettingValue('country') || 'IN';
@@ -453,7 +508,7 @@ ebillRoutes.post(
       phoneE164: parsedPhone.e164,
       body: caption,
       billId,
-      customerId: null,
+      customerId,
       kind: 'bill_receipt',
       userId: userId || null,
       document: {

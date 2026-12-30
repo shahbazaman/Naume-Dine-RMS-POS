@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { X, CheckCircle2, Percent, Wallet, ChevronDown, Send, Tag, Printer } from 'lucide-react';
+import { X, CheckCircle2, Percent, Wallet, ChevronDown, Tag, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import api from '@/lib/api';
 import { useCartStore } from '@/store/cart';
@@ -9,7 +9,7 @@ import { cartLineUnitPrice, cartVariantUnitPrice } from '@/lib/cart-price';
 import { chargesForOrderType, useChargesStore } from '@/store/charges';
 import { useAuthStore } from '@/store/auth';
 import { useTaxPreview } from '@/hooks/use-tax-preview';
-import { useTranslations, useLocale, type AppConfig } from 'use-intl';
+import { useTranslations, type AppConfig } from 'use-intl';
 import type { Bill } from '@/lib/types';
 import toast from 'react-hot-toast';
 import { PAYMENT_METHODS, type CustomPaymentMethod } from '@/lib/payment-methods';
@@ -177,7 +177,6 @@ export default function PrepaidCheckoutModal({
   const t = useTranslations('pos');
   const tCommon = useTranslations('common');
   const tOrders = useTranslations('orders');
-  const locale = useLocale();
   const currencyFmt = useFormatCurrency();
   const fmtNum = useFormatNumber();
   const unitAdapter = useCurrencyUnitAdapter();
@@ -1113,26 +1112,6 @@ export default function PrepaidCheckoutModal({
 
   if (success) {
     const rc = success.customer?.phone ? success.customer : cart.customer;
-    const shareReceipt = async () => {
-      try {
-        const { shareBillViaWhatsApp } = await import('@/lib/whatsapp-share');
-        const cust = rc?.phone ? { phone: rc.phone, country_code: rc.country_code || '' } : null;
-        const opened = await shareBillViaWhatsApp(
-          success.bill,
-          cust,
-          {
-            business_name: currentTenant?.business_name || tCommon('businessNameFallback'),
-            currency: currentTenant?.currency || '',
-            country: currentTenant?.country || '',
-          },
-          { pointsEarned: success.pointsEarned },
-          locale,
-        );
-        if (!opened) toast.error(tOrders('whatsappFailed'));
-      } catch {
-        toast.error(tOrders('whatsappFailed'));
-      }
-    };
     return (
       <div
         ref={modalRef}
@@ -1188,19 +1167,13 @@ export default function PrepaidCheckoutModal({
               <Printer size={16} className="me-2" />
               {tOrders('printReceiptTitle')}
             </Button>
-            <Button
-              type="button"
-              onClick={() => void shareReceipt()}
-              variant="outline"
-              className="min-h-11 w-full rounded-xl border-emerald-500/35 bg-emerald-500/8 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300"
-            >
-              <Send size={16} className="me-2" />
-              {tCommon('shareViaWhatsApp')}
-            </Button>
             <EbillWhatsAppActions
               billId={success.bill.id}
               billNumber={success.bill.bill_number}
               customerPhone={rc?.phone}
+              customerCountryCode={rc?.country_code}
+              customerId={success.bill.customer_id ?? cart.customerId ?? null}
+              pointsEarned={success.pointsEarned}
             />
             <Button
               ref={doneButtonRef}

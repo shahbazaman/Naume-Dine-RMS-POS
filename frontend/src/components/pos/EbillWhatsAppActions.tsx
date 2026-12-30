@@ -2,7 +2,8 @@
 
 import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FileDown, FileText, LoaderCircle } from 'lucide-react';
+import { FileDown, LoaderCircle, Send } from 'lucide-react';
+import { useTranslations } from 'use-intl';
 import api from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { readDraftCustomerPhone } from '@/components/pos/OrderCustomerQuickBar';
@@ -11,26 +12,45 @@ interface EbillWhatsAppActionsProps {
   billId: number;
   billNumber?: string | null;
   customerPhone?: string | null;
+  customerCountryCode?: string | null;
+  customerId?: string | number | null;
+  pointsEarned?: number;
+}
+
+function combinePhone(phone?: string | null, countryCode?: string | null): string {
+  const p = String(phone || '').trim();
+  if (!p) return '';
+  if (p.startsWith('+')) return p;
+  const cc = String(countryCode || '').trim();
+  return cc ? `${cc}${p}` : p;
 }
 
 export function EbillWhatsAppActions({
   billId,
   billNumber,
   customerPhone,
+  customerCountryCode,
+  customerId,
+  pointsEarned,
 }: EbillWhatsAppActionsProps) {
+  const tCommon = useTranslations('common');
   const [sending, setSending] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [manualPhone, setManualPhone] = useState(() => readDraftCustomerPhone());
   const phoneInputRef = useRef<HTMLInputElement | null>(null);
+  const attachedPhone = combinePhone(customerPhone, customerCountryCode);
 
-  const handleSendPdf = async () => {
+  const handleShareWhatsApp = async () => {
     if (sending) return;
-    const targetPhone = (manualPhone || customerPhone || readDraftCustomerPhone()).trim();
+    const targetPhone = (attachedPhone || manualPhone || readDraftCustomerPhone()).trim();
     if (!targetPhone.replace(/\D/g, '')) {
       toast.error('Enter customer WhatsApp phone number to open their chat directly');
       phoneInputRef.current?.focus();
       return;
     }
+    // Open synchronously inside the click gesture so mobile browsers allow redirecting to wa.me.
+    const popup = typeof window !== 'undefined' ? window.open('', '_blank') : null;
+    if (popup) popup.opener = null;
     setSending(true);
     try {
       const { data } = await api.post<{
@@ -42,28 +62,33 @@ export function EbillWhatsAppActions({
       }>(`/ebill/${billId}/whatsapp-pdf`, {
         phone_e164: targetPhone,
         baseUrl: window.location.origin,
+        ...(customerId != null ? { customerId } : {}),
+        ...(pointsEarned !== undefined ? { pointsEarned } : {}),
       });
 
       if (data.ok && data.mode === 'sent_pdf') {
-        toast.success('E-Bill PDF & link sent via WhatsApp!');
+        if (popup && !popup.closed && typeof popup.close === 'function') popup.close();
+        toast.success('E-Bill receipt sent via WhatsApp!');
         return;
       }
 
       if (data.fallbackUrl) {
-        if (data.viewUrl) {
-          try {
-            await navigator.clipboard.writeText(data.viewUrl);
-          } catch {
-            // ignore clipboard failure
-          }
+        if (popup) {
+          popup.location.href = data.fallbackUrl;
+        } else {
+          window.open(data.fallbackUrl, '_blank', 'noopener,noreferrer');
         }
-        window.open(data.fallbackUrl, '_blank', 'noopener,noreferrer');
-        toast.success('Opened WhatsApp with E-Bill PDF & download link');
+        if (data.viewUrl) {
+          void navigator.clipboard?.writeText(data.viewUrl).catch(() => {});
+        }
+        toast.success('Opened WhatsApp with receipt & E-Bill link');
       } else {
-        toast.error('Could not prepare WhatsApp E-Bill link');
+        if (popup && !popup.closed && typeof popup.close === 'function') popup.close();
+        toast.error('Could not prepare WhatsApp receipt link');
       }
     } catch {
-      toast.error('Could not send E-Bill PDF via WhatsApp');
+      if (popup && !popup.closed && typeof popup.close === 'function') popup.close();
+      toast.error('Could not send E-Bill receipt via WhatsApp');
     } finally {
       setSending(false);
     }
@@ -88,8 +113,8 @@ export function EbillWhatsAppActions({
   };
 
   return (
-    <div className="space-y-1.5">
-      {!customerPhone && (
+    <div className="space-y-2">
+      {!attachedPhone && (
         <input
           ref={phoneInputRef}
           type="tel"
@@ -100,21 +125,21 @@ export function EbillWhatsAppActions({
           className="h-9 w-full rounded-lg border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-emerald-500 focus:outline-none"
         />
       )}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex items-center gap-2">
         <Button
           type="button"
           variant="outline"
           size="lg"
           disabled={sending}
-          onClick={() => void handleSendPdf()}
-          className="min-h-11 w-full rounded-xl border-emerald-500/35 bg-emerald-500/8 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300"
+          onClick={() => void handleShareWhatsApp()}
+          className="min-h-11 flex-1 rounded-xl border-emerald-500/35 bg-emerald-500/8 text-sm font-semibold text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-300"
         >
           {sending ? (
-            <LoaderCircle size={15} className="me-1.5 animate-spin" />
+            <LoaderCircle size={16} className="me-2 animate-spin" />
           ) : (
-            <FileText size={15} className="me-1.5" />
+            <Send size={16} className="me-2" />
           )}
-          WhatsApp PDF + Link
+          {tCommon('shareViaWhatsApp')}
         </Button>
         <Button
           type="button"
@@ -122,14 +147,16 @@ export function EbillWhatsAppActions({
           size="lg"
           disabled={downloading}
           onClick={() => void handleDownloadPdf()}
-          className="min-h-11 w-full rounded-xl text-xs font-semibold"
+          aria-label="Download PDF"
+          title="Download PDF"
+          className="min-h-11 shrink-0 rounded-xl px-3.5 text-xs font-semibold"
         >
           {downloading ? (
             <LoaderCircle size={15} className="me-1.5 animate-spin" />
           ) : (
             <FileDown size={15} className="me-1.5" />
           )}
-          Download PDF
+          PDF
         </Button>
       </div>
     </div>
