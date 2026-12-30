@@ -29,6 +29,8 @@ export function OrderCustomerQuickTrigger({ onOpen }: { onOpen: () => void }) {
  * when the cashier taps "+ Phone" on the cart footer row.
  */
 const DRAFT_PHONE_KEY = 'naume_draft_customer_phone';
+const DRAFT_NAME_KEY = 'naume_draft_customer_name';
+let inFlightAttach: Promise<Customer | null> | null = null;
 
 export function readDraftCustomerPhone(): string {
   try {
@@ -40,12 +42,78 @@ export function readDraftCustomerPhone(): string {
   }
 }
 
+export function readDraftCustomerName(): string {
+  try {
+    return typeof window !== 'undefined' ? window.sessionStorage.getItem(DRAFT_NAME_KEY) || '' : '';
+  } catch {
+    return '';
+  }
+}
+
 export function clearDraftCustomerPhone(): void {
   try {
-    if (typeof window !== 'undefined') window.sessionStorage.removeItem(DRAFT_PHONE_KEY);
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.removeItem(DRAFT_PHONE_KEY);
+      window.sessionStorage.removeItem(DRAFT_NAME_KEY);
+    }
   } catch {
     // ignore storage errors
   }
+}
+
+async function attachCustomerRecord(
+  trimmedPhone: string,
+  trimmedName: string,
+  country: string,
+): Promise<Customer | null> {
+  if (!trimmedPhone && !trimmedName) return null;
+  if (inFlightAttach) return inFlightAttach;
+  inFlightAttach = (async () => {
+    try {
+      if (trimmedPhone) {
+        const lookup = await api
+          .get<{ found?: boolean; customer?: Customer | null }>('/crm/lookup', {
+            params: { phone: trimmedPhone, country_code: country },
+          })
+          .catch(() => null);
+        if (lookup?.data?.found && lookup.data.customer?.id) {
+          useCartStore.getState().setCustomer(lookup.data.customer);
+          clearDraftCustomerPhone();
+          return lookup.data.customer;
+        }
+      }
+      const norm = normalizeOptionalPhone(trimmedPhone, country);
+      if (!norm.valid) return null;
+      const { data } = await api.post<Customer>('/customers', {
+        name: trimmedName || trimmedPhone || 'Guest',
+        phone: norm.e164 ?? '',
+        country_code: norm.countryCode ?? '',
+      });
+      const created = (data as unknown as { customer?: Customer }).customer || data;
+      if (created?.id) {
+        useCartStore.getState().setCustomer(created);
+        clearDraftCustomerPhone();
+        return created;
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      inFlightAttach = null;
+    }
+  })();
+  return inFlightAttach;
+}
+
+export async function ensureDraftCustomerAttached(): Promise<Customer | null> {
+  const existing = useCartStore.getState().customer;
+  if (existing?.id) return existing;
+  if (inFlightAttach) return inFlightAttach;
+  const draftPhone = readDraftCustomerPhone().trim();
+  const draftName = readDraftCustomerName().trim();
+  if (!draftPhone && !draftName) return null;
+  const country = useAuthStore.getState().currentTenant?.country || 'IN';
+  return attachCustomerRecord(draftPhone, draftName, country);
 }
 
 export function notifyMissingCustomer(customer: Pick<Customer, 'name' | 'phone'> | null): void {
@@ -85,7 +153,20 @@ export function withCustomerNotice(
   skip = false,
 ): () => void {
   return () => {
-    if (!skip) notifyMissingCustomer(customer);
+    if (skip) {
+      fn();
+      return;
+    }
+    const draftPhone = readDraftCustomerPhone().trim();
+    const draftName = readDraftCustomerName().trim();
+    if (!customer?.phone && (draftPhone || draftName || inFlightAttach)) {
+      void ensureDraftCustomerAttached().then((attached) => {
+        if (!attached) notifyMissingCustomer(useCartStore.getState().customer);
+        fn();
+      });
+      return;
+    }
+    notifyMissingCustomer(customer);
     fn();
   };
 }
@@ -142,49 +223,23 @@ export function OrderCustomerQuickBar({
     const trimmedName = name.trim();
     const trimmedPhone = phone.trim();
     if (!trimmedName && !trimmedPhone) return;
+    const norm = normalizeOptionalPhone(trimmedPhone, country);
+    if (trimmedPhone && !norm.valid) {
+      toast.error('Enter a valid phone number');
+      return;
+    }
     setSaving(true);
     try {
-      if (trimmedPhone) {
-        const lookup = await api
-          .get<{ found?: boolean; customer?: Customer | null }>('/crm/lookup', {
-            params: { phone: trimmedPhone, country_code: country },
-          })
-          .catch(() => null);
-        if (lookup?.data?.found && lookup.data.customer) {
-          setCustomer(lookup.data.customer);
-          clearDraftCustomerPhone();
-          setPhone('');
-          setName('');
-          setMatchedName(null);
-          closeBar?.();
-          return;
-        }
-      }
-
-      const norm = normalizeOptionalPhone(trimmedPhone, country);
-      if (!norm.valid) {
-        toast.error('Enter a valid phone number');
-        return;
-      }
-
-      const finalName = trimmedName || trimmedPhone || 'Guest';
-      const { data } = await api.post<Customer>('/customers', {
-        name: finalName,
-        phone: norm.e164 ?? '',
-        country_code: norm.countryCode ?? '',
-      });
-      const created = (data as unknown as { customer?: Customer }).customer || data;
-      if (created?.id) {
-        setCustomer(created);
-        clearDraftCustomerPhone();
+      const saved = await attachCustomerRecord(trimmedPhone, trimmedName, country);
+      if (saved?.id) {
         setPhone('');
         setName('');
         setMatchedName(null);
-        toast.success(`Customer attached: ${created.name}`);
+        toast.success(`Customer attached: ${saved.name}`);
         closeBar?.();
+      } else {
+        toast.error('Could not save customer');
       }
-    } catch {
-      toast.error('Could not save customer');
     } finally {
       setSaving(false);
     }
@@ -263,7 +318,16 @@ export function OrderCustomerQuickBar({
           <input
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              const next = e.target.value;
+              setName(next);
+              try {
+                if (next.trim()) window.sessionStorage.setItem(DRAFT_NAME_KEY, next.trim());
+                else window.sessionStorage.removeItem(DRAFT_NAME_KEY);
+              } catch {
+                // ignore
+              }
+            }}
             onBlur={handleFieldBlur}
             onKeyDown={(e) => {
               if (e.key === 'Enter') void handleAttach();

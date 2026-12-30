@@ -24,7 +24,7 @@ import api, {
   operationHeaders,
 } from '@/lib/api';
 import toast from 'react-hot-toast';
-import type { Bill, Order } from '@/lib/types';
+import type { Bill, Customer, Order } from '@/lib/types';
 import {
   SplitCheckModal,
   MIN_CHECKS as MIN_EQUAL_SHARE_PAYERS,
@@ -352,6 +352,7 @@ export default function PaymentModal({
   const [autoFilledSingleIndex, setAutoFilledSingleIndex] = useState<number | null>(null);
   const [processing, setProcessing] = useState(false);
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [loadedCustomer, setLoadedCustomer] = useState<Customer | null>(null);
   const [walletAmount, setWalletAmount] = useState(walletInputFromAttempt(pendingAttempt));
   const [customMethods, setCustomMethods] = useState<CustomPaymentMethod[]>([]);
   const managerApprovers = useManagerApprovers();
@@ -448,13 +449,22 @@ export default function PaymentModal({
   const isBillPaid = bill.payment_status === 'paid' && remainingMinor <= 0;
   const billReadOnly = billTerminal || isBillPaid;
   const orderCustomer = detailOrder?.customer ?? bill.order?.customer;
+  const fallbackCustomer =
+    effectiveCustomerId && String(loadedCustomer?.id) === String(effectiveCustomerId)
+      ? loadedCustomer
+      : null;
   const cartCustomer = effectiveCustomerId
-    ? String(orderCustomer?.id) === String(effectiveCustomerId)
+    ? String(orderCustomer?.id) === String(effectiveCustomerId) && orderCustomer?.phone
       ? orderCustomer
-      : String(selectedCustomer?.id) === String(effectiveCustomerId)
+      : String(selectedCustomer?.id) === String(effectiveCustomerId) && selectedCustomer?.phone
         ? selectedCustomer
-        : null
-    : (orderCustomer ?? selectedCustomer);
+        : (fallbackCustomer ??
+          (String(orderCustomer?.id) === String(effectiveCustomerId)
+            ? orderCustomer
+            : String(selectedCustomer?.id) === String(effectiveCustomerId)
+              ? selectedCustomer
+              : null))
+    : (orderCustomer ?? selectedCustomer ?? fallbackCustomer);
 
   // An attempt only locks the bill it was made for; another check inherits
   // nothing from it.
@@ -961,6 +971,13 @@ export default function PaymentModal({
           setWalletBalance(Number(res.data.balance) || 0);
         })
         .catch(() => setWalletBalance(0));
+      api
+        .get(`/customers/${custId}`)
+        .then((res) => {
+          const c = (res.data?.customer ?? res.data) as Customer | null;
+          if (c?.id) setLoadedCustomer(c);
+        })
+        .catch(() => {});
     }
     api
       .get('/settings/loyalty')

@@ -2506,7 +2506,7 @@ export default function POSPage() {
           : undefined;
         const orderPayload = {
           table_id: cart.tableId,
-          customer_id: cart.customerId,
+          customer_id: useCartStore.getState().customerId,
           ...orderTypeFields(cart),
           guest_count: cart.guestCount,
           special_instructions: cart.orderNotes || undefined,
@@ -2874,7 +2874,7 @@ export default function POSPage() {
       const orderPayload = {
         ...orderTypeFields(cart),
         table_id: cart.orderType === 'dine_in' ? cart.tableId : undefined,
-        customer_id: cart.customerId || undefined,
+        customer_id: useCartStore.getState().customerId || undefined,
         guest_count: cart.orderType === 'dine_in' ? cart.guestCount : undefined,
         special_instructions: cart.orderNotes || undefined,
         scheduled_for:
@@ -3280,7 +3280,7 @@ export default function POSPage() {
           '/orders',
           {
             table_id: cart.tableId,
-            customer_id: cart.customerId,
+            customer_id: useCartStore.getState().customerId,
             ...orderTypeFields(cart),
             guest_count: cart.guestCount,
             special_instructions: cart.orderNotes || undefined,
