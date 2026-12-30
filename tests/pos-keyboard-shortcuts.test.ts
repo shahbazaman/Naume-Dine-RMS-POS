@@ -480,8 +480,16 @@ try {
       useRef: (initial: unknown) => ({ current: initial }),
       useEffect: () => undefined,
       useMemo: (fn: () => unknown) => fn(),
+      useState: (initial: unknown) => [
+        typeof initial === 'function' ? (initial as () => unknown)() : initial,
+        () => undefined,
+      ],
     },
     'lucide-react': {
+      ArrowLeft: () => null,
+      ArrowRight: () => null,
+      Check: () => null,
+      GripVertical: () => null,
       Search: () => null,
       SlidersHorizontal: () => null,
       X: () => null,

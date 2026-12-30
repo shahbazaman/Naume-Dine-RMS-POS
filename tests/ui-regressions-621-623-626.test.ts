@@ -426,8 +426,8 @@ async function run() {
     );
     assert.match(
       cartMarkup,
-      /data-testid="cart-item-remove-btn"[^>]*class="[^"]*touch-target h-7 w-7 min-h-7 min-w-7 shrink-0 rounded-md text-red-500 dark:text-red-400/,
-      'rendered CartPanel delete button uses red styling and a real 28px touch target box',
+      /data-testid="cart-item-remove-btn"[^>]*class="[^"]*touch-target h-8 w-8 min-h-8 min-w-8 shrink-0 rounded-md text-red-500 dark:text-red-400/,
+      'rendered CartPanel delete button uses red styling and a real 32px touch target box',
     );
     assert.doesNotMatch(
       cartMarkup,
@@ -436,13 +436,13 @@ async function run() {
     );
     assert.match(
       cartMarkup,
-      /<div class="ms-auto flex items-center gap-1\.5 shrink-0"><button type="button" class="touch-target h-7 w-7 min-h-7 min-w-7 shrink-0 rounded-md[^"]*" aria-label="Override price"[^>]*>[\s\S]*?<button type="button" class="touch-target h-7 w-7 min-h-7 min-w-7 shrink-0 rounded-md[^"]*" aria-label="Edit"[^>]*>[\s\S]*?<div class="inline-flex items-center rounded-full border border-border bg-muted\/50 p-0\.5"><button type="button" class="touch-target h-7 w-7 min-h-7 min-w-7 rounded-full[^"]*" aria-label="Remove">[\s\S]*?<button type="button"(?: data-tour="pos-cart-plus")? class="touch-target h-7 w-7 min-h-7 min-w-7 rounded-full[^"]*" aria-label="Add Items">/,
-      'rendered CartPanel gives Override Price, Edit, and quantity stepper buttons non-overlapping 28px touch target boxes with gap-1.5 separation',
+      /<div class="ms-auto flex items-center gap-1\.5 shrink-0"><button type="button" class="touch-target h-9 w-9 min-h-9 min-w-9 shrink-0 rounded-md[^"]*" aria-label="Override price"[^>]*>[\s\S]*?<button type="button" class="touch-target h-9 w-9 min-h-9 min-w-9 shrink-0 rounded-md[^"]*" aria-label="Edit"[^>]*>[\s\S]*?<div class="inline-flex items-center rounded-full border border-border bg-muted\/50 p-0\.5"><button type="button" class="touch-target h-9 w-9 min-h-9 min-w-9 rounded-full[^"]*" aria-label="Remove">[\s\S]*?<button type="button"(?: data-tour="pos-cart-plus")? class="touch-target h-9 w-9 min-h-9 min-w-9 rounded-full[^"]*" aria-label="Add Items">/,
+      'rendered CartPanel gives Override Price, Edit, and quantity stepper buttons non-overlapping 36px touch target boxes with gap-1.5 separation',
     );
     assert.match(
       cartMarkup,
-      /<button type="button" class="touch-target h-7 w-7 min-h-7 min-w-7 rounded-full[^"]*" aria-label="Remove">[\s\S]*?<input type="number" inputMode="decimal"[^>]*aria-label="Quantity"[^>]*\/><button type="button"(?: data-tour="pos-cart-plus")? class="touch-target h-7 w-7 min-h-7 min-w-7 rounded-full[^"]*" aria-label="Add Items">/,
-      'rendered CartPanel fractional quantity stepper buttons use real 28px touch target boxes without overlapping the quantity input',
+      /<button type="button" class="touch-target h-9 w-9 min-h-9 min-w-9 rounded-full[^"]*" aria-label="Remove">[\s\S]*?<input type="number" inputMode="decimal"[^>]*aria-label="Quantity"[^>]*\/><button type="button"(?: data-tour="pos-cart-plus")? class="touch-target h-9 w-9 min-h-9 min-w-9 rounded-full[^"]*" aria-label="Add Items">/,
+      'rendered CartPanel fractional quantity stepper buttons use real 36px touch target boxes without overlapping the quantity input',
     );
     assert.match(
       cartMarkup,

@@ -655,7 +655,7 @@ export default function ProductGrid({
                     aria-label={`Move ${cat.name} left`}
                     className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30"
                   >
-                    <ArrowLeft size={12} />
+                    <ArrowLeft size={12} className="rtl-flip" />
                   </button>
                   <button
                     type="button"
@@ -664,7 +664,7 @@ export default function ProductGrid({
                     aria-label={`Move ${cat.name} right`}
                     className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-30"
                   >
-                    <ArrowRight size={12} />
+                    <ArrowRight size={12} className="rtl-flip" />
                   </button>
                 </div>
               );
@@ -854,7 +854,7 @@ export default function ProductGrid({
                       aria-label={`Move ${product.name} earlier`}
                       className="rounded p-1 text-foreground hover:bg-muted disabled:opacity-30"
                     >
-                      <ArrowLeft size={12} />
+                      <ArrowLeft size={12} className="rtl-flip" />
                     </button>
                     <button
                       type="button"
@@ -863,7 +863,7 @@ export default function ProductGrid({
                       aria-label={`Move ${product.name} later`}
                       className="rounded p-1 text-foreground hover:bg-muted disabled:opacity-30"
                     >
-                      <ArrowRight size={12} />
+                      <ArrowRight size={12} className="rtl-flip" />
                     </button>
                   </div>
                 )}

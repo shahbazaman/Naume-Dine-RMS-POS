@@ -554,7 +554,7 @@ export default function CartPanel({
           : 'pos-cart-shell w-full h-full bg-card rounded-2xl border border-border flex flex-col shadow-sm overflow-hidden'
       }
     >
-      <div className="px-2.5 py-1 border-b border-border dark:border-border space-y-1">
+      <div className="px-2.5 py-1 [@media(max-height:620px)]:py-0.5 border-b border-border dark:border-border space-y-1 [@media(max-height:620px)]:space-y-0.5">
         {existingOrder &&
           existingOrder.release_status &&
           existingOrder.release_status !== 'released' && (
@@ -1132,7 +1132,7 @@ export default function CartPanel({
       <div
         data-testid="cart-footer"
         data-tour="pos-cart-footer"
-        className="px-2.5 py-1 border-t border-border dark:border-border bg-card space-y-1"
+        className="px-2.5 py-1 [@media(max-height:620px)]:py-0.5 border-t border-border dark:border-border bg-card space-y-1 [@media(max-height:620px)]:space-y-0.5"
       >
         {(cart.orderNotes.length > 0 || orderNotesExpanded) && (
           <div className="relative flex items-center">
