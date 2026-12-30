@@ -14,6 +14,7 @@ const feedRateLimit = expressRateLimit({
   limit: 120,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 
 // Exempt from the JWT middleware by exact path; this handler is the only credential check,

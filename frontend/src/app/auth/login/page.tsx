@@ -299,8 +299,8 @@ function LoginContent() {
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
           <img
-            src="/icon-192.png?v=2"
-            alt="Naume POS"
+            src="/icon-192.png?v=3"
+            alt="Chaaya Co"
             width={88}
             height={88}
             className="mx-auto mb-3 rounded-2xl shadow-sm"

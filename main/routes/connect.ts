@@ -23,6 +23,7 @@ const limit = expressRateLimit({
   limit: 120,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 const view = [limit, requireAnyPermission('cloud.manage', 'mobile-access.manage')];
 const settingsOwner = [limit, requirePermission('cloud.manage'), requireOwner];

@@ -33,6 +33,7 @@ const manageRateLimit = expressRateLimit({
   limit: 120,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 const manage = [manageRateLimit, requirePermission('integrations.manage')];
 

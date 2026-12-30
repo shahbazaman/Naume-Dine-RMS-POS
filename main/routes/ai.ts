@@ -98,6 +98,7 @@ const limiter = expressRateLimit({
   limit: 30,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   keyGenerator: (req) => userId(req) || ipKeyGenerator(req.ip || '127.0.0.1'),
   skip: (req) => req.route?.path === '/chat' && req.body?.previewOnly === true,
 });

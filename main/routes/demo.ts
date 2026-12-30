@@ -30,12 +30,14 @@ const controlRateLimit = expressRateLimit({
   limit: 30,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 const printRateLimit = expressRateLimit({
   windowMs: 60 * 1000,
   limit: 600,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 
 /** Switching modes restarts the app, so it is only accepted from the POS computer. */

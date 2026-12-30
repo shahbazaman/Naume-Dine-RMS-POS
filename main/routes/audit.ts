@@ -32,12 +32,14 @@ const readRateLimit = expressRateLimit({
   limit: 240,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 const exportRateLimit = expressRateLimit({
   windowMs: 60 * 1000,
   limit: 10,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 
 type AuditRequest = Request & { user?: { userId?: string; role?: string } };

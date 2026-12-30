@@ -31,6 +31,7 @@ const managementLimiter = expressRateLimit({
   limit: 30,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   keyGenerator: (req) => `mcp-mgmt:${staffUserId(req) || 'unknown'}`,
 });
 

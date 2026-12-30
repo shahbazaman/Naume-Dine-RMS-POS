@@ -19,6 +19,7 @@ const limiter = expressRateLimit({
   limit: 60,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   keyGenerator: (req) =>
     String((req as Request & { user?: { userId?: string } }).user?.userId || '') ||
     ipKeyGenerator(req.ip || '127.0.0.1'),

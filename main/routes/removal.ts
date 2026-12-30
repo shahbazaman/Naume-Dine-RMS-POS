@@ -37,12 +37,14 @@ const readRateLimit = expressRateLimit({
   limit: 300,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 const writeRateLimit = expressRateLimit({
   windowMs: 60 * 1000,
   limit: 120,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 
 const MAX_REASON_LENGTH = 200;

@@ -21,6 +21,7 @@ const uploadRateLimit = expressRateLimit({
   limit: 60,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 // Terminals poll the feed every few seconds and share one address behind a proxy.
 const readRateLimit = expressRateLimit({
@@ -28,6 +29,7 @@ const readRateLimit = expressRateLimit({
   limit: 1200,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 
 function userId(req: Request): string {

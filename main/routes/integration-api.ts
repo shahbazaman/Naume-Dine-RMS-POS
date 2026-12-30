@@ -676,6 +676,7 @@ function limiter(options: Parameters<typeof expressRateLimit>[0]) {
     windowMs: 60 * 1000,
     standardHeaders: true,
     legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
     handler: (_req, _res, next) =>
       next(new IntegrationError(429, 'rate_limited', 'Too many requests')),
     ...options,

@@ -15,7 +15,13 @@ import {
 
 const router = Router();
 router.use(
-  expressRateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }),
+  expressRateLimit({
+    windowMs: 60_000,
+    limit: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
+  }),
   requirePermission('online-payments.manage'),
 );
 router.get('/', (_req, res) =>

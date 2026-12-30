@@ -37,6 +37,7 @@ const limiter = (limit: number) =>
     limit,
     standardHeaders: true,
     legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
     keyGenerator,
   });
 const readLimit = limiter(60);

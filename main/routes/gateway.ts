@@ -18,6 +18,7 @@ const limit = expressRateLimit({
   limit: 60,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 const view = [limit, requireAnyPermission('settings.view', 'settings.manage')];
 const manage = [limit, requirePermission('settings.manage')];

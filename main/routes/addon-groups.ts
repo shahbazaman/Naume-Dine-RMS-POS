@@ -38,26 +38,24 @@ function captureAddonGroupInputValidation(): void {
   }
 }
 
-const addonGroupReadRateLimit = expressRateLimit({
+const addonGroupRateLimitBase = {
   windowMs: 60 * 1000,
-  limit: 120,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   skip: (req: Request) => isAllowedPrivateIp(req.ip || req.socket.remoteAddress || ''),
-});
+};
+const addonGroupReadRateLimit = expressRateLimit({ ...addonGroupRateLimitBase, limit: 120 });
 const configuredAddonGroupWriteLimit = Number.parseInt(
   process.env.FLO_ADDON_GROUP_WRITE_RATE_LIMIT_MAX || '',
   10,
 );
 const addonGroupWriteRateLimit = expressRateLimit({
-  windowMs: 60 * 1000,
+  ...addonGroupRateLimitBase,
   limit:
     Number.isFinite(configuredAddonGroupWriteLimit) && configuredAddonGroupWriteLimit > 0
       ? configuredAddonGroupWriteLimit
       : 60,
-  standardHeaders: true,
-  legacyHeaders: false,
-  skip: (req: Request) => isAllowedPrivateIp(req.ip || req.socket.remoteAddress || ''),
 });
 
 type FieldErrors = Record<string, string[]>;

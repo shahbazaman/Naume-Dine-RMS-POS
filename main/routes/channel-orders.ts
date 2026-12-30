@@ -25,6 +25,7 @@ const limit = expressRateLimit({
   limit: 300,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
 });
 const manage = [limit, requirePermission('channel-orders.manage')];
 

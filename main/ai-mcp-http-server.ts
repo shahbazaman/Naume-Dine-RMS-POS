@@ -91,6 +91,7 @@ const mcpOuterRateLimiter = expressRateLimit({
   store: mcpOuterStore,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   keyGenerator: () => 'mcp-loopback-outer',
   handler: (_req, res) => {
     res
@@ -105,6 +106,7 @@ const mcpCallLimiter = expressRateLimit({
   store: mcpCallStore,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   keyGenerator: (req) => `mcp:${(req as RateLimitedRequest).mcpAuth?.tokenId || 'loopback'}`,
   handler: (req, res) => {
     const typedReq = req as RateLimitedRequest;
