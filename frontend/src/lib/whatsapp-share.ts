@@ -13,6 +13,10 @@ export interface WhatsAppShareOptions {
   walletBalance?: number;
   /** Business phone for WhatsApp business account */
   businessPhone?: string;
+  /** Optional public E-Bill viewer URL to embed in the message */
+  ebillViewUrl?: string;
+  /** Optional public E-Bill PDF download URL to embed in the message */
+  ebillDownloadUrl?: string;
 }
 
 interface CashCloseReportBase {
@@ -225,13 +229,15 @@ export function getWhatsAppShareUrl(
   opts: WhatsAppShareOptions = {},
   localeOverride?: string,
 ): string {
-  const { pointsEarned = 0, walletBalance, businessPhone } = opts;
+  const { pointsEarned = 0, walletBalance, businessPhone, ebillViewUrl, ebillDownloadUrl } = opts;
   const currency = tenant.currency;
   const locale = localeOverride || getCountryByCode(tenant.country)?.locale || 'en-US';
 
   // Build the message
   const lines: string[] = [];
 
+  lines.push(`Thank you for ordering from *${tenant.business_name}*!`);
+  lines.push(``);
   lines.push(`*${tenant.business_name}*`);
   lines.push(`Bill #: ${bill.bill_number}`);
   lines.push(`Date: ${formatDate(bill.order?.created_at, locale)}`);
@@ -244,9 +250,15 @@ export function getWhatsAppShareUrl(
   lines.push(``);
   lines.push(`*Total: ${formatAmount(bill.total, currency, locale)}*`);
 
+  if (ebillViewUrl || ebillDownloadUrl) {
+    lines.push(``);
+    if (ebillViewUrl) lines.push(`View E-Bill: ${ebillViewUrl}`);
+    if (ebillDownloadUrl) lines.push(`Download PDF: ${ebillDownloadUrl}`);
+  }
+
   if (pointsEarned > 0) {
     lines.push(``);
-    lines.push(`You earned ${pointsEarned} loyalty points! 🎉`);
+    lines.push(`You earned ${pointsEarned} loyalty points!`);
   }
 
   if (walletBalance !== undefined && walletBalance > 0) {
@@ -254,7 +266,7 @@ export function getWhatsAppShareUrl(
   }
 
   lines.push(``);
-  lines.push(`Thank you for your visit! 🙏`);
+  lines.push(`Thank you for your visit!`);
 
   if (businessPhone) {
     lines.push(`Contact: ${businessPhone}`);
@@ -286,25 +298,56 @@ export function getWhatsAppShareUrl(
   return `https://wa.me/?text=${encoded}`;
 }
 
-/** Opens the WhatsApp share URL externally and reports whether it opened. */
-export function shareBillViaWhatsApp(
+/** Opens the WhatsApp share URL externally and attaches public E-Bill links when available. */
+export async function shareBillViaWhatsApp(
   bill: Bill,
   customerInfo: Pick<Customer, 'phone' | 'country_code'> | null,
   tenant: Pick<Tenant, 'business_name' | 'currency' | 'country'>,
   opts: WhatsAppShareOptions = {},
   localeOverride?: string,
 ): Promise<boolean> {
-  const url = getWhatsAppShareUrl(bill, tenant, customerInfo, opts, localeOverride);
+  const isElectron = Boolean(window.electronAPI?.openWhatsAppShare);
+  const popup = isElectron ? null : window.open('', '_blank');
+  if (!isElectron) {
+    if (!popup) return false;
+    popup.opener = null;
+  }
+
+  let nextOpts: WhatsAppShareOptions = opts;
+  if (
+    !opts.ebillViewUrl &&
+    Number.isInteger(bill?.id) &&
+    Number(bill.id) > 0 &&
+    typeof window !== 'undefined' &&
+    typeof window.location?.origin === 'string' &&
+    window.location.origin.startsWith('http')
+  ) {
+    try {
+      const { data } = await api.post<{ viewUrl?: string; downloadUrl?: string }>(
+        `/ebill/${bill.id}/link`,
+        { baseUrl: window.location.origin },
+        { timeout: 4000 },
+      );
+      if (data?.viewUrl || data?.downloadUrl) {
+        nextOpts = {
+          ...opts,
+          ebillViewUrl: data.viewUrl,
+          ebillDownloadUrl: data.downloadUrl,
+        };
+      }
+    } catch {
+      // Offline or unavailable: fall back to text-only WhatsApp receipt.
+    }
+  }
+
+  const url = getWhatsAppShareUrl(bill, tenant, customerInfo, nextOpts, localeOverride);
   if (window.electronAPI?.openWhatsAppShare) {
     return window.electronAPI
       .openWhatsAppShare(url)
       .then((result) => 'success' in result && result.success === true);
   }
-  const popup = window.open('', '_blank');
-  if (!popup) return Promise.resolve(false);
-  popup.opener = null;
-  popup.location.href = url;
-  return Promise.resolve(true);
+  popup!.location.href = url;
+  return true;
 }
 
 /** Generates plain text bill summary message for clipboard copy. */
