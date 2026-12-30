@@ -1,4 +1,4 @@
-import { getDatabase } from '../../db';
+import { getDatabase, isDatabaseOpen } from '../../db';
 import { adapterFor } from './adapters';
 import { readPartnerCredentials } from './credentials';
 import { getConnection } from './connections';
@@ -148,44 +148,50 @@ async function deliver(row: Record<string, any>): Promise<void> {
 }
 
 /** Retries due pushes with backoff; entries past the attempt cap stay for diagnosis. Never throws. */
-export async function processPartnerPushQueue(db: Db = getDatabase()): Promise<number> {
+export async function processPartnerPushQueue(db?: Db): Promise<number> {
+  if (!db && !isDatabaseOpen()) return 0;
   let delivered = 0;
   try {
-    const due = db
+    const activeDb = db ?? getDatabase();
+    const due = activeDb
       .prepare(
         'SELECT * FROM partner_push_queue WHERE attempts < ? AND next_attempt_at <= ? ORDER BY id LIMIT 50',
       )
       .all(MAX_PUSH_ATTEMPTS, Date.now()) as (QueueRow & { attempts: number })[];
     for (const row of due) {
       const dispatch = queuedDispatch(row);
-      if (dispatch && dropStaleDispatch(db, row, dispatch)) continue;
-      if (!getConnection(db, row.provider)?.enabled) {
-        db.prepare('DELETE FROM partner_push_queue WHERE id = ?').run(row.id);
+      if (dispatch && dropStaleDispatch(activeDb, row, dispatch)) continue;
+      if (!getConnection(activeDb, row.provider)?.enabled) {
+        activeDb.prepare('DELETE FROM partner_push_queue WHERE id = ?').run(row.id);
         continue;
       }
       try {
         await deliver(row);
-        db.prepare('DELETE FROM partner_push_queue WHERE id = ?').run(row.id);
-        const pending = db
+        activeDb.prepare('DELETE FROM partner_push_queue WHERE id = ?').run(row.id);
+        const pending = activeDb
           .prepare('SELECT 1 FROM partner_push_queue WHERE provider = ? LIMIT 1')
           .get(row.provider);
         if (!pending)
-          db.prepare('UPDATE partner_connections SET last_error = NULL WHERE provider = ?').run(
-            row.provider,
-          );
+          activeDb
+            .prepare('UPDATE partner_connections SET last_error = NULL WHERE provider = ?')
+            .run(row.provider);
         delivered++;
       } catch (error) {
         const attempts = row.attempts + 1;
         const text = message(error, 'Partner push failed');
-        db.prepare(
-          'UPDATE partner_push_queue SET attempts = ?, next_attempt_at = ?, last_error = ? WHERE id = ?',
-        ).run(attempts, Date.now() + backoffMs(attempts), text, row.id);
-        db.prepare('UPDATE partner_connections SET last_error = ? WHERE provider = ?').run(
-          attempts >= MAX_PUSH_ATTEMPTS ? `Gave up after ${attempts} attempts: ${text}` : text,
-          row.provider,
-        );
+        activeDb
+          .prepare(
+            'UPDATE partner_push_queue SET attempts = ?, next_attempt_at = ?, last_error = ? WHERE id = ?',
+          )
+          .run(attempts, Date.now() + backoffMs(attempts), text, row.id);
+        activeDb
+          .prepare('UPDATE partner_connections SET last_error = ? WHERE provider = ?')
+          .run(
+            attempts >= MAX_PUSH_ATTEMPTS ? `Gave up after ${attempts} attempts: ${text}` : text,
+            row.provider,
+          );
         if (dispatch && attempts >= MAX_PUSH_ATTEMPTS)
-          failUnconfirmedJob(db, dispatch.jobId, `no answer after ${attempts} attempts`);
+          failUnconfirmedJob(activeDb, dispatch.jobId, `no answer after ${attempts} attempts`);
       }
     }
   } catch (error) {
@@ -244,7 +250,10 @@ let timer: NodeJS.Timeout | null = null;
 
 export function startPartnerPushRetry(): () => void {
   if (!timer) {
-    timer = setInterval(() => void processPartnerPushQueue(), TICK_MS);
+    timer = setInterval(() => {
+      if (!isDatabaseOpen()) return;
+      void processPartnerPushQueue();
+    }, TICK_MS);
     timer.unref?.();
   }
   return () => {

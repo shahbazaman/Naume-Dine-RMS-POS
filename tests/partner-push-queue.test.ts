@@ -162,6 +162,11 @@ async function main() {
   stop();
   adapter.pushAvailability = original;
   closeDatabase();
+  assertEqualOrThrow(
+    await queue.processPartnerPushQueue(),
+    0,
+    'closed database is a no-op without throwing',
+  );
   fs.rmSync(testDir, { recursive: true, force: true });
   console.log('partner push queue checks passed');
 }
