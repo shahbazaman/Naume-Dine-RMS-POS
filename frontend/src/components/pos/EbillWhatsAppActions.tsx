@@ -20,7 +20,7 @@ export function EbillWhatsAppActions({
 }: EbillWhatsAppActionsProps) {
   const [sending, setSending] = useState(false);
   const [downloading, setDownloading] = useState(false);
-  const [manualPhone, setManualPhone] = useState('');
+  const [manualPhone, setManualPhone] = useState(() => readDraftCustomerPhone());
   const phoneInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleSendPdf = async () => {

@@ -55,8 +55,8 @@ import {
   type DiscountType,
 } from '@/lib/discount-settings';
 import { ApproverSelect } from '@/components/ApproverSelect';
+import { EbillWhatsAppActions } from '@/components/pos/EbillWhatsAppActions';
 import { useManagerApprovers } from '@/hooks/useManagerApprovers';
-
 interface LoyaltySettings {
   loyalty_enabled: boolean;
 }
@@ -1112,14 +1112,14 @@ export default function PrepaidCheckoutModal({
   };
 
   if (success) {
+    const rc = success.customer?.phone ? success.customer : cart.customer;
     const shareReceipt = async () => {
       try {
         const { shareBillViaWhatsApp } = await import('@/lib/whatsapp-share');
+        const cust = rc?.phone ? { phone: rc.phone, country_code: rc.country_code || '' } : null;
         const opened = await shareBillViaWhatsApp(
           success.bill,
-          success.customer?.phone
-            ? { phone: success.customer.phone, country_code: success.customer.country_code || '' }
-            : null,
+          cust,
           {
             business_name: currentTenant?.business_name || tCommon('businessNameFallback'),
             currency: currentTenant?.currency || '',
@@ -1197,6 +1197,11 @@ export default function PrepaidCheckoutModal({
               <Send size={16} className="me-2" />
               {tCommon('shareViaWhatsApp')}
             </Button>
+            <EbillWhatsAppActions
+              billId={success.bill.id}
+              billNumber={success.bill.bill_number}
+              customerPhone={rc?.phone}
+            />
             <Button
               ref={doneButtonRef}
               type="button"
