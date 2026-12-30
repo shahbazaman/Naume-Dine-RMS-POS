@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { ChefHat, FolderOpen, LoaderCircle, PauseCircle, Printer, RotateCcw } from 'lucide-react';
+import { ChefHat, FolderOpen, LoaderCircle, Printer, RotateCcw } from 'lucide-react';
 import api from '@/lib/api';
 import { printDraftCart } from '@/lib/print-draft';
 import { useAuthStore } from '@/store/auth';
@@ -23,7 +23,7 @@ export function HoldOrderControls({
   total,
   disabled = false,
 }: HoldOrderControlsProps) {
-  const [busy, setBusy] = useState<'draft' | 'kot' | null>(null);
+  const [busy, setBusy] = useState<'kot' | null>(null);
   const currentTenant = useAuthStore((s) => s.currentTenant);
   const itemCount = useCartStore((s) => s.items.length);
   const heldCount = useHeldDraftsStore((s) => s.counts.held);
@@ -68,21 +68,6 @@ export function HoldOrderControls({
       taxAmount,
       total,
     };
-  };
-
-  const handleDraftHold = async () => {
-    if (busy || itemCount === 0) return;
-    setBusy('draft');
-    try {
-      const saved = await saveDraft(buildPayload());
-      useCartStore.getState().clearCart();
-      useHeldDraftsStore.getState().clearActiveDraft();
-      toast.success(`Order held (${saved.referenceCode})`);
-    } catch {
-      toast.error('Could not hold order');
-    } finally {
-      setBusy(null);
-    }
   };
 
   const handlePrintDraft = () => {
@@ -165,19 +150,19 @@ export function HoldOrderControls({
           )}
         </div>
       )}
-      <div className="mb-1.5 grid grid-cols-4 gap-1 [@media(max-height:620px)]:hidden">
+      <div className="mb-1.5 grid grid-cols-3 gap-1.5 [@media(max-height:620px)]:hidden">
         <button
           type="button"
           disabled={disabled || busy !== null || itemCount === 0}
           onClick={() => void handleKitchenHold()}
           data-testid="pos-hold-kot-btn"
           title="Send to kitchen and hold payment"
-          className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-1.5 text-[11px] font-semibold text-amber-800 transition-colors hover:bg-amber-500/20 disabled:opacity-50 dark:text-amber-300"
+          className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-500/20 disabled:opacity-50 dark:text-amber-300"
         >
           {busy === 'kot' ? (
-            <LoaderCircle size={12} className="animate-spin" />
+            <LoaderCircle size={13} className="animate-spin" />
           ) : (
-            <ChefHat size={12} />
+            <ChefHat size={13} />
           )}
           <span className="truncate">Hold Bill</span>
         </button>
@@ -187,33 +172,18 @@ export function HoldOrderControls({
           onClick={handlePrintDraft}
           data-testid="pos-print-draft-btn"
           title="Print draft bill without payment"
-          className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-border bg-card px-1.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+          className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-border bg-card px-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
         >
-          <Printer size={12} />
+          <Printer size={13} />
           <span className="truncate">Print Draft</span>
-        </button>
-        <button
-          type="button"
-          disabled={disabled || busy !== null || itemCount === 0}
-          onClick={() => void handleDraftHold()}
-          data-testid="pos-hold-draft-btn"
-          title="Save draft without sending to kitchen"
-          className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-border bg-card px-1.5 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
-        >
-          {busy === 'draft' ? (
-            <LoaderCircle size={12} className="animate-spin" />
-          ) : (
-            <PauseCircle size={12} />
-          )}
-          <span className="truncate">Draft</span>
         </button>
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
           data-testid="pos-open-held-orders-btn"
-          className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-brand/35 bg-brand/8 px-1.5 text-[11px] font-semibold text-brand transition-colors hover:bg-brand/15"
+          className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-brand/35 bg-brand/8 px-2 text-xs font-semibold text-brand transition-colors hover:bg-brand/15"
         >
-          <FolderOpen size={12} />
+          <FolderOpen size={13} />
           <span className="truncate">Held ({heldCount})</span>
         </button>
       </div>
