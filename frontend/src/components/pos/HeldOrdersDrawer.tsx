@@ -394,22 +394,23 @@ export function HeldOrdersDrawer() {
                             <button
                               type="button"
                               aria-label={`Delete ${draft.referenceCode}`}
+                              title="Delete held bill"
                               onClick={() => setConfirmDeleteId(draft.id)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
                             >
-                              <Trash2 size={14} />
+                              <Trash2 size={15} />
                             </button>
                           )}
                           {draft.status === 'held' && (
                             <button
                               type="button"
                               disabled={busyId === draft.id}
-                              title="Recall bill"
+                              title="Reuse / Recall bill to cart"
                               aria-label={`Recall ${draft.referenceCode}`}
                               onClick={() => void handleRecall(draft)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand/35 bg-brand/10 text-brand hover:bg-brand/20"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-brand/35 bg-brand/10 text-brand hover:bg-brand/20"
                             >
-                              <RotateCcw size={14} />
+                              <RotateCcw size={15} />
                             </button>
                           )}
                           {isKitchen && (

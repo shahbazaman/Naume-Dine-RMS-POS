@@ -141,7 +141,7 @@ export function HoldOrderControls({
           )}
         </div>
       )}
-      <div className="mb-1.5 grid grid-cols-3 gap-1.5 [@media(max-height:620px)]:hidden">
+      <div className="mb-1 grid grid-cols-3 gap-1.5">
         <button
           type="button"
           disabled={disabled || busy !== null || itemCount === 0}
@@ -184,7 +184,7 @@ export function HoldOrderControls({
         type="button"
         onClick={() => setDrawerOpen(true)}
         data-testid="pos-floating-held-bills-btn"
-        className="fixed bottom-14 end-[420px] z-20 hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-bold text-white shadow-lg transition-transform hover:scale-[1.03] hover:bg-brand/95 xl:inline-flex"
+        className="fixed bottom-12 end-[390px] z-20 hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-bold text-white shadow-lg transition-transform hover:scale-[1.03] hover:bg-brand/95 lg:inline-flex"
       >
         <FolderOpen size={14} />
         <span>Held Bills ({heldCount})</span>
