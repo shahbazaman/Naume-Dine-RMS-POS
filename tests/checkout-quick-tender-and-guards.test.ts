@@ -4299,121 +4299,121 @@ async function testPaidBillCtaDisabledAndTableCheckoutHeaderStatus() {
     }
   });
 
-  // 11d: Completion WhatsApp actions pass settledBill (with post-settlement fields and hydrated order)
-  for (const waReady of [false, true]) {
-    await withAliases(async () => {
-      const harness = createStatefulHarness();
-      try {
-        const sentBills: any[] = [];
-        const sharedBills: any[] = [];
-        const splitPropBill = {
-          ...makeBill('bill-wa-settled', 20),
-          order: undefined,
-        };
-        const hydratedOrder = {
-          ...makeBill('bill-wa-settled', 20).order,
-          customer: { id: 9, name: 'Ada', phone: '5551234', country_code: '+1' },
-        };
-        const settledServerBill = {
-          ...splitPropBill,
-          payment_status: 'paid',
-          paid_amount: 20,
-          balance: 0,
-        };
+  // 11d: Completion WhatsApp action renders unified EbillWhatsAppActions with settledBill details
+  await withAliases(async () => {
+    const harness = createStatefulHarness();
+    try {
+      const capturedWaProps: any[] = [];
+      const splitPropBill = {
+        ...makeBill('bill-wa-settled', 20),
+        bill_number: 'INV-PROP',
+        order: undefined,
+      };
+      const hydratedOrder = {
+        ...makeBill('bill-wa-settled', 20).order,
+        customer: { id: 9, name: 'Ada', phone: '5551234', country_code: '+1' },
+      };
+      const settledServerBill = {
+        ...splitPropBill,
+        bill_number: 'INV-SETTLED',
+        payment_status: 'paid',
+        paid_amount: 20,
+        balance: 0,
+      };
 
-        installCheckoutComponentMocks(harness, {
-          apiGet: async (url: string) => {
-            if (String(url).includes('/bills/bill-wa-settled')) {
-              return { data: { bill: { ...splitPropBill, order: hydratedOrder } } };
-            }
-            if (String(url).includes('loyalty/settings'))
-              return { data: { loyalty_enabled: false } };
-            if (String(url).includes('payment-methods')) return { data: { methods: [] } };
-            if (String(url).includes('settings/split_checks_enabled'))
-              return { data: { setting: { value: 'false' } } };
-            if (String(url).includes('settings/discount'))
-              return { data: { discount_mode: 'both', discount_requires_approval: false } };
-            return { data: {} };
-          },
-          apiPost: async (url: string) => {
-            if (String(url).endsWith('/payments')) {
-              return { data: { bill: settledServerBill, loyaltyPointsEarned: 0 } };
-            }
-            return { data: {} };
-          },
-        });
-        const baseLoad = Module._load;
-        Module._load = function (request: string, parent: any, isMain: boolean) {
-          if (request === '@/hooks/useWhatsAppReady') {
-            return { useWhatsAppReady: () => waReady };
+      installCheckoutComponentMocks(harness, {
+        apiGet: async (url: string) => {
+          if (String(url).includes('/bills/bill-wa-settled')) {
+            return { data: { bill: { ...splitPropBill, order: hydratedOrder } } };
           }
-          if (request === '@/lib/whatsapp-share') {
-            return {
-              sendBillViaFlo: async (passedBill: any) => {
-                sentBills.push(passedBill);
-              },
-              shareBillViaWhatsApp: async (passedBill: any) => {
-                sharedBills.push(passedBill);
-                return true;
-              },
-            };
+          if (String(url).includes('loyalty/settings')) return { data: { loyalty_enabled: false } };
+          if (String(url).includes('payment-methods')) return { data: { methods: [] } };
+          if (String(url).includes('settings/split_checks_enabled'))
+            return { data: { setting: { value: 'false' } } };
+          if (String(url).includes('settings/discount'))
+            return { data: { discount_mode: 'both', discount_requires_approval: false } };
+          return { data: {} };
+        },
+        apiPost: async (url: string) => {
+          if (String(url).endsWith('/payments')) {
+            return { data: { bill: settledServerBill, loyaltyPointsEarned: 2 } };
           }
-          return baseLoad.call(this, request, parent, isMain);
-        };
+          return { data: {} };
+        },
+      });
+      const baseLoad = Module._load;
+      Module._load = function (request: string, parent: any, isMain: boolean) {
+        if (request === '@/components/pos/EbillWhatsAppActions') {
+          return {
+            EbillWhatsAppActions: (props: any) => {
+              capturedWaProps.push(props);
+              return React.createElement(
+                'button',
+                { type: 'button', 'data-testid': 'unified-wa-btn' },
+                'shareViaWhatsApp',
+              );
+            },
+          };
+        }
+        return baseLoad.call(this, request, parent, isMain);
+      };
 
-        const pmPath = path.resolve(ROOT, 'frontend/src/components/pos/PaymentModal.tsx');
-        delete require.cache[pmPath];
-        const PaymentModal = require(pmPath).default;
+      const pmPath = path.resolve(ROOT, 'frontend/src/components/pos/PaymentModal.tsx');
+      delete require.cache[pmPath];
+      const PaymentModal = require(pmPath).default;
 
-        const props = {
-          bill: splitPropBill,
-          currency: 'USD',
-          onClose: () => {},
-          onPaid: () => {},
-        };
-        harness.renderAndSettle(PaymentModal, props);
-        await flushMicrotasks();
-        let tree = harness.renderAndSettle(PaymentModal, props);
+      const props = {
+        bill: splitPropBill,
+        currency: 'USD',
+        onClose: () => {},
+        onPaid: () => {},
+      };
+      harness.renderAndSettle(PaymentModal, props);
+      await flushMicrotasks();
+      let tree = harness.renderAndSettle(PaymentModal, props);
 
-        const cashBtn = collectElements(
-          tree,
-          (el) => el.type === 'button' && el.props?.title === 'methodCash',
-        )[0];
-        cashBtn.props.onClick();
-        tree = harness.renderAndSettle(PaymentModal, props);
+      const cashBtn = collectElements(
+        tree,
+        (el) => el.type === 'button' && el.props?.title === 'methodCash',
+      )[0];
+      cashBtn.props.onClick();
+      tree = harness.renderAndSettle(PaymentModal, props);
 
-        const payCta = collectElements(
-          tree,
-          (el) => typeof el.props?.onClick === 'function' && el.props?.size === 'lg',
-        ).pop();
-        await payCta.props.onClick();
-        tree = harness.renderAndSettle(PaymentModal, props);
+      const payCta = collectElements(
+        tree,
+        (el) => typeof el.props?.onClick === 'function' && el.props?.size === 'lg',
+      ).pop();
+      await payCta.props.onClick();
+      tree = harness.renderAndSettle(PaymentModal, props);
 
-        const waBtn = collectElements(
-          tree,
-          (el) =>
-            typeof el.props?.onClick === 'function' &&
-            renderToStaticMarkup(el).includes(waReady ? 'sendViaWhatsApp' : 'shareViaWhatsApp'),
-        )[0];
-        assert.ok(waBtn, `WhatsApp completion button rendered (waReady=${waReady})`);
-        await waBtn.props.onClick();
-
-        const passed = waReady ? sentBills[0] : sharedBills[0];
-        assert.ok(passed, `WhatsApp handler invoked with bill (waReady=${waReady})`);
-        assert.equal(
-          passed.payment_status,
-          'paid',
-          `WhatsApp handler receives settled payment_status='paid' (waReady=${waReady})`,
-        );
-        assert.ok(
-          Array.isArray(passed.order?.items) && passed.order.items.length > 0,
-          `WhatsApp handler receives hydrated order items (waReady=${waReady})`,
-        );
-      } finally {
-        harness.cleanupAll();
-      }
-    });
-  }
+      const waEls = collectElements(
+        tree,
+        (el) =>
+          (typeof el.type === 'function' && el.props?.billId === 'bill-wa-settled') ||
+          (el.type === 'button' &&
+            (renderToStaticMarkup(el).includes('shareViaWhatsApp') ||
+              renderToStaticMarkup(el).includes('sendViaWhatsApp'))),
+      );
+      assert.equal(waEls.length, 1, 'Completion screen renders exactly one WhatsApp action');
+      const waProps = waEls[0].props;
+      assert.equal(waProps.billId, 'bill-wa-settled', 'Passes settled billId');
+      assert.equal(waProps.billNumber, 'INV-SETTLED', 'Passes settled billNumber');
+      assert.equal(waProps.pointsEarned, 2, 'Passes earned loyalty points');
+      assert.equal(
+        String(waProps.customerPhone || ''),
+        '5551234',
+        'Passes hydrated customer phone',
+      );
+      assert.equal(
+        String(waProps.customerCountryCode || ''),
+        '+1',
+        'Passes hydrated customer country code',
+      );
+      assert.ok(capturedWaProps.length === 0 || capturedWaProps.length === 1);
+    } finally {
+      harness.cleanupAll();
+    }
+  });
 
   console.log('  ✓ Paid/terminal bill CTA guard & TableCheckout header status label verified');
 }
