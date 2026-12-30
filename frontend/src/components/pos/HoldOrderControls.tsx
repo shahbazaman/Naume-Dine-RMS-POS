@@ -180,6 +180,15 @@ export function HoldOrderControls({
           <span>Held ({heldCount})</span>
         </button>
       </div>
+      <button
+        type="button"
+        onClick={() => setDrawerOpen(true)}
+        data-testid="pos-floating-held-bills-btn"
+        className="fixed bottom-12 start-4 z-30 hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-bold text-white shadow-lg transition-transform hover:scale-[1.03] hover:bg-brand/95 lg:inline-flex"
+      >
+        <FolderOpen size={14} />
+        <span>Held Bills ({heldCount})</span>
+      </button>
       <HeldOrdersDrawer />
     </>
   );

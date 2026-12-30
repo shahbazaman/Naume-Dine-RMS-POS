@@ -9,16 +9,30 @@ import {
   CreditCard,
   LoaderCircle,
   PauseCircle,
-  Play,
+  RotateCcw,
   Search,
   Trash2,
   X,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Overlay } from '@/components/ui/overlay';
+import api from '@/lib/api';
 import { useCartStore } from '@/store/cart';
 import { useHeldDraftsStore, type HeldDraftOrder } from '@/store/held-drafts';
 import { useFormatCurrency } from '@/hooks/useFormatCurrency';
-import type { Customer } from '@/lib/types';
+import type { Customer, Order } from '@/lib/types';
+
+function formatStamp(raw: string | null | undefined): string {
+  if (!raw) return '—';
+  const d = new Date(raw.includes('T') ? raw : `${raw.replace(' ', 'T')}Z`);
+  if (Number.isNaN(d.getTime())) return raw;
+  return d.toLocaleString([], {
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
 
 export function HeldOrdersDrawer() {
   const router = useRouter();
@@ -34,12 +48,30 @@ export function HeldOrdersDrawer() {
 
   const [query, setQuery] = useState('');
   const [dateFilter, setDateFilter] = useState('');
-  const [statusTab, setStatusTab] = useState<'held' | 'recalled'>('held');
+  const [statusTab, setStatusTab] = useState<'held' | 'active_orders' | 'recalled'>('held');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [activeOrders, setActiveOrders] = useState<Order[]>([]);
+  const [activeLoading, setActiveLoading] = useState(false);
 
   useEffect(() => {
     if (!drawerOpen) return;
+    if (statusTab === 'active_orders') {
+      const load = async () => {
+        setActiveLoading(true);
+        try {
+          const res = await api.get<{ orders?: Order[] }>('/orders', { params: { per_page: 100 } });
+          const rows = Array.isArray(res.data?.orders) ? res.data.orders : [];
+          setActiveOrders(rows.filter((o) => o.status !== 'completed' && o.status !== 'cancelled'));
+        } catch {
+          toast.error('Could not load active orders');
+        } finally {
+          setActiveLoading(false);
+        }
+      };
+      const timer = setTimeout(() => void load(), 0);
+      return () => clearTimeout(timer);
+    }
     const handle = setTimeout(() => {
       void fetchDrafts({ status: statusTab, date: dateFilter, q: query }).catch(() => {
         toast.error('Could not load held orders');
@@ -49,6 +81,24 @@ export function HeldOrdersDrawer() {
   }, [drawerOpen, statusTab, dateFilter, query, fetchDrafts]);
 
   if (!drawerOpen) return null;
+
+  const filteredActive = activeOrders.filter((order) => {
+    if (dateFilter && String(order.created_at || '').slice(0, 10) !== dateFilter) return false;
+    const needle = query.trim().toLowerCase();
+    if (!needle) return true;
+    const hay = [
+      order.order_number,
+      String(order.id),
+      order.customer?.name,
+      order.customer?.phone,
+      order.table?.name,
+      ...(order.items || []).map((i) => i.product_name),
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    return hay.includes(needle);
+  });
 
   const handleRecall = async (draft: HeldDraftOrder) => {
     if (busyId) return;
@@ -109,34 +159,91 @@ export function HeldOrdersDrawer() {
     }
   };
 
+  const isLoading = statusTab === 'active_orders' ? activeLoading : loading;
+
   return (
-    <div className="fixed inset-0 z-[110] flex justify-end bg-black/50 backdrop-blur-[1px]">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Held Orders"
-        className="flex h-full w-full max-w-md flex-col border-s border-border bg-background shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-border bg-card px-4 py-3">
-          <div className="flex items-center gap-2">
-            <PauseCircle size={18} className="text-brand" />
-            <h2 className="text-base font-bold text-foreground">Held Orders</h2>
-            <span className="rounded-full bg-brand/15 px-2 py-0.5 text-xs font-semibold text-brand">
-              {counts.held}
-            </span>
+    <Overlay
+      onEscape={() => setDrawerOpen(false)}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Recall Bill and POS Orders"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-3 backdrop-blur-[2px]"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setDrawerOpen(false);
+      }}
+    >
+      <div className="flex max-h-[88dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+        <div className="flex items-center justify-between border-b border-border bg-card px-5 py-3.5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand/12 text-brand">
+              <PauseCircle size={18} />
+            </div>
+            <div>
+              <h2 className="text-base font-bold leading-tight text-foreground">Recall Bill</h2>
+              <p className="text-[11px] text-muted-foreground">
+                View and reopen held bills and active orders without leaving POS
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={() => setDrawerOpen(false)}
-            aria-label="Close held orders"
+            aria-label="Close recall bill"
             className="touch-target rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="space-y-2 border-b border-border bg-card/60 p-3">
-          <div className="relative">
+        <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/25 px-4 py-2.5">
+          <div className="flex rounded-lg border border-border bg-background p-0.5">
+            <button
+              type="button"
+              onClick={() => setStatusTab('held')}
+              className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                statusTab === 'held' ? 'bg-brand text-white shadow-xs' : 'text-muted-foreground'
+              }`}
+            >
+              Held ({counts.held})
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusTab('active_orders')}
+              className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                statusTab === 'active_orders'
+                  ? 'bg-brand text-white shadow-xs'
+                  : 'text-muted-foreground'
+              }`}
+            >
+              Active Orders
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatusTab('recalled')}
+              className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                statusTab === 'recalled' ? 'bg-brand text-white shadow-xs' : 'text-muted-foreground'
+              }`}
+            >
+              Recalled ({counts.recalled})
+            </button>
+          </div>
+          <input
+            type="date"
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value)}
+            aria-label="Filter by date"
+            className="h-8 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground"
+          />
+          {dateFilter && (
+            <button
+              type="button"
+              onClick={() => setDateFilter('')}
+              className="text-xs font-medium text-brand hover:underline"
+            >
+              All Dates
+            </button>
+          )}
+          <div className="relative min-w-[200px] flex-1">
             <Search
               size={14}
               className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -145,167 +252,189 @@ export function HeldOrdersDrawer() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search ref, customer, phone, or item..."
-              className="h-9 w-full rounded-lg border border-border bg-background ps-8 pe-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex flex-1 rounded-lg border border-border bg-muted/40 p-0.5">
-              <button
-                type="button"
-                onClick={() => setStatusTab('held')}
-                className={`flex-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors ${
-                  statusTab === 'held'
-                    ? 'bg-card text-foreground shadow-xs'
-                    : 'text-muted-foreground'
-                }`}
-              >
-                Held ({counts.held})
-              </button>
-              <button
-                type="button"
-                onClick={() => setStatusTab('recalled')}
-                className={`flex-1 rounded-md px-2 py-1 text-xs font-semibold transition-colors ${
-                  statusTab === 'recalled'
-                    ? 'bg-card text-foreground shadow-xs'
-                    : 'text-muted-foreground'
-                }`}
-              >
-                Recalled ({counts.recalled})
-              </button>
-            </div>
-            <input
-              type="date"
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-              aria-label="Filter by date"
-              className="h-8 rounded-lg border border-border bg-background px-2 text-xs text-foreground"
+              placeholder="Search by customer, phone, ref, or items..."
+              className="h-8 w-full rounded-lg border border-border bg-background ps-8 pe-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-none"
             />
           </div>
         </div>
 
-        <div className="flex-1 space-y-2.5 overflow-y-auto p-3">
-          {loading ? (
-            <div className="flex items-center justify-center py-12 text-muted-foreground">
-              <LoaderCircle size={20} className="animate-spin" />
+        <div className="flex-1 overflow-auto">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-14 text-muted-foreground">
+              <LoaderCircle size={22} className="animate-spin" />
             </div>
+          ) : statusTab === 'active_orders' ? (
+            filteredActive.length === 0 ? (
+              <div className="py-14 text-center text-sm text-muted-foreground">
+                No active open orders found
+              </div>
+            ) : (
+              <table className="w-full min-w-[640px] border-collapse text-start text-xs">
+                <thead className="sticky top-0 bg-muted/60 text-[11px] font-semibold uppercase text-muted-foreground backdrop-blur-sm">
+                  <tr>
+                    <th className="px-4 py-2.5 text-start">SL.No</th>
+                    <th className="px-4 py-2.5 text-start">Order / Time</th>
+                    <th className="px-4 py-2.5 text-start">Customer</th>
+                    <th className="px-4 py-2.5 text-center">Items</th>
+                    <th className="px-4 py-2.5 text-end">Total Amount</th>
+                    <th className="px-4 py-2.5 text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {filteredActive.map((order, idx) => (
+                    <tr key={order.id} className="hover:bg-muted/30">
+                      <td className="px-4 py-3 font-medium text-muted-foreground">{idx + 1}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1.5 font-mono font-semibold text-foreground">
+                          {order.order_number || `#${order.id}`}
+                          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-sans text-[10px] font-semibold uppercase text-amber-700 dark:text-amber-300">
+                            {order.status}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                          <Clock size={10} /> {formatStamp(order.created_at)}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-foreground">
+                          {order.customer?.name || order.customer?.phone || 'Walk-in Customer'}
+                        </div>
+                        <div className="text-[11px] uppercase text-muted-foreground">
+                          {order.type}
+                          {order.table?.name ? ` · ${order.table.name}` : ''}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-center font-semibold tabular-nums text-foreground">
+                        {order.items?.length || 0}
+                      </td>
+                      <td className="px-4 py-3 text-end text-sm font-bold tabular-nums text-foreground">
+                        {fmt(Number(order.total) || 0)}
+                      </td>
+                      <td className="px-4 py-3 text-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDrawerOpen(false);
+                            router.push('/orders/');
+                          }}
+                          className="inline-flex h-8 items-center gap-1 rounded-lg bg-brand px-3 text-xs font-semibold text-white hover:bg-brand/90"
+                        >
+                          <CreditCard size={12} /> Pay / Open
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )
           ) : drafts.length === 0 ? (
-            <div className="py-12 text-center text-sm text-muted-foreground">
-              No {statusTab} orders found
+            <div className="py-14 text-center text-sm text-muted-foreground">
+              No {statusTab} bills found
             </div>
           ) : (
-            drafts.map((draft) => {
-              const custName = draft.customer?.name || draft.customer?.phone || 'Walk-in Customer';
-              const isKitchen = Boolean(draft.originalOrderId);
-              const heldLabel = draft.heldAt
-                ? new Date(
-                    draft.heldAt.includes('T')
-                      ? draft.heldAt
-                      : `${draft.heldAt.replace(' ', 'T')}Z`,
-                  ).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })
-                : '';
-              return (
-                <div
-                  key={draft.id}
-                  className="space-y-2 rounded-xl border border-border bg-card p-3 shadow-2xs"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-xs font-bold text-foreground">
-                          {draft.referenceCode}
-                        </span>
-                        <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase text-muted-foreground">
-                          {draft.orderType.replace('_', ' ')}
-                        </span>
-                        {isKitchen && (
-                          <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
-                            <ChefHat size={10} /> KOT
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-0.5 truncate text-xs font-medium text-foreground">
-                        {custName}
-                        {draft.customer?.phone && draft.customer?.name
-                          ? ` · ${draft.customer.phone}`
-                          : ''}
-                      </p>
-                      <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                        <Clock size={10} /> {heldLabel}
-                        {draft.createdByName ? ` · ${draft.createdByName}` : ''}
-                      </p>
-                    </div>
-                    <div className="text-end">
-                      <p className="text-sm font-bold tabular-nums text-foreground">
+            <table className="w-full min-w-[640px] border-collapse text-start text-xs">
+              <thead className="sticky top-0 bg-muted/60 text-[11px] font-semibold uppercase text-muted-foreground backdrop-blur-sm">
+                <tr>
+                  <th className="px-4 py-2.5 text-start">SL.No</th>
+                  <th className="px-4 py-2.5 text-start">Held On</th>
+                  <th className="px-4 py-2.5 text-start">Customer</th>
+                  <th className="px-4 py-2.5 text-center">Items</th>
+                  <th className="px-4 py-2.5 text-end">Total Amount</th>
+                  <th className="px-4 py-2.5 text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {drafts.map((draft, idx) => {
+                  const isKitchen = Boolean(draft.originalOrderId);
+                  return (
+                    <tr key={draft.id} className="hover:bg-muted/30">
+                      <td className="px-4 py-3 font-medium text-muted-foreground">{idx + 1}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap items-center gap-1.5 font-medium text-foreground">
+                          <Clock size={11} className="text-muted-foreground" />
+                          <span>{formatStamp(draft.heldAt)}</span>
+                          {isKitchen && (
+                            <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                              <ChefHat size={10} /> KOT
+                            </span>
+                          )}
+                        </div>
+                        <div className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+                          {draft.referenceCode} · {draft.orderType.replace('_', ' ')}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-foreground">
+                          {draft.customer?.name || draft.customer?.phone || 'Walk-in Customer'}
+                        </div>
+                        <div className="max-w-[200px] truncate text-[11px] text-muted-foreground">
+                          {draft.items
+                            .map((it) => `${it.quantity}× ${it.product?.name || 'Item'}`)
+                            .join(', ')}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-center font-semibold tabular-nums text-foreground">
+                        {draft.itemCount}
+                      </td>
+                      <td className="px-4 py-3 text-end text-sm font-bold tabular-nums text-foreground">
                         {fmt(draft.total)}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">{draft.itemCount} items</p>
-                    </div>
-                  </div>
-                  <div className="line-clamp-2 text-[11px] text-muted-foreground">
-                    {draft.items
-                      .map((it) => `${it.quantity}× ${it.product?.name || 'Item'}`)
-                      .join(', ')}
-                  </div>
-                  <div className="flex items-center gap-1.5 pt-0.5">
-                    {draft.status === 'held' && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={busyId === draft.id}
-                        onClick={() => void handleRecall(draft)}
-                        className="h-8 flex-1 rounded-lg bg-brand text-xs font-semibold text-white hover:bg-brand/90"
-                      >
-                        <Play size={12} className="me-1" /> Recall
-                      </Button>
-                    )}
-                    {isKitchen && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setDrawerOpen(false);
-                          router.push('/orders/');
-                        }}
-                        className="h-8 flex-1 rounded-lg text-xs font-semibold"
-                      >
-                        <CreditCard size={12} className="me-1" /> Pay
-                      </Button>
-                    )}
-                    {confirmDeleteId === draft.id ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="destructive"
-                        disabled={busyId === draft.id}
-                        onClick={() => void handleDelete(draft.id)}
-                        className="h-8 rounded-lg px-2.5 text-xs font-semibold"
-                      >
-                        Confirm
-                      </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        aria-label={`Delete ${draft.referenceCode}`}
-                        onClick={() => setConfirmDeleteId(draft.id)}
-                        className="h-8 w-8 rounded-lg p-0 text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 size={14} />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              );
-            })
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {confirmDeleteId === draft.id ? (
+                            <button
+                              type="button"
+                              disabled={busyId === draft.id}
+                              onClick={() => void handleDelete(draft.id)}
+                              className="h-8 rounded-lg bg-destructive px-2.5 text-xs font-semibold text-white"
+                            >
+                              Delete?
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              aria-label={`Delete ${draft.referenceCode}`}
+                              onClick={() => setConfirmDeleteId(draft.id)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                          {draft.status === 'held' && (
+                            <button
+                              type="button"
+                              disabled={busyId === draft.id}
+                              title="Recall bill"
+                              aria-label={`Recall ${draft.referenceCode}`}
+                              onClick={() => void handleRecall(draft)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-brand/35 bg-brand/10 text-brand hover:bg-brand/20"
+                            >
+                              <RotateCcw size={14} />
+                            </button>
+                          )}
+                          {isKitchen && (
+                            <button
+                              type="button"
+                              title="Pay order"
+                              onClick={() => {
+                                setDrawerOpen(false);
+                                router.push('/orders/');
+                              }}
+                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-brand px-2.5 text-xs font-semibold text-white hover:bg-brand/90"
+                            >
+                              <CreditCard size={12} /> Pay
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           )}
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 }
