@@ -168,7 +168,7 @@ export function HoldOrderControls({
           ) : (
             <ChefHat size={13} />
           )}
-          <span>Hold+KOT</span>
+          <span>Hold Bill</span>
         </button>
         <button
           type="button"
@@ -184,7 +184,7 @@ export function HoldOrderControls({
         type="button"
         onClick={() => setDrawerOpen(true)}
         data-testid="pos-floating-held-bills-btn"
-        className="fixed bottom-12 start-4 z-30 hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-bold text-white shadow-lg transition-transform hover:scale-[1.03] hover:bg-brand/95 lg:inline-flex"
+        className="fixed bottom-14 end-[420px] z-20 hidden items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-bold text-white shadow-lg transition-transform hover:scale-[1.03] hover:bg-brand/95 xl:inline-flex"
       >
         <FolderOpen size={14} />
         <span>Held Bills ({heldCount})</span>
