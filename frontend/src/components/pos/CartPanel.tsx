@@ -22,8 +22,13 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import api from '@/lib/api';
 import DriveThroughPanel from './DriveThroughPanel';
-import { OrderCustomerQuickBar, OrderCustomerQuickTrigger } from './OrderCustomerQuickBar';
-import { withCustomerNotice } from './OrderCustomerQuickBar';
+import {
+  OrderCustomerQuickBar,
+  OrderCustomerQuickTrigger,
+  withCustomerNotice,
+} from './OrderCustomerQuickBar';
+import { HoldOrderControls } from './HoldOrderControls';
+import { holdActiveTableCart } from '@/lib/pos-hold-order';
 import {
   ORDER_TYPES,
   makeTypeFilter,
@@ -34,11 +39,9 @@ import {
 } from '@/lib/pos-order-types';
 import type { CustomPaymentMethod } from '@/lib/payment-methods';
 import { useCartStore } from '@/store/cart';
-import { useHeldOrdersStore } from '@/store/held-orders';
 import { useAuthStore } from '@/store/auth';
 import { isPrepaidBilling, usePosSettingsStore } from '@/store/pos-settings';
 import { useTranslations } from 'use-intl';
-import toast from 'react-hot-toast';
 import type { Table, Order, OrderItem, CartItem } from '@/lib/types';
 import { useFormatCurrency } from '@/hooks/useFormatCurrency';
 import { fractionalQuantityStep, roundToQuantityPrecision } from '@/lib/utils';
@@ -233,7 +236,6 @@ export default function CartPanel({
 }: Props) {
   const cart = useCartStore();
   const onPlaceOrder = withCustomerNotice(rawPlaceOrder, cart.customer, !!existingOrder);
-  const heldOrders = useHeldOrdersStore();
   const { user, currentTenant } = useAuthStore();
   const canOverridePrice = tenantCan(currentTenant, 'orders.item.price_override');
   const [priceOverrideState, setPriceOverrideState] = useState<{
@@ -497,32 +499,7 @@ export default function CartPanel({
     (charge) => !charge.is_default_active && !cart.optedInChargeIds.has(charge.id),
   );
 
-  const handleHold = async () => {
-    if (!cart.tableId) {
-      toast.error(t('selectTableFirst'));
-      return;
-    }
-    if (cart.items.length === 0) {
-      toast.error(t('cartEmpty'));
-      return;
-    }
-    const tableName = tables.find((t) => t.id === cart.tableId)?.name || cart.tableId;
-    try {
-      await heldOrders.holdOrder(
-        cart.tableId,
-        cart.items,
-        cart.customerId,
-        cart.guestCount,
-        cart.orderNotes,
-        [...cart.waivedChargeIds],
-        [...cart.optedInChargeIds],
-      );
-      cart.clearCart();
-      toast.success(t('orderHeldFor', { table: tableName }));
-    } catch {
-      toast.error(t('holdOrderFailed'));
-    }
-  };
+  const handleHold = () => void holdActiveTableCart(tables, t);
 
   const isDrawer = variant === 'drawer';
 
@@ -1264,6 +1241,12 @@ export default function CartPanel({
             )}
           </div>
         )}
+        <HoldOrderControls
+          subtotal={cart.subtotal()}
+          taxAmount={0}
+          total={cart.subtotal() + chargeTotal}
+          disabled={submitting}
+        />
         <div className="flex flex-wrap gap-2">
           {canHold && (
             <Button

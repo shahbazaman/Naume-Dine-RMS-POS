@@ -707,6 +707,46 @@ export function migration150To165(getDb: () => Database.Database): Entry[] {
   ];
 }
 
+/** Migration 167: multi-order hold & recall table supporting non-table and kitchen-linked holds. */
+export function heldDraftOrdersTable(db: Database.Database): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS held_draft_orders (
+      id TEXT PRIMARY KEY,
+      reference_code TEXT NOT NULL UNIQUE,
+      original_order_id INTEGER,
+      status TEXT NOT NULL DEFAULT 'held' CHECK (status IN ('held', 'recalled', 'completed', 'cancelled')),
+      order_type TEXT NOT NULL DEFAULT 'takeaway',
+      table_id TEXT,
+      customer_id TEXT,
+      customer_snapshot_json TEXT,
+      guest_count INTEGER DEFAULT 1,
+      order_notes TEXT,
+      delivery_address TEXT,
+      delivery_note TEXT,
+      online_platform TEXT,
+      external_order_id TEXT,
+      items_json TEXT NOT NULL,
+      waived_charge_ids_json TEXT,
+      opted_in_charge_ids_json TEXT,
+      discount_json TEXT,
+      subtotal REAL NOT NULL DEFAULT 0,
+      tax_amount REAL NOT NULL DEFAULT 0,
+      total REAL NOT NULL DEFAULT 0,
+      item_count REAL NOT NULL DEFAULT 0,
+      created_by_user_id TEXT,
+      created_by_name TEXT,
+      held_at TEXT NOT NULL,
+      recalled_at TEXT,
+      recalled_by_user_id TEXT,
+      completed_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_held_draft_orders_status_held_at ON held_draft_orders(status, held_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_held_draft_orders_original_order ON held_draft_orders(original_order_id);
+  `);
+}
+
 export function migration150To166(getDb: () => Database.Database): Entry[] {
   return [
     ...migration150To165(getDb),
@@ -714,6 +754,11 @@ export function migration150To166(getDb: () => Database.Database): Entry[] {
       version: 166,
       name: 'add_petpooja_suite_modules',
       up: () => petpoojaSuiteTables(getDb()),
+    },
+    {
+      version: 167,
+      name: 'add_held_draft_orders',
+      up: () => heldDraftOrdersTable(getDb()),
     },
   ];
 }

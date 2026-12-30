@@ -49,6 +49,7 @@ import { menuCsvRoutes } from './menu-csv';
 import { inventoryCsvRoutes } from './inventory-csv';
 import { taxPackRoutes } from './tax-packs';
 import { heldOrderRoutes } from './held-orders';
+import { heldDraftRoutes } from './held-drafts';
 import { printTemplateRoutes } from './print-templates';
 import { whatsappRoutes } from './whatsapp';
 import { supportTicketRoutes } from './support-ticket';
@@ -196,6 +197,7 @@ export function registerRoutes(app: Express): void {
   app.use('/api/inventory-csv', inventoryCsvRoutes);
   app.use('/api/tax-packs', taxPackRoutes);
   app.use('/api/held-orders', heldOrderRoutes);
+  app.use('/api/held-drafts', heldDraftRoutes);
   app.use('/api/print-templates', printTemplateRoutes);
   app.use('/api/whatsapp', whatsappRoutes);
   app.use('/api/support-ticket', supportTicketRoutes);
