@@ -4,6 +4,7 @@ import * as path from 'path';
 import type { WASocket as BaileysSocket, WAMessageKey } from '@whiskeysockets/baileys';
 import { parsePhoneNumber } from 'libphonenumber-js';
 import { getDatabase, getSettingValue, now, parseDbTimestamp } from '../db';
+import { createPublicEbillUrls } from './ebill-links';
 import { SHUTDOWN_TIMEOUT_MS } from '../shutdown';
 import { getOfflineModeAbortSignal, isOfflineMode } from './offline-mode';
 import {
@@ -2904,6 +2905,8 @@ export function buildWhatsAppTemplateContext(opts: {
     order_items: '',
     total: formatCurrencyForTemplate(0, regional),
     payment_method: '',
+    ebill_link: '',
+    ebill_pdf_link: '',
     points_earned:
       opts.pointsEarned !== undefined
         ? roundLoyaltyAmount(opts.pointsEarned, regional.currencyFractionDigits)
@@ -2952,6 +2955,8 @@ export function buildWhatsAppTemplateContext(opts: {
         true,
       );
       context.total = formatCurrencyForTemplate(Number(bill.total || 0), regional);
+      const e = createPublicEbillUrls(Number(bill.id));
+      if (e) Object.assign(context, { ebill_link: e.viewUrl, ebill_pdf_link: e.downloadUrl });
 
       if (bill.order_id) {
         const hasBillItems = Boolean(

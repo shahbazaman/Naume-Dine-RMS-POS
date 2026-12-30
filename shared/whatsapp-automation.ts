@@ -8,7 +8,15 @@ export const WHATSAPP_AUTOMATION_SETTING_KEY = 'whatsapp_automation_config';
 
 export const WHATSAPP_PLACEHOLDER_GROUPS = {
   customer: ['customer_name', 'customer_phone', 'visit_count', 'last_visit_date', 'total_spent'],
-  order: ['bill_no', 'order_date', 'order_items', 'total', 'payment_method'],
+  order: [
+    'bill_no',
+    'order_date',
+    'order_items',
+    'total',
+    'payment_method',
+    'ebill_link',
+    'ebill_pdf_link',
+  ],
   loyalty: ['points_earned', 'points_balance', 'points_value'],
   store: ['store_name', 'store_phone', 'feedback_link', 'instagram'],
 } as const;
@@ -93,6 +101,8 @@ export const DEFAULT_WHATSAPP_TEMPLATES: readonly WhatsAppTemplate[] = [
       'Total: {total} ({payment_method})',
       'You have earned {points_earned} points on this purchase.',
       'Updated balance: {points_balance} ({points_value})',
+      'View E-Bill: {ebill_link}',
+      'Download PDF: {ebill_pdf_link}',
       'Share feedback: {feedback_link}',
       'Reply STOP to opt out.',
     ].join('\n'),
@@ -225,6 +235,8 @@ export const SAMPLE_WHATSAPP_TEMPLATE_CONTEXT: Record<WhatsAppPlaceholderKey, st
   order_items: '2x Masala Chai - 120.00\n1x Paneer Tikka Wrap - 240.00',
   total: '360.00',
   payment_method: 'Cash',
+  ebill_link: 'https://chaayaco.chaayaco.workers.dev/ebill/?t=sample',
+  ebill_pdf_link: 'https://chaayaco.chaayaco.workers.dev/api/ebill/public/sample/pdf?download=1',
   points_earned: '36',
   points_balance: '180',
   points_value: '180.00',
@@ -312,6 +324,20 @@ export const WHATSAPP_PLACEHOLDERS: readonly WhatsAppPlaceholderDefinition[] = [
     category: 'order',
     label: 'Payment Method',
     sample: SAMPLE_WHATSAPP_TEMPLATE_CONTEXT.payment_method,
+  },
+  {
+    key: 'ebill_link',
+    token: '{ebill_link}',
+    category: 'order',
+    label: 'E-Bill View Link',
+    sample: SAMPLE_WHATSAPP_TEMPLATE_CONTEXT.ebill_link,
+  },
+  {
+    key: 'ebill_pdf_link',
+    token: '{ebill_pdf_link}',
+    category: 'order',
+    label: 'E-Bill PDF Link',
+    sample: SAMPLE_WHATSAPP_TEMPLATE_CONTEXT.ebill_pdf_link,
   },
   {
     key: 'points_earned',
