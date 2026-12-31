@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
 import expressRateLimit from 'express-rate-limit';
-import { getDatabase, now, withTxn } from '../db';
+import { getDatabase, now, recordOrderAudit, withTxn } from '../db';
 import { isAllowedPrivateIp } from '../middleware/security';
 import { recordAudit } from '../services/audit-log';
 import { requirePermission } from '../services/authorization';
+import { adjustProductStock } from '../services/inventory';
+import { notifyKdsUpdate, notifyOrderUpdated } from '../services/kds';
+import { releaseTableIfUnoccupied } from '../services/orders';
+import { applyRecipeSnapshot, parseRecipeSnapshot } from '../services/recipes';
 
 const router = Router();
 const readRateLimit = expressRateLimit({
@@ -511,8 +515,10 @@ router.delete(
     try {
       const db = getDatabase();
       const id = String(req.params.id || '');
+      const actor = actorFromReq(req);
       const timestamp = now();
       let deleted = false;
+      let cancelledOrderId: number | null = null;
       withTxn(() => {
         const current = db.prepare('SELECT * FROM held_draft_orders WHERE id = ?').get(id) as
           | HeldDraftRow
@@ -523,6 +529,102 @@ router.delete(
             statusCode: 409,
           });
         }
+        // Cancel the linked kitchen order (if still unpaid/open) so it never lingers in Orders/KDS.
+        if (current.original_order_id) {
+          const order = db
+            .prepare('SELECT id, status, table_id FROM orders WHERE id = ?')
+            .get(current.original_order_id) as
+            | { id: number; status: string; table_id: string | null }
+            | undefined;
+          if (order) {
+            if (order.status === 'completed') {
+              throw Object.assign(
+                new Error('Linked order is already completed and cannot be deleted'),
+                { statusCode: 409 },
+              );
+            }
+            const paidBill = db
+              .prepare(
+                `SELECT 1 FROM bills
+                 WHERE order_id = ? AND (payment_status IN ('paid','partial','refunded') OR COALESCE(paid_amount, 0) > 0)
+                 LIMIT 1`,
+              )
+              .get(order.id);
+            if (paidBill) {
+              throw Object.assign(
+                new Error('Linked order has payments and cannot be deleted from Held Bills'),
+                { statusCode: 409 },
+              );
+            }
+            if (order.status !== 'cancelled') {
+              const activeItems = db
+                .prepare(
+                  `SELECT id, product_id, inventory_product_id, inventory_variant_id,
+                          inventory_deducted_quantity, recipe_snapshot, updated_at
+                   FROM order_items
+                   WHERE order_id = ? AND status NOT IN ('cancelled', 'voided', 'void_adjustment', 'refunded')`,
+                )
+                .all(order.id) as Array<{
+                id: number;
+                product_id: string;
+                inventory_product_id: string | null;
+                inventory_variant_id: string | null;
+                inventory_deducted_quantity: number | null;
+                recipe_snapshot: string | null;
+                updated_at: string;
+              }>;
+              for (const item of activeItems) {
+                const deducted = Number(item.inventory_deducted_quantity) || 0;
+                const stockProductId = item.inventory_product_id || item.product_id;
+                if (deducted > 0 && stockProductId) {
+                  adjustProductStock(db, {
+                    productId: stockProductId,
+                    variantId: item.inventory_variant_id || null,
+                    quantityDelta: deducted,
+                    movementType: 'cancel_restore',
+                    referenceType: 'order_item',
+                    referenceId: `${item.id}:${item.updated_at}`,
+                    reason: 'Deleted from Held Bills',
+                    actorUserId: actor.userId || '',
+                  });
+                }
+                const recipeSnapshot = parseRecipeSnapshot(item.recipe_snapshot);
+                if (recipeSnapshot) {
+                  applyRecipeSnapshot(db, recipeSnapshot, {
+                    direction: 'restore',
+                    actorUserId: actor.userId || '',
+                    referenceId: `${item.id}:${item.updated_at}`,
+                  });
+                }
+              }
+              db.prepare(
+                `UPDATE order_items SET status = 'cancelled', updated_at = ?
+                 WHERE order_id = ? AND status NOT IN ('cancelled', 'voided', 'void_adjustment', 'refunded')`,
+              ).run(timestamp, order.id);
+              db.prepare(
+                `UPDATE bills SET payment_status = 'cancelled', balance = 0, updated_at = ?
+                 WHERE order_id = ? AND payment_status = 'unpaid' AND COALESCE(paid_amount, 0) = 0`,
+              ).run(timestamp, order.id);
+              db.prepare(
+                'UPDATE orders SET status = ?, cancelled_at = ?, cancellation_reason = ?, updated_at = ? WHERE id = ?',
+              ).run('cancelled', timestamp, 'Deleted from Held Bills', timestamp, order.id);
+              if (order.table_id) {
+                releaseTableIfUnoccupied(db, order.table_id, timestamp);
+              }
+              recordOrderAudit(db, {
+                orderId: String(order.id),
+                actorUserId: actor.userId || '',
+                action: 'status_changed',
+                details: {
+                  from: order.status,
+                  to: 'cancelled',
+                  reason: 'Deleted from Held Bills',
+                },
+              });
+              cancelledOrderId = order.id;
+            }
+          }
+        }
         if (current.status !== 'cancelled') {
           db.prepare(
             "UPDATE held_draft_orders SET status = 'cancelled', updated_at = ? WHERE id = ?",
@@ -531,11 +633,18 @@ router.delete(
           recordAudit({
             action: 'held_order.deleted',
             entityId: id,
-            details: { reference_code: current.reference_code },
+            details: {
+              reference_code: current.reference_code,
+              cancelled_order_id: cancelledOrderId,
+            },
           });
         }
       });
-      res.json({ success: true, deleted });
+      if (cancelledOrderId !== null) {
+        notifyOrderUpdated();
+        notifyKdsUpdate();
+      }
+      res.json({ success: true, deleted, cancelledOrderId });
     } catch (error) {
       res.locals.postHogError = error;
       const statusCode = (error as { statusCode?: number })?.statusCode;

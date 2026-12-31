@@ -174,6 +174,64 @@ async function main() {
     const afterDel = await api(baseUrl, '/api/held-drafts?status=held', { headers: authHeader });
     assertEqualOrThrow(afterDel.data.drafts.length, 0, 'deleted order removed from held list');
 
+    // 7. Deleting a held bill linked to an open order cancels the order, items, and unpaid bills
+    const orderInfo = db
+      .prepare(
+        `INSERT INTO orders (order_number, type, status, subtotal, tax_amount, total, created_at, updated_at)
+         VALUES ('ORD-DEL-TEST', 'takeaway', 'pending', 50, 0, 50, datetime('now'), datetime('now'))`,
+      )
+      .run();
+    const linkedOrderId = Number(orderInfo.lastInsertRowid);
+    db.prepare(
+      `INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity, subtotal, tax_amount, total, status, created_at, updated_at)
+       VALUES (?, 'p-del', 'Coffee', 50, 1, 50, 0, 50, 'pending', datetime('now'), datetime('now'))`,
+    ).run(linkedOrderId);
+    db.prepare(
+      `INSERT INTO bills (bill_number, order_id, subtotal, tax_amount, total, paid_amount, balance, payment_status, created_at, updated_at)
+       VALUES ('INV-DEL-TEST', ?, 50, 0, 50, 0, 50, 'unpaid', datetime('now'), datetime('now'))`,
+    ).run(linkedOrderId);
+    const createLinked = await api(baseUrl, '/api/held-drafts', {
+      method: 'POST',
+      headers: authHeader,
+      body: {
+        originalOrderId: linkedOrderId,
+        orderType: 'takeaway',
+        items: [
+          {
+            id: 'l1',
+            product: { id: 'p-del', name: 'Coffee', price: 50 },
+            quantity: 1,
+            addons: [],
+          },
+        ],
+        total: 50,
+      },
+    });
+    const delLinked = await api(baseUrl, `/api/held-drafts/${createLinked.data.draft.id}`, {
+      method: 'DELETE',
+      headers: authHeader,
+    });
+    assertEqualOrThrow(delLinked.status, 200, 'delete linked held draft returns 200');
+    assertEqualOrThrow(delLinked.data.cancelledOrderId, linkedOrderId, 'reports cancelled orderId');
+    const cancelledOrder = db
+      .prepare('SELECT status, cancellation_reason FROM orders WHERE id = ?')
+      .get(linkedOrderId) as { status: string; cancellation_reason: string };
+    assertEqualOrThrow(cancelledOrder.status, 'cancelled', 'linked order marked cancelled');
+    assertEqualOrThrow(
+      cancelledOrder.cancellation_reason,
+      'Deleted from Held Bills',
+      'cancellation reason saved',
+    );
+    const cancelledItems = db
+      .prepare('SELECT status FROM order_items WHERE order_id = ?')
+      .all(linkedOrderId) as Array<{ status: string }>;
+    assertEqualOrThrow(cancelledItems[0]?.status, 'cancelled', 'linked order item cancelled');
+    const cancelledBill = db
+      .prepare('SELECT payment_status, balance FROM bills WHERE order_id = ?')
+      .get(linkedOrderId) as { payment_status: string; balance: number };
+    assertEqualOrThrow(cancelledBill.payment_status, 'cancelled', 'unpaid bill cancelled');
+    assertEqualOrThrow(cancelledBill.balance, 0, 'unpaid bill balance cleared');
+
     console.log('✓ All held-drafts API tests passed');
   } finally {
     server.close();

@@ -206,9 +206,10 @@ export function HeldOrdersDrawer() {
     try {
       await deleteDraft(id);
       setConfirmDeleteId(null);
-      toast.success('Held order removed');
-    } catch {
-      toast.error('Could not delete held order');
+      toast.success('Held order deleted & linked order cancelled');
+    } catch (err) {
+      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      toast.error(msg || 'Could not delete held order');
     } finally {
       setBusyId(null);
     }
