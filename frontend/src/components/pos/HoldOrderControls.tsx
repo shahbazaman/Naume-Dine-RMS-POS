@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ChefHat, FolderOpen, LoaderCircle, Printer, RotateCcw } from 'lucide-react';
 import api from '@/lib/api';
+import { cartLineUnitPrice } from '@/lib/cart-price';
+import { readDraftCustomerPhone } from '@/components/pos/OrderCustomerQuickBar';
 import { syncRecalledOrderToKitchen } from '@/lib/pos-recall-checkout';
 import { printDraftCart } from '@/lib/print-draft';
 import { useAuthStore } from '@/store/auth';
@@ -24,7 +26,7 @@ export function HoldOrderControls({
   total,
   disabled = false,
 }: HoldOrderControlsProps) {
-  const [busy, setBusy] = useState<'kot' | null>(null);
+  const [busy, setBusy] = useState<'kot' | 'print' | null>(null);
   const currentTenant = useAuthStore((s) => s.currentTenant);
   const itemCount = useCartStore((s) => s.items.length);
   const heldCount = useHeldDraftsStore((s) => s.counts.held);
@@ -71,25 +73,72 @@ export function HoldOrderControls({
     };
   };
 
-  const handlePrintDraft = () => {
+  const handlePrintDraft = async () => {
     const cart = useCartStore.getState();
-    if (cart.items.length === 0) return;
-    const ok = printDraftCart({
-      storeName: currentTenant?.business_name || 'Chaaya Co',
-      orderType: cart.orderType,
-      tableId: cart.tableId,
-      customer: cart.customer,
-      items: cart.items,
-      subtotal,
-      chargesTotal: Math.max(0, total - subtotal),
-      total,
-      referenceCode: activeDraftRef,
-      currencySymbol:
-        (currentTenant?.currency || 'INR').toUpperCase() === 'INR'
-          ? '₹'
-          : `${currentTenant?.currency} `,
-    });
-    if (!ok) toast.error('Allow popups to print draft receipt');
+    if (busy || cart.items.length === 0) return;
+    setBusy('print');
+    try {
+      const draftPhone = cart.customer?.phone || readDraftCustomerPhone() || '';
+      const res = await api.post<{ success?: boolean; fallbackBrowser?: boolean; error?: string }>(
+        '/held-drafts/print-draft',
+        {
+          tableId: cart.tableId,
+          referenceCode: activeDraftRef || 'DRAFT',
+          customer: {
+            name: cart.customer?.name || '',
+            phone: draftPhone,
+            country_code: cart.customer?.country_code || '',
+          },
+          items: cart.items.map((item) => {
+            const unitPrice = cartLineUnitPrice(item, cart.orderType === 'online');
+            return {
+              product: { id: item.product.id, name: item.product.name, price: unitPrice },
+              variant: item.variant ? { name: item.variant.name, price: item.variant.price } : null,
+              addons: item.addons,
+              quantity: item.quantity,
+              unitPrice,
+              total: unitPrice * item.quantity,
+              special_instructions: item.special_instructions || '',
+            };
+          }),
+          subtotal,
+          taxAmount,
+          total,
+        },
+      );
+      if (res.data?.success) {
+        toast.success('Draft bill printed');
+        return;
+      }
+      if (res.data?.fallbackBrowser) {
+        const ok = printDraftCart({
+          storeName: currentTenant?.business_name || 'Chaaya Co',
+          orderType: cart.orderType,
+          tableId: cart.tableId,
+          customer: cart.customer,
+          items: cart.items,
+          subtotal,
+          chargesTotal: Math.max(0, total - subtotal),
+          total,
+          referenceCode: activeDraftRef,
+          currencySymbol:
+            (currentTenant?.currency || 'INR').toUpperCase() === 'INR'
+              ? '₹'
+              : `${currentTenant?.currency} `,
+        });
+        if (!ok) toast.error('No thermal printer configured — allow popups for browser print');
+        else toast('No thermal printer configured — using browser print', { icon: 'ℹ️' });
+        return;
+      }
+      toast.error(res.data?.error || 'Could not print draft bill');
+    } catch (err) {
+      const msg =
+        (err as { response?: { data?: { detail?: string; error?: string } } })?.response?.data
+          ?.detail || (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      toast.error(msg || 'Could not print draft bill');
+    } finally {
+      setBusy(null);
+    }
   };
 
   const handleKitchenHold = async () => {
@@ -179,13 +228,17 @@ export function HoldOrderControls({
         </button>
         <button
           type="button"
-          disabled={disabled || itemCount === 0}
-          onClick={handlePrintDraft}
+          disabled={disabled || busy !== null || itemCount === 0}
+          onClick={() => void handlePrintDraft()}
           data-testid="pos-print-draft-btn"
-          title="Print draft bill without payment"
+          title="Print draft bill directly to printer"
           className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-border bg-card px-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
         >
-          <Printer size={13} />
+          {busy === 'print' ? (
+            <LoaderCircle size={13} className="animate-spin" />
+          ) : (
+            <Printer size={13} />
+          )}
           <span className="truncate">Print Draft</span>
         </button>
         <button

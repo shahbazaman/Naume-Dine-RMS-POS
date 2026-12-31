@@ -1,14 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
 import expressRateLimit from 'express-rate-limit';
+import { getCountryByCode, getCurrencySymbol } from '../countries';
 import { getDatabase, now, recordOrderAudit, withTxn } from '../db';
 import { isAllowedPrivateIp } from '../middleware/security';
+import { printReceiptDetailed } from '../printers/thermal';
 import { recordAudit } from '../services/audit-log';
 import { requirePermission } from '../services/authorization';
 import { adjustProductStock } from '../services/inventory';
 import { notifyKdsUpdate, notifyOrderUpdated } from '../services/kds';
 import { releaseTableIfUnoccupied } from '../services/orders';
 import { applyRecipeSnapshot, parseRecipeSnapshot } from '../services/recipes';
+import { getHttpRequestSignal } from '../shutdown';
 
 const router = Router();
 const readRateLimit = expressRateLimit({
@@ -355,6 +358,152 @@ router.post(
       if (statusCode) return res.status(statusCode).json({ error: (error as Error).message });
       console.error('[API] held-drafts POST error:', error);
       res.status(500).json({ error: 'Could not hold order' });
+    }
+  },
+);
+
+router.post(
+  '/print-draft',
+  writeRateLimit,
+  requirePermission('held-orders.manage'),
+  async (req: Request, res: Response) => {
+    try {
+      const db = getDatabase();
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const items = Array.isArray(body.items) ? body.items : [];
+      if (items.length === 0 || items.length > MAX_ITEMS) {
+        return res.status(400).json({ error: `items must contain 1 to ${MAX_ITEMS} items` });
+      }
+      const settingsRows = db.prepare('SELECT key, value FROM settings').all() as {
+        key: string;
+        value: string;
+      }[];
+      const settings: Record<string, string> = Object.fromEntries(
+        settingsRows.map((r) => [r.key, r.value]),
+      );
+      const currency = settings.currency || 'INR';
+      const country = settings.country || 'IN';
+      const tableRow = body.tableId
+        ? (db.prepare('SELECT number FROM tables WHERE id = ?').get(String(body.tableId)) as
+            | { number?: string }
+            | undefined)
+        : undefined;
+      const subtotal = roundMoney(body.subtotal);
+      const taxAmount = roundMoney(body.taxAmount);
+      const total = roundMoney(body.total ?? subtotal + taxAmount);
+      const chargesTotal = Math.max(0, roundMoney(total - subtotal - taxAmount));
+      const orderItems = items.map(
+        (item: {
+          product?: { id?: string; name?: string; price?: number };
+          variant?: { name?: string; price?: number } | null;
+          addons?: Array<{ name?: string; price?: number; quantity?: number }>;
+          quantity?: number;
+          unitPrice?: number;
+          total?: number;
+          special_instructions?: string;
+        }) => {
+          const qty = Number(item?.quantity) || 1;
+          const unitPrice = roundMoney(
+            item?.unitPrice ?? item?.variant?.price ?? item?.product?.price ?? 0,
+          );
+          const lineTotal = roundMoney(item?.total ?? unitPrice * qty);
+          return {
+            product_name: String(item?.product?.name || 'Item'),
+            quantity: qty,
+            unit_price: unitPrice,
+            total: lineTotal,
+            status: 'pending',
+            addons: Array.isArray(item?.addons) ? item.addons : [],
+            special_instructions: item?.special_instructions
+              ? String(item.special_instructions)
+              : '',
+          };
+        },
+      );
+      const order = {
+        id: 0,
+        order_number: String(body.referenceCode || 'DRAFT'),
+        type: '',
+        created_at: now(),
+        table: tableRow?.number ? { name: String(tableRow.number) } : undefined,
+        items: orderItems,
+      };
+      const bill = {
+        id: 0,
+        bill_number: String(body.referenceCode || 'DRAFT'),
+        subtotal,
+        discount_amount: 0,
+        tax_amount: taxAmount,
+        service_charge: chargesTotal,
+        delivery_charge: 0,
+        packaging_charge: 0,
+        round_off: 0,
+        total,
+        paid_amount: 0,
+        balance: total,
+        payment_status: 'unpaid',
+        payment_details: null,
+      };
+      const rawCustomerName = String(body.customer?.name || '').trim();
+      const rawCustomerPhone = String(body.customer?.phone || '').trim();
+      const rawCountryCode = String(body.customer?.country_code || '').trim();
+      const formattedCustomerPhone = rawCustomerPhone
+        ? rawCountryCode && !rawCustomerPhone.startsWith(rawCountryCode)
+          ? `${rawCountryCode} ${rawCustomerPhone}`
+          : rawCustomerPhone
+        : '';
+      const footerLines = [settings.bill_footer_message || '', 'DRAFT - NOT PAID'].filter(Boolean);
+      const business = {
+        name: settings.business_name || 'Chaaya Co',
+        address: settings.business_address || '',
+        phone: settings.business_phone || settings.phone || '',
+        taxRegistrationNumber: settings.tax_registration_number || '',
+        currency,
+        currency_symbol: getCurrencySymbol(currency, getCountryByCode(country)?.locale) || currency,
+        country,
+        instagram_handle: settings.instagram_handle || '',
+        customer_name: rawCustomerName,
+        customer_phone: formattedCustomerPhone,
+        show_customer_phone: settings.bill_show_customer_phone !== 'false',
+        show_customer_name: settings.bill_show_customer_name !== 'false',
+        show_table_number: settings.bill_show_table_number !== 'false',
+        show_name: settings.bill_show_name !== 'false',
+        show_address: settings.bill_show_address !== 'false',
+        show_phone: settings.bill_show_phone !== 'false',
+        show_tax_id: settings.bill_show_tax_id === 'true',
+        show_tax_breakdown: false,
+        show_large_order_number: false,
+        merge_identical_items: settings.bill_merge_identical_items !== 'false',
+        show_logo: settings.bill_show_logo === 'true',
+        receipt_logo: settings.receipt_logo || '',
+        receipt_logo_raster: settings.receipt_logo_raster || '',
+        footer_note: footerLines.join('\n'),
+        trim_decimals: settings.printer_trim_decimals === 'true',
+        timezone: settings.timezone || getCountryByCode(country)?.timezone || '',
+      };
+      const result = await printReceiptDetailed(
+        order,
+        bill,
+        business,
+        settings.bill_template || 'classic',
+        false,
+        false,
+        getHttpRequestSignal(req),
+        undefined,
+        settings.receipt_language || settings.language || 'en',
+      );
+      if (result.ok) {
+        return res.json({ success: true, warnings: result.warnings || [] });
+      }
+      const detail = result.detail || 'Could not print draft bill';
+      if (/no printer configured|no default printer/i.test(detail)) {
+        return res.json({ success: false, fallbackBrowser: true, error: detail });
+      }
+      return res.status(502).json({ error: detail, detail, warnings: result.warnings || [] });
+    } catch (error) {
+      res.locals.postHogError = error;
+      console.error('[API] held-drafts print-draft error:', error);
+      return res.status(500).json({ error: 'Could not print draft bill' });
     }
   },
 );
