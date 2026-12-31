@@ -138,6 +138,12 @@ export async function syncRecalledOrderToKitchen(
   return 'synced';
 }
 
+/** Returns true synchronously when a recalled held bill linked to an existing order is active. */
+export function hasActiveRecalledHeldOrder(): boolean {
+  const held = useHeldDraftsStore.getState();
+  return Boolean(held.activeDraftId && held.activeOriginalOrderId);
+}
+
 /** Handles Place Order for a recalled held bill by reusing its original order instead of duplicating. */
 export async function tryCheckoutRecalledHeldOrder(
   setPaymentBill: (bill: Bill) => void,

@@ -107,7 +107,7 @@ test('prepaid checkout uses the authoritative decimal bill total and settles in 
 
   // E2E Coffee is a simple product, so the card tap lands it on the cart.
   await page.getByTestId('pos-product-card').click();
-  await page.getByRole('button', { name: 'Place Order' }).click();
+  await page.getByRole('button', { name: 'Payment', exact: true }).click();
 
   await expect(page.getByRole('button', { name: 'Tax ฿4.20' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Confirm Payment · ฿64.20' })).toBeVisible();
@@ -191,7 +191,7 @@ test('prepaid checkout preserves the saved discount and bill when retrying after
     await page.goto(`${BASE}/pos`);
 
     await page.getByTestId('pos-product-card').click();
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
 
     await expect(page.getByRole('button', { name: 'Confirm Payment · ฿64.20' })).toBeVisible();
     await page.getByRole('button', { name: 'Discounts' }).click();
@@ -306,7 +306,7 @@ test('prepaid checkout never reports success when the payment response is partia
 
   // E2E Coffee is a simple product, so the card tap lands it on the cart.
   await page.getByTestId('pos-product-card').click();
-  await page.getByRole('button', { name: 'Place Order' }).click();
+  await page.getByRole('button', { name: 'Payment', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Confirm Payment · ฿64.20' })).toBeVisible();
   await page.getByRole('button', { name: 'Cash', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Confirm Payment · ฿64.20' })).toBeEnabled();
@@ -332,7 +332,7 @@ test('prepaid checkout never reports success when the payment response is partia
   await expect(page.getByRole('status')).toContainText(/Payment incomplete/);
   expect(paymentBatchRequests).toBe(1);
   await expect(page.getByText(/Order #ORD-\d+-\d+ paid!/)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Place Order' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Payment', exact: true })).toBeEnabled();
 });
 
 test('prepaid checkout fee choices use fresh quotes and fail closed when a quote fails', async ({
@@ -396,7 +396,7 @@ test('prepaid checkout fee choices use fresh quotes and fail closed when a quote
     await page.goto(`${BASE}/pos`);
     // E2E Coffee is a simple product, so the card tap lands it on the cart.
     await page.getByTestId('pos-product-card').click();
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
 
     const summary = page.getByTestId('prepaid-checkout-summary');
     const serviceRow = page.getByTestId('prepaid-charge-service_charge');

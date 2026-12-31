@@ -83,7 +83,7 @@ export async function addToCart(page: Page, productName: string, quantity = 1): 
  * button is always clicked even though the tender box is pre-filled.
  */
 export async function placeOrderAndPayCash(page: Page): Promise<string> {
-  await page.getByRole('button', { name: 'Place Order' }).click();
+  await page.getByRole('button', { name: 'Payment', exact: true }).click();
   const modal = page.locator('.fixed.inset-0').last();
   await expect(modal).toBeVisible();
 

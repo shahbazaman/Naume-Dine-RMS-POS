@@ -406,7 +406,7 @@ test('dark mode themes POS OrderDetailsDrawer, ScheduledOrdersDrawer reschedule,
     const url = new URL(res.url());
     return res.request().method() === 'POST' && url.pathname === '/api/orders';
   });
-  await cartShell.getByRole('button', { name: 'Place Order' }).click();
+  await cartShell.getByRole('button', { name: 'Payment', exact: true }).click();
   await expect(page.getByRole('button', { name: /Confirm Payment/ })).toBeVisible({
     timeout: 10_000,
   });

@@ -299,7 +299,7 @@ test('PrepaidCheckoutModal maintains 3-column geometry across viewports and stat
     await loginAndOpenPos(page);
     await page.getByTestId('pos-product-card').first().click();
     await expect(page.getByTestId('cart-item').first()).toBeVisible();
-    await page.getByRole('button', { name: /Place Order/i }).click();
+    await page.getByRole('button', { name: /^Payment$/i }).click();
     const modal = page.getByTestId('prepaid-checkout-modal');
     await expect(modal).toBeVisible();
     await expect(modal.getByTestId('prepaid-checkout-summary')).toBeVisible({ timeout: 10000 });

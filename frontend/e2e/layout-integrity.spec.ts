@@ -611,7 +611,7 @@ test.describe('checkout controls stay visible while catalog and cart content scr
     const names = await addSyntheticItemsToCart(page, 10);
     const items = page.getByTestId('cart-items-scroll');
     const footer = page.getByTestId('cart-footer');
-    const placeOrder = page.getByRole('button', { name: 'Place Order' });
+    const placeOrder = page.getByRole('button', { name: 'Payment', exact: true });
 
     const footerBefore = await elementTop(footer, 'cart footer');
     const checkoutBefore = await elementTop(placeOrder, 'checkout button');
@@ -656,7 +656,7 @@ test.describe('checkout controls stay visible while catalog and cart content scr
     ).toBeGreaterThanOrEqual(60);
 
     const names = await addSyntheticItemsToCart(page, 8);
-    const placeOrder = page.getByRole('button', { name: 'Place Order' });
+    const placeOrder = page.getByRole('button', { name: 'Payment', exact: true });
     const viewport = page.viewportSize();
     expect(viewport, 'viewport is set').not.toBeNull();
 
@@ -698,7 +698,7 @@ test.describe('checkout controls stay visible while catalog and cart content scr
       'cart items container maintains usable height on 1024x600 display',
     ).toBeGreaterThanOrEqual(300);
 
-    const placeOrder = page.getByRole('button', { name: 'Place Order' });
+    const placeOrder = page.getByRole('button', { name: 'Payment', exact: true });
     const viewport = page.viewportSize();
     expect(viewport, 'viewport is set').not.toBeNull();
 
@@ -772,7 +772,7 @@ test.describe('checkout controls stay visible while catalog and cart content scr
     ).toBeVisible();
     await openCart.click();
 
-    const placeOrder = page.getByRole('button', { name: 'Place Order' });
+    const placeOrder = page.getByRole('button', { name: 'Payment', exact: true });
     await expect(placeOrder).toBeVisible();
 
     const viewport = page.viewportSize();

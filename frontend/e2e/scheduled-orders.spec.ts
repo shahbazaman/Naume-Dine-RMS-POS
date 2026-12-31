@@ -359,7 +359,7 @@ test('POS scheduled orders: Send to kitchen at, prepay without early release, au
   await detailsDrawer.getByTestId('pos-order-details-done-btn').click();
   await expect(detailsDrawer).toHaveCount(0);
   await expect(cartShell.getByTestId('pos-schedule-error')).toBeVisible();
-  await expect(cartShell.getByRole('button', { name: 'Place Order' })).toBeDisabled();
+  await expect(cartShell.getByRole('button', { name: 'Payment', exact: true })).toBeDisabled();
 
   // Reopen drawer, clear, and use Schedule for later toggle, then set explicit future time
   await cartShell.getByTestId('pos-order-details-summary').click();
@@ -388,7 +388,7 @@ test('POS scheduled orders: Send to kitchen at, prepay without early release, au
     );
   });
 
-  await cartShell.getByRole('button', { name: 'Place Order' }).click();
+  await cartShell.getByRole('button', { name: 'Payment', exact: true }).click();
   await expect(page.getByRole('button', { name: /Confirm Payment/ })).toBeVisible();
   await page.getByRole('button', { name: 'Cash', exact: true }).click();
   await expect(page.getByRole('button', { name: /Confirm Payment/ })).toBeEnabled();
@@ -666,7 +666,7 @@ test('POS scheduled orders: Send to kitchen at, prepay without early release, au
         res.request().method() === 'POST' && url.pathname === `/api/orders/${deliveryOrderId}/items`
       );
     });
-    await cartShell.getByRole('button', { name: 'Place Order' }).click();
+    await cartShell.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByText('Select Customer', { exact: true })).toHaveCount(0);
     const appendResp = await appendRespPromise;
     expect(appendResp.status()).toBe(200);
@@ -1057,7 +1057,7 @@ test('POS scheduled orders: unresolved order attempts preserve payload and idemp
       'requestfailed',
       (req) => req.method() === 'POST' && new URL(req.url()).pathname === '/api/orders',
     );
-    await cartShell.getByRole('button', { name: 'Place Order' }).click();
+    await cartShell.getByRole('button', { name: 'Payment', exact: true }).click();
     const orderPostReq = await orderPostReqPromise;
     await orderPostFailedPromise;
     await expect(
@@ -1119,7 +1119,7 @@ test('POS scheduled orders: unresolved order attempts preserve payload and idemp
   const firstReplayResPromise = page.waitForResponse(
     (res) => res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/orders',
   );
-  await cartShell.getByRole('button', { name: 'Place Order' }).click();
+  await cartShell.getByRole('button', { name: 'Payment', exact: true }).click();
   const firstReplayRes = await firstReplayResPromise;
   expect(firstReplayRes.status()).toBe(200);
   const firstReplayBody = await firstReplayRes.json();
@@ -1187,7 +1187,7 @@ test('POS scheduled orders: unresolved order attempts preserve payload and idemp
   const secondReplayResPromise = page.waitForResponse(
     (res) => res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/orders',
   );
-  await cartShell.getByRole('button', { name: 'Place Order' }).click();
+  await cartShell.getByRole('button', { name: 'Payment', exact: true }).click();
   const secondReplayRes = await secondReplayResPromise;
   expect(secondReplayRes.status()).toBe(200);
   const secondReplayBody = await secondReplayRes.json();
@@ -1237,7 +1237,7 @@ test('POS scheduled orders: unresolved order attempts preserve payload and idemp
   const rejectedRetryResPromise = page.waitForResponse(
     (res) => res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/orders',
   );
-  await cartShell.getByRole('button', { name: 'Place Order' }).click();
+  await cartShell.getByRole('button', { name: 'Payment', exact: true }).click();
   const rejectedRetryRes = await rejectedRetryResPromise;
   expect(rejectedRetryRes.status()).toBe(409);
   const rejectedRetryBody = await rejectedRetryRes.json();
@@ -1251,7 +1251,7 @@ test('POS scheduled orders: unresolved order attempts preserve payload and idemp
   const freshImmediateResPromise = page.waitForResponse(
     (res) => res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/orders',
   );
-  await cartShell.getByRole('button', { name: 'Place Order' }).click();
+  await cartShell.getByRole('button', { name: 'Payment', exact: true }).click();
   const freshImmediateRes = await freshImmediateResPromise;
   expect(freshImmediateRes.status()).toBe(201);
   const freshImmediateBody = await freshImmediateRes.json();

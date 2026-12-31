@@ -246,7 +246,7 @@ test('postpaid: no order is sent and the storage problem is reported when every 
 
     await loginAndOpenPos(page);
     await addProductToCart(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
 
     // The toast and the support panel both carry the actionable reason, and the
     // support-ticket flow stays reachable for the local storage problem.
@@ -285,7 +285,7 @@ test('postpaid: a sessionStorage fallback keeps the retry key across a reload wi
 
     await loginAndOpenPos(page);
     await addProductToCart(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     // A legacy HTTP 500 does not prove the order was rejected, so the result
     // stays unknown and the durable attempt remains available for recovery.
     await expect(page.getByRole('status')).toContainText(
@@ -304,7 +304,7 @@ test('postpaid: a sessionStorage fallback keeps the retry key across a reload wi
     await expect(page.getByTestId('pos-product-grid')).toBeVisible();
 
     await addProductToCart(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByText(/Order #.+ placed!/)).toBeVisible();
 
     expect(orderRequests).toHaveLength(2);
@@ -329,7 +329,7 @@ test('postpaid: a confirmed sale whose cleanup is blocked never reuses the compl
 
     await loginAndOpenPos(page);
     await addProductToCart(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByText(/Order #.+ placed!/)).toBeVisible();
     expect(orderRequests).toHaveLength(1);
 
@@ -339,7 +339,7 @@ test('postpaid: a confirmed sale whose cleanup is blocked never reuses the compl
     await page.reload();
     await expect(page.getByTestId('pos-product-grid')).toBeVisible();
     await addProductToCart(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByText(/Order #.+ placed!/)).toBeVisible();
 
     expect(orderRequests).toHaveLength(2);
@@ -365,7 +365,7 @@ test('prepaid: a confirmed payment whose cleanup is blocked never reuses the com
 
     await loginAndOpenPos(page);
     await addProductToCart(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByRole('button', { name: /^Tax / })).toBeVisible();
     await page.getByRole('button', { name: 'Cash', exact: true }).click();
     await page.getByRole('button', { name: /Confirm Payment/ }).click();
@@ -376,7 +376,7 @@ test('prepaid: a confirmed payment whose cleanup is blocked never reuses the com
     await page.reload();
     await expect(page.getByTestId('pos-product-grid')).toBeVisible();
     await addProductToCart(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByRole('button', { name: /^Tax / })).toBeVisible();
     await page.getByRole('button', { name: 'Cash', exact: true }).click();
     await page.getByRole('button', { name: /Confirm Payment/ }).click();
@@ -426,7 +426,7 @@ test('prepaid: losing the retry state after the order was created replays that o
 
     await loginAndOpenPos(page);
     await addProductToCart(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByRole('button', { name: /^Tax / })).toBeVisible();
     await page.getByRole('button', { name: 'Cash', exact: true }).click();
     const confirmPayment = page.getByRole('button', { name: /Confirm Payment/ });
@@ -459,7 +459,7 @@ test('prepaid: losing the retry state after the order was created replays that o
     // Recovery replays the same order under the original key, then records one
     // payment against that order.
     await addProductToCart(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByRole('button', { name: /^Tax / })).toBeVisible();
     await page.getByRole('button', { name: 'Cash', exact: true }).click();
     const retryConfirm = page.getByRole('button', { name: /Confirm Payment/ });
@@ -533,7 +533,7 @@ test('prepaid: losing the bill retry snapshot stops payment and reuses the origi
 
     await loginAndOpenPos(page);
     await addProductToCart(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByRole('button', { name: /^Tax / })).toBeVisible();
     await page.getByRole('button', { name: 'Cash', exact: true }).click();
     const generatedBillResponse = page.waitForResponse(
@@ -565,7 +565,7 @@ test('prepaid: losing the bill retry snapshot stops payment and reuses the origi
     await page.reload();
     await expect(page.getByTestId('pos-product-grid')).toBeVisible();
     await addProductToCart(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByRole('button', { name: /^Tax / })).toBeVisible();
     await page.getByRole('button', { name: 'Cash', exact: true }).click();
     await page.getByRole('button', { name: /Confirm Payment/ }).click();
@@ -686,7 +686,7 @@ test.describe('prepaid retry charge decisions', () => {
       await waiverButton.click();
       await cartCharges.getByRole('button', { name: 'Add', exact: true }).click();
 
-      await page.getByRole('button', { name: 'Place Order' }).click();
+      await page.getByRole('button', { name: 'Payment', exact: true }).click();
       await expect(page.getByRole('button', { name: /^Tax / })).toBeVisible();
       await page.getByRole('button', { name: 'Cash', exact: true }).click();
       const firstFailure = page.waitForResponse(
@@ -703,7 +703,7 @@ test.describe('prepaid retry charge decisions', () => {
 
       await cartCharges.getByRole('button', { name: 'Apply', exact: true }).click();
       await cartCharges.getByRole('button', { name: 'Remove', exact: true }).click();
-      await page.getByRole('button', { name: 'Place Order' }).click();
+      await page.getByRole('button', { name: 'Payment', exact: true }).click();
       await expect(page.getByRole('button', { name: /^Tax / })).toBeVisible();
       await page.getByRole('button', { name: 'Cash', exact: true }).click();
       const paymentButton = page.getByRole('button', { name: /Confirm Payment/ });
@@ -786,7 +786,7 @@ test('prepaid: no order is sent and the storage problem is reported when every a
 
     await loginAndOpenPos(page);
     await addProductToCart(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     // The confirm button stays disabled until the server preview resolves.
     await expect(page.getByRole('button', { name: /^Tax / })).toBeVisible();
     await page.getByRole('button', { name: 'Cash', exact: true }).click();

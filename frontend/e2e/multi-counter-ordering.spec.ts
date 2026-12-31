@@ -203,7 +203,7 @@ test('Multi-counter ordering flow: Owner config, create & pay, queue, table occu
       for (const type of ['Delivery', 'Online']) {
         await cartShell.getByRole('button', { name: type, exact: true }).click();
         await expect(cartShell.getByTestId('pos-send-to-payment-btn')).toHaveCount(0);
-        await expect(cartShell.getByRole('button', { name: 'Place Order' })).toBeVisible();
+        await expect(cartShell.getByRole('button', { name: 'Payment', exact: true })).toBeVisible();
       }
       await cartShell.getByRole('button', { name: 'Takeaway', exact: true }).click();
 
@@ -311,7 +311,7 @@ test('Multi-counter ordering flow: Owner config, create & pay, queue, table occu
         await detailsDrawer.getByTestId('pos-order-details-done-btn').click();
         await expect(detailsDrawer).toHaveCount(0);
         await expect(cartShell.getByTestId('pos-send-to-payment-btn')).toHaveCount(0);
-        const placeOrder = cartShell.getByRole('button', { name: 'Place Order' });
+        const placeOrder = cartShell.getByRole('button', { name: 'Payment', exact: true });
         await expect(placeOrder).toBeEnabled();
         if (action === 'click') {
           await placeOrder.click();
@@ -344,7 +344,7 @@ test('Multi-counter ordering flow: Owner config, create & pay, queue, table occu
       for (const type of ['Delivery', 'Online']) {
         await cartShell.getByRole('button', { name: type, exact: true }).click();
         await expect(cartShell.getByTestId('pos-send-to-payment-btn')).toHaveCount(0);
-        await expect(cartShell.getByRole('button', { name: 'Place Order' })).toBeVisible();
+        await expect(cartShell.getByRole('button', { name: 'Payment', exact: true })).toBeVisible();
       }
       await cartShell.getByRole('button', { name: 'Takeaway', exact: true }).click();
     });
@@ -445,7 +445,7 @@ test('Multi-counter ordering flow: Owner config, create & pay, queue, table occu
 
       // Both "Send to payment" and "Place Order" must be visible and available
       await expect(cartShell.getByTestId('pos-send-to-payment-btn')).toBeVisible();
-      await expect(cartShell.getByRole('button', { name: 'Place Order' })).toBeVisible();
+      await expect(cartShell.getByRole('button', { name: 'Payment', exact: true })).toBeVisible();
 
       await captureScreenshot(page, '07-pos-combined-counter-view.png');
 
@@ -495,7 +495,7 @@ test('Multi-counter ordering flow: Owner config, create & pay, queue, table occu
       await firstAborted;
       await expect(page.getByTestId('cart-item')).toHaveCount(1);
 
-      await page.getByRole('button', { name: 'Place Order' }).click();
+      await page.getByRole('button', { name: 'Payment', exact: true }).click();
       await expect(
         page.getByText('FloCafe could not confirm whether the order or payment was saved.').last(),
       ).toBeVisible();

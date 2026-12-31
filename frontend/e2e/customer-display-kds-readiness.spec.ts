@@ -273,7 +273,7 @@ test.describe('Customer display KDS readiness across postpaid and prepaid takeaw
       const createdOrderPromise = page.waitForResponse(
         (res) => res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/orders',
       );
-      await page.getByRole('button', { name: 'Place Order', exact: true }).click();
+      await page.getByRole('button', { name: 'Payment', exact: true }).click();
       const createdPayload = (await (await createdOrderPromise).json()) as {
         order: { id: number; order_number: string };
       };
@@ -508,7 +508,7 @@ test.describe('Customer display KDS readiness across postpaid and prepaid takeaw
       await page.getByRole('button', { name: PICKUP_CATEGORY_NAME, exact: true }).click();
       await page.getByTestId('pos-product-card').filter({ hasText: PRODUCT_ESPRESSO }).click();
       await page.getByTestId('pos-product-card').filter({ hasText: PRODUCT_CROISSANT }).click();
-      await page.getByRole('button', { name: 'Place Order', exact: true }).click();
+      await page.getByRole('button', { name: 'Payment', exact: true }).click();
 
       const confirmPayButton = page.getByRole('button', { name: /^Confirm Payment · / });
       await expect(confirmPayButton).toBeVisible({ timeout: 15_000 });

@@ -132,7 +132,7 @@ test('reserved customer is searchable, shown after reload, and linked to the din
         response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/orders'
       );
     });
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     const orderPayload = await (await orderResponse).json();
     orderId = orderPayload.order.id;
     expect(orderPayload.order.customer_id).toBe(customer.id);

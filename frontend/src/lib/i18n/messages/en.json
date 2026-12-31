@@ -1108,7 +1108,7 @@
     "paymentRecordedWithPoints": "Payment recorded! {points} loyalty points credited.",
     "percentage": "Percentage",
     "phone": "Phone",
-    "placeOrderButton": "Place Order",
+    "placeOrderButton": "Payment",
     "placeOrderFailed": "Failed to place order",
     "placeOrderReady": "Place order when ready.",
     "placing": "Placing...",

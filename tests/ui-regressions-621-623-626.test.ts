@@ -456,8 +456,8 @@ async function run() {
     );
     assert.match(
       cartMarkup,
-      /<div class="flex flex-wrap gap-2"><button[^>]*class="[^"]*shrink-0 px-3"[^>]*>[\s\S]*?<span class="truncate">Hold<\/span>[\s\S]*?<button[^>]*class="[^"]*flex-1 min-w-0 px-3[^"]*bg-brand text-white[^"]*"[^>]*><span class="truncate">Place Order<\/span>/,
-      'rendered CartPanel footer keeps Hold compact (shrink-0 px-3) and gives Place Order the remaining width (flex-1 min-w-0 px-3) with brand CTA styling',
+      /<div class="flex flex-wrap gap-2"><button[^>]*class="[^"]*shrink-0 px-3"[^>]*>[\s\S]*?<span class="truncate">Hold<\/span>[\s\S]*?<button[^>]*class="[^"]*flex-1 min-w-0 px-3[^"]*bg-brand text-white[^"]*"[^>]*><span class="truncate">Payment<\/span>/,
+      'rendered CartPanel footer keeps Hold compact (shrink-0 px-3) and gives Payment the remaining width (flex-1 min-w-0 px-3) with brand CTA styling',
     );
 
     // Rendered brand token & dark-mode surface checks for CashCloseModal and KdsLoginForm

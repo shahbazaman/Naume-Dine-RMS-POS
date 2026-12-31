@@ -207,7 +207,7 @@ test.describe('PIN Quick User Switch and Lock Flow (#1338 / #1516)', () => {
     await expect(page.getByTestId('cart-item')).toHaveCount(1);
 
     // Complete payment as the cashier
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Confirm Payment · ฿64.20' })).toBeVisible();
     await page.getByRole('button', { name: 'Cash', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Confirm Payment · ฿64.20' })).toBeEnabled();

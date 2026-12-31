@@ -38,7 +38,7 @@ async function payPrepaidOrder(page: Page, autoPrintBill: boolean): Promise<numb
   const addToCart = page.getByRole('button', { name: /Add to Cart/ });
   if (await addToCart.count()) await addToCart.click();
 
-  await page.getByRole('button', { name: 'Place Order' }).click();
+  await page.getByRole('button', { name: 'Payment', exact: true }).click();
   const checkout = page.getByTestId('prepaid-checkout-modal');
   await expect(checkout.getByRole('button', { name: /^Tax / })).toBeVisible();
   await checkout.getByRole('button', { name: 'Cash', exact: true }).click();

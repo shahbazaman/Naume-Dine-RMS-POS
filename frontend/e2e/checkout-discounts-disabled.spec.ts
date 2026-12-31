@@ -559,7 +559,7 @@ test('prepaid checkout settles an undiscounted bill when discounts are disabled'
       const url = new URL(request.url());
       return request.method() === 'GET' && url.pathname === '/api/settings/discount';
     });
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     const settingsResponse = await (await settingsRequest).response();
     expect(settingsResponse?.ok()).toBeTruthy();
 

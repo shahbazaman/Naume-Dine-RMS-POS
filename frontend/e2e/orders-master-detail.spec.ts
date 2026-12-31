@@ -783,7 +783,7 @@ test.describe('a held cart resumed from another order type keeps its charge sele
     ).toBeVisible();
 
     // Placing the order proves the same choices reached the backend total.
-    await page.getByRole('button', { name: 'Place Order', exact: true }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByText(/Order #.* placed!/).first()).toBeVisible({ timeout: 15_000 });
 
     const listResponse = await page.request.get(`${BASE}/api/orders?table_id=${table.id}`, {

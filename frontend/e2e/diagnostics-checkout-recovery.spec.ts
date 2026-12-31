@@ -121,7 +121,7 @@ test('a structured quantity rejection keeps its specific message without a dupli
     });
 
     await addOneProduct(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
 
     await expect(
       page
@@ -223,7 +223,7 @@ test('a structured stock rejection displays the specific item name to the cashie
         }),
       };
     });
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
 
     const supportPanel = page.getByTestId('pos-support-error-panel');
     await expect(supportPanel).toHaveAttribute('data-variant', 'validation');
@@ -344,7 +344,7 @@ test('a lost prepaid payment response replays the same saved request after bill 
 
     await loginAndOpenPos(page);
     await addOneProduct(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByRole('button', { name: /^Tax / })).toBeVisible();
     await page.getByRole('button', { name: 'Cash', exact: true }).click();
     await page.getByRole('button', { name: /Confirm Payment/ }).click();
@@ -431,7 +431,7 @@ test('prepaid confirmation offers a receipt for the paid customer', async ({ pag
       .first()
       .click();
     await addOneProduct(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     const checkout = page.getByTestId('prepaid-checkout-modal');
     await expect(checkout.getByRole('button', { name: /^Tax / })).toBeVisible();
     await checkout.getByRole('button', { name: 'Cash', exact: true }).click();
@@ -497,7 +497,7 @@ test('prepaid checkout shows the approved payment rejection reason without dupli
 
     await loginAndOpenPos(page);
     await addOneProduct(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(page.getByRole('button', { name: /^Tax / })).toBeVisible();
     await page.getByRole('button', { name: 'Cash', exact: true }).click();
     await page.getByRole('button', { name: /Confirm Payment/ }).click();
@@ -768,7 +768,7 @@ test('a KOT print failure preserves backend failure_class and sanitized detail i
     });
 
     await addOneProduct(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
 
     const supportPanel = page.getByTestId('pos-support-error-panel');
     await expect(supportPanel).toBeVisible();
@@ -803,7 +803,7 @@ test('a KOT print failure preserves backend failure_class and sanitized detail i
     await expect(queued).toBeVisible();
     await dismiss.click();
     await addOneProduct(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await expect(queued).toBeVisible();
     await expect(supportPanel.getByRole('button', { name: 'Get help', exact: true })).toHaveCount(
       0,
@@ -813,7 +813,7 @@ test('a KOT print failure preserves backend failure_class and sanitized detail i
     await dismiss.click();
     kotCorrelationId = '4a8c9d01-1234-4b5c-89ab-cdef01234568';
     await addOneProduct(page);
-    await page.getByRole('button', { name: 'Place Order' }).click();
+    await page.getByRole('button', { name: 'Payment', exact: true }).click();
     await supportPanel.getByRole('button', { name: 'Get help', exact: true }).click();
     await expect.poll(() => supportSubmissions.length).toBe(2);
     expect(supportSubmissions[1].client_ticket_id).not.toBe(supportSubmissions[0].client_ticket_id);

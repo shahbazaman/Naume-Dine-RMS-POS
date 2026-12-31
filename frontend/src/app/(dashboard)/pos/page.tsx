@@ -85,6 +85,7 @@ import {
 } from '@/lib/api';
 import {
   completeActiveHeldDraftIfAny,
+  hasActiveRecalledHeldOrder,
   matchStoredPrepaidAttempt,
   tryCheckoutRecalledHeldOrder,
 } from '@/lib/pos-recall-checkout';
@@ -2383,8 +2384,8 @@ export default function POSPage() {
 
   const handlePlaceOrder = async () => {
     if (!validateOrderPreflight()) return;
-    if (!pendingOrder && (await tryCheckoutRecalledHeldOrder(setPaymentBill, setSubmitting)))
-      return;
+    if (!pendingOrder && hasActiveRecalledHeldOrder())
+      return void (await tryCheckoutRecalledHeldOrder(setPaymentBill, setSubmitting));
     const cartFingerprint = buildCurrentCartFingerprint();
     // Prepaid stores collect payment before finishing the order.
     if (shouldTakePaymentNow && !pendingOrder) {

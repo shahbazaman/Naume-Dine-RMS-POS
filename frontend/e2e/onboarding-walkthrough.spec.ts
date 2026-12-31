@@ -711,7 +711,7 @@ test('Interactive Demo Mode checklist progresses cleanly via cart, payment, virt
 
   // Step 2: Complete a demo payment via the real POS checkout UI -> auto-checks demo_complete_payment,
   // and verify both checkout and success dialog views expose accessible names.
-  await page.getByRole('button', { name: /Place Order/ }).click();
+  await page.getByRole('button', { name: /^Payment$/ }).click();
   const checkout = page.getByTestId('prepaid-checkout-modal');
   await expect(checkout).toHaveAccessibleName('Checkout');
   await expect(checkout.getByRole('button', { name: /^Tax / })).toBeVisible();
