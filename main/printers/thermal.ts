@@ -191,6 +191,7 @@ export {
   buildEscPos,
 };
 
+import { isChaayaTemplate, renderChaayaReceipt } from './document-chaaya';
 export { hasFinancialPrintWarning, makeFinancialPrintRefusalMessage };
 
 export type PrintResult = {
@@ -1125,18 +1126,20 @@ export async function printReceipt(
       language,
       additionalLanguage,
     );
-    const { data, warnings, columns } = await rasterizeReceiptIfEnabled(
-      prepared,
-      order,
-      bill,
-      business,
-      template,
-      useUnicode,
-      isReprint,
-      arabicShapingOverride,
-      language,
-      additionalLanguage,
-    );
+    const { data, warnings, columns } = isChaayaTemplate(template)
+      ? prepared
+      : await rasterizeReceiptIfEnabled(
+          prepared,
+          order,
+          bill,
+          business,
+          template,
+          useUnicode,
+          isReprint,
+          arabicShapingOverride,
+          language,
+          additionalLanguage,
+        );
     if (hasFinancialPrintWarning(warnings)) {
       return {
         ok: false,
@@ -2826,6 +2829,18 @@ export function formatReceipt(
     currency: 'USD',
   };
   // Merchant templates resolve through document pipeline; pack templates use compliance renderer.
+  if (isChaayaTemplate(template)) {
+    return renderChaayaReceipt(order, bill, biz, {
+      columns: cols,
+      useUnicode,
+      isReprint,
+      cutMode,
+      warnings,
+      arabicShaping,
+      language: lang,
+      capabilities,
+    });
+  }
   const selection = parseBillTemplateSelection(template);
   if (selection?.source === 'pack') {
     return renderPluginReceipt(
