@@ -86,6 +86,10 @@ require('module').Module._resolveFilename = (function (original) {
   };
 })(require('module').Module._resolveFilename);
 
+// Standalone Node/Termux has no Electron BrowserWindow for offscreen receipt rasterization;
+// disabling raster lets thermal printers fall back cleanly to ASCII currency (e.g. Rs 25.00).
+process.env.FLO_NO_ELECTRON_RASTER = '1';
+
 // Intercept `require('electron')` before any dist file loads it
 const Module = require('module');
 const originalLoad = Module._load;

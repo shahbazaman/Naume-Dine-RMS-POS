@@ -303,6 +303,10 @@ export function capabilitiesForPrinter(
   arabicShapingOverride?: boolean,
 ): ThermalPrinterCapabilities {
   const capabilities = getPrinterCapabilities(profile, arabicShapingOverride);
+  // Standalone Node/Termux server stubs BrowserWindow without Electron raster support.
+  if (process.env.FLO_NO_ELECTRON_RASTER === '1' && capabilities.raster.enabled) {
+    return { ...capabilities, raster: { ...capabilities.raster, enabled: false } };
+  }
   if (!capabilities.raster.enabled || !capabilities.raster.widthDots) return capabilities;
   const configuredDots = dotsForPaperWidth(String(paperWidth || ''));
   if (configuredDots === null || configuredDots >= capabilities.raster.widthDots)
