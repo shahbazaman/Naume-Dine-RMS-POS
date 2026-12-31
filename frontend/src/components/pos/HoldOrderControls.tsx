@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ChefHat, FolderOpen, LoaderCircle, Printer, RotateCcw } from 'lucide-react';
 import api from '@/lib/api';
+import { syncRecalledOrderToKitchen } from '@/lib/pos-recall-checkout';
 import { printDraftCart } from '@/lib/print-draft';
 import { useAuthStore } from '@/store/auth';
 import { useCartStore } from '@/store/cart';
@@ -97,7 +98,17 @@ export function HoldOrderControls({
     try {
       const cart = useCartStore.getState();
       let orderId = activeOriginalOrderId;
-      if (!orderId) {
+      if (orderId) {
+        const state = await syncRecalledOrderToKitchen(orderId);
+        if (state === 'already_paid') {
+          if (activeDraftId)
+            await useHeldDraftsStore.getState().completeDraft(activeDraftId, orderId);
+          cart.clearCart();
+          useHeldDraftsStore.getState().clearActiveDraft();
+          toast.success('This held order was already paid');
+          return;
+        }
+      } else {
         const orderRes = await api.post<{ order?: { id: number } }>('/orders', {
           type: cart.orderType,
           table_id: cart.tableId,

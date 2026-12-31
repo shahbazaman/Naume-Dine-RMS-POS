@@ -83,6 +83,11 @@ import {
   createOperationReference,
   operationHeaders,
 } from '@/lib/api';
+import {
+  completeActiveHeldDraftIfAny,
+  matchStoredPrepaidAttempt,
+  tryCheckoutRecalledHeldOrder,
+} from '@/lib/pos-recall-checkout';
 import { getCurrencySymbol, getCountryByCode } from '@/lib/countries';
 import { resolveScannedProduct } from '@/lib/scale-barcode';
 import { productNeedsCustomizer, scannedVariantNeedsCustomizer } from '@/lib/product-variants';
@@ -2378,26 +2383,18 @@ export default function POSPage() {
 
   const handlePlaceOrder = async () => {
     if (!validateOrderPreflight()) return;
-
+    if (!pendingOrder && (await tryCheckoutRecalledHeldOrder(setPaymentBill, setSubmitting)))
+      return;
     const cartFingerprint = buildCurrentCartFingerprint();
     // Prepaid stores collect payment before finishing the order.
     if (shouldTakePaymentNow && !pendingOrder) {
-      let matchingAttempt: PrepaidAttempt | null = null;
-      try {
-        const storedAttempt = readPrepaidAttempt();
-        if (
-          storedAttempt &&
-          storedAttempt.userId === activeUserId &&
-          doesAttemptMatchStore(storedAttempt, currentStoreId, initialStoreIdRef.current) &&
-          fingerprintsMatchAcrossScheduleToggle(storedAttempt.cartFingerprint, cartFingerprint) &&
-          storedAttempt.orderIdempotencyKey &&
-          storedAttempt.paymentIdempotencyKey
-        ) {
-          matchingAttempt = storedAttempt;
-        }
-      } catch {
-        // Storage failures are reported when checkout is confirmed.
-      }
+      const matchingAttempt = matchStoredPrepaidAttempt(
+        readPrepaidAttempt,
+        activeUserId,
+        cartFingerprint,
+        (a) => doesAttemptMatchStore(a, currentStoreId, initialStoreIdRef.current),
+        fingerprintsMatchAcrossScheduleToggle,
+      );
       prepaidRecoveryRef.current = null;
       prepaidFailureRef.current = null;
       setPrepaidRecovery(null);
@@ -4077,7 +4074,8 @@ export default function POSPage() {
     const originContext = readLiveSupportContext();
     const isSessionCurrent = () => checkSessionCurrent(originContext);
 
-    const bill = paymentBill; // capture before clearing state
+    const bill = paymentBill;
+    completeActiveHeldDraftIfAny(bill?.order_id);
     setPaymentBill(null);
     setCheckoutOverridePin(undefined);
     setCheckoutTable(null);
