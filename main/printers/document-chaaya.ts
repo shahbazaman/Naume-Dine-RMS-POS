@@ -275,7 +275,8 @@ export function renderChaayaReceipt(
   if (isDraft) {
     lines.push('{CENTER}{BOLD}DRAFT - NOT PAID{/BOLD}{/CENTER}');
   }
-  lines.push('{FEED}{CUT}');
+  // Separate '{CUT}' entry so buildEscPos emits ESC d 5 + GS V (flushes buffer cleanly & cuts).
+  lines.push('{CUT}');
 
   return buildEscPos(
     lines,
