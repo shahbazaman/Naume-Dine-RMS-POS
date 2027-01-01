@@ -252,13 +252,11 @@ export function AiProvidersCard({ isActive }: { isActive: boolean }) {
           >
             {(
               ['openrouter', 'openai', 'anthropic', 'gemini', 'openai-compatible', 'local'] as const
-            ).map(
-              (kind) => (
-                <option key={kind} value={kind}>
-                  {typeName(kind)}
-                </option>
-              ),
-            )}
+            ).map((kind) => (
+              <option key={kind} value={kind}>
+                {typeName(kind)}
+              </option>
+            ))}
           </select>
         </label>
         <label className="block text-sm">

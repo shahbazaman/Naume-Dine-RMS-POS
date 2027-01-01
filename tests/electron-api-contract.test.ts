@@ -113,6 +113,7 @@ async function run(): Promise<void> {
       'rasterizePrintDocument',
       'restoreBackup',
       'saveHtmlAsPdf',
+      'setAppIcon',
       'setAutoUpdateCheck',
       'setBetaChannel',
       'setSetting',

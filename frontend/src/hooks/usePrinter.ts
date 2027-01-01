@@ -159,10 +159,8 @@ function resolveCoreBillTemplate(
   const trimmed = value.trim();
   if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return null;
   try {
-    const selection = JSON.parse(trimmed) as { source?: unknown; id?: unknown };
-    return selection.source === 'core' && ['classic', 'compact', 'chaaya'].includes(String(selection.id))
-      ? (selection.id as CoreBillTemplate)
-      : null;
+    const { source: s, id } = JSON.parse(trimmed) as { source?: unknown; id?: unknown };
+    return s === 'core' && (id === 'classic' || id === 'compact' || id === 'chaaya') ? id : null;
   } catch {
     return null;
   }

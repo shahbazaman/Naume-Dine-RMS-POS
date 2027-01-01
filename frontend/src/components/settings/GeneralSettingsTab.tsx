@@ -99,10 +99,10 @@ export interface BusinessForm {
 }
 
 import {
-  NumberPatternInput,
+  InvoiceNumberPatternBlock,
+  OrderNumberPatternBlock,
   OrderNumberPreview,
 } from '@/components/settings/NumberPatternInput';
-import { INVOICE_PATTERN_PRESETS, NUMBER_PATTERN_PRESETS } from '@shared/order-numbering';
 
 export interface OrderNumberForm {
   prefix: string;
@@ -746,17 +746,14 @@ export function GeneralSettingsTab({
             countryCode={form.countryCode}
           />
         </div>
-        <div className="mt-4">
-          <NumberPatternInput
-            label="Custom Order Number Pattern (optional)"
-            value={orderNumberForm.orderPattern}
-            placeholder="{PREFIX}-{YYYY}{MM}{DD}-{SEQ:4} (leave blank for default)"
-            presets={NUMBER_PATTERN_PRESETS}
-            isAdmin={isAdmin}
-            showTokens
-            onChange={(val) => { markHydrationTouched('orderPattern'); setOrderNumberForm((p) => ({ ...p, orderPattern: val })); }}
-          />
-        </div>
+        <OrderNumberPatternBlock
+          value={orderNumberForm.orderPattern}
+          isAdmin={isAdmin}
+          onChange={(val) => {
+            markHydrationTouched('orderPattern');
+            setOrderNumberForm((p) => ({ ...p, orderPattern: val }));
+          }}
+        />
 
         <div className="mt-5 pt-5 border-t border-border space-y-3">
           {!orderNumberForm.resetDaily && (
@@ -840,16 +837,14 @@ export function GeneralSettingsTab({
               timezone={form.timezone}
               countryCode={form.countryCode}
             />
-            <div className="md:col-span-2">
-              <NumberPatternInput
-                label="Custom Invoice Number Pattern (optional)"
-                value={orderNumberForm.invoicePattern}
-                placeholder="{PREFIX}-{FY}-{SEQ:4} (leave blank for default)"
-                presets={INVOICE_PATTERN_PRESETS}
-                isAdmin={isAdmin}
-                onChange={(val) => { markHydrationTouched('invoicePattern'); setOrderNumberForm((p) => ({ ...p, invoicePattern: val })); }}
-              />
-            </div>
+            <InvoiceNumberPatternBlock
+              value={orderNumberForm.invoicePattern}
+              isAdmin={isAdmin}
+              onChange={(val) => {
+                markHydrationTouched('invoicePattern');
+                setOrderNumberForm((p) => ({ ...p, invoicePattern: val }));
+              }}
+            />
             <div>
               <label className="block text-sm text-muted-foreground mb-1">
                 {t('invoiceResetPeriod')}

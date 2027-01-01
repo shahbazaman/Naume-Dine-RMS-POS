@@ -7,6 +7,7 @@ import AuthGuard from '@/components/layout/AuthGuard';
 import { HtmlLangSync } from '@/components/layout/HtmlLangSync';
 import { AccentTheme } from '@/components/layout/AccentTheme';
 import { ThemeSync } from '@/components/layout/ThemeSync';
+import { ThemeWipeOverlay } from '@/components/layout/ThemeWipeOverlay';
 import { NumberInputWheelGuard } from '@/components/layout/NumberInputWheelGuard';
 import { DirectionalToaster } from '@/components/layout/DirectionalToaster';
 import DesktopDragSurface from '@/components/layout/DesktopDragSurface';
@@ -87,6 +88,7 @@ export default function RootLayout({
           <MenuActionHandler />
           <HtmlLangSync />
           <ThemeSync />
+          <ThemeWipeOverlay />
           <AccentTheme />
           <NumberInputWheelGuard />
           <AuthGuard>{children}</AuthGuard>

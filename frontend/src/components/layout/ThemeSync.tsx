@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useThemeMode, THEME_REHYDRATION_EVENT } from '@/store/theme';
+import { triggerThemeWipe } from '@/components/layout/ThemeWipeOverlay';
 import type { ThemeMode } from '@/store/theme';
 import api from '@/lib/api';
 
@@ -30,6 +31,7 @@ export function ThemeSync() {
   const setMode = useThemeMode((s) => s.setMode);
   const [hydrated, setHydrated] = useState(false);
   const authoritative = useRef(false);
+  const lastEffectiveDark = useRef<boolean | null>(null);
 
   useEffect(() => {
     // Effect scope so cleanup can cancel a pending re-check.
@@ -183,8 +185,8 @@ export function ThemeSync() {
         ? window.matchMedia('(prefers-color-scheme: dark)')
         : null;
 
-    const apply = () => {
-      const isDark = mode === 'dark' || (mode === 'system' && Boolean(media?.matches));
+    let wipeTimer: ReturnType<typeof setTimeout> | null = null;
+    const commitTheme = (isDark: boolean) => {
       html.classList.toggle('dark', isDark);
       if (window.electronAPI || authoritative.current || useThemeMode.getState().serverSynced) {
         try {
@@ -197,10 +199,43 @@ export function ThemeSync() {
       window.electronAPI?.setThemeEffective(isDark)?.catch(() => {});
     };
 
+    const apply = () => {
+      const isDark = mode === 'dark' || (mode === 'system' && Boolean(media?.matches));
+      const reducedMotion =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const shouldWipe =
+        lastEffectiveDark.current !== null &&
+        lastEffectiveDark.current !== isDark &&
+        useThemeMode.getState().userSelected &&
+        !reducedMotion;
+      lastEffectiveDark.current = isDark;
+      if (wipeTimer) {
+        clearTimeout(wipeTimer);
+        wipeTimer = null;
+      }
+      if (shouldWipe) {
+        triggerThemeWipe(isDark);
+        wipeTimer = setTimeout(() => {
+          wipeTimer = null;
+          commitTheme(isDark);
+        }, 560);
+        return;
+      }
+      commitTheme(isDark);
+    };
+
     apply();
-    if (mode !== 'system' || !media) return;
+    if (mode !== 'system' || !media) {
+      return () => {
+        if (wipeTimer) clearTimeout(wipeTimer);
+      };
+    }
     media.addEventListener('change', apply);
-    return () => media.removeEventListener('change', apply);
+    return () => {
+      if (wipeTimer) clearTimeout(wipeTimer);
+      media.removeEventListener('change', apply);
+    };
   }, [mode, hydrated]);
 
   return null;

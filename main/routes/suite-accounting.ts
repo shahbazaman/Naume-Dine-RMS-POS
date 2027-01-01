@@ -340,7 +340,10 @@ suiteAccountingRoutes.get('/gstr1', requirePermission('reports.view'), (req, res
     | undefined;
   const now = new Date();
   const defaultPeriod = `${String(now.getMonth() + 1).padStart(2, '0')}${now.getFullYear()}`;
-  const fp = String(req.query.fp || defaultPeriod).replace(/[^0-9]/g, '').slice(0, 6) || defaultPeriod;
+  const fp =
+    String(req.query.fp || defaultPeriod)
+      .replace(/[^0-9]/g, '')
+      .slice(0, 6) || defaultPeriod;
   const bills = db
     .prepare(
       `SELECT bill_number, COALESCE(subtotal, 0) AS subtotal, COALESCE(tax_amount, 0) AS tax_amount,

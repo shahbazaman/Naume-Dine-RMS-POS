@@ -1,7 +1,18 @@
 'use client';
 
 import { useCallback, useSyncExternalStore } from 'react';
-import { ChefHat, KeyRound, LogOut, Moon, RotateCcw, Sun, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react';
+import {
+  ChefHat,
+  KeyRound,
+  LogOut,
+  Moon,
+  RotateCcw,
+  Sun,
+  Volume2,
+  VolumeX,
+  Wifi,
+  WifiOff,
+} from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import type { ConnectionMode } from '@/hooks/useKdsConnection';
 import type { KdsViewMode } from '@/hooks/useKdsView';
@@ -151,7 +162,11 @@ export function KdsHeader({
               className={`min-w-11 min-h-11 p-2 hover:bg-muted rounded-lg ms-1 ${
                 voiceEnabled ? 'text-brand' : 'text-slate-700 dark:text-slate-300'
               }`}
-              title={voiceEnabled ? 'Voice callout ON (click to mute)' : 'Voice callout OFF (click to enable)'}
+              title={
+                voiceEnabled
+                  ? 'Voice callout ON (click to mute)'
+                  : 'Voice callout OFF (click to enable)'
+              }
               aria-label="Toggle voice callout"
             >
               {voiceEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
@@ -197,7 +212,11 @@ export function KdsHeader({
               const nextMode: 'light' | 'dark' = currentDark ? 'light' : 'dark';
               selectMode(nextMode);
               persistKdsThemeOverride(nextMode);
-              if (typeof document !== 'undefined') {
+              if (
+                typeof document !== 'undefined' &&
+                (typeof window === 'undefined' ||
+                  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+              ) {
                 document.documentElement?.classList?.toggle('dark', nextMode === 'dark');
               }
             }}

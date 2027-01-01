@@ -12,6 +12,7 @@ import { getDatabase, now } from '../db';
 import { diffForAudit, redactForAudit } from '../lib/audit-redaction';
 import { getChangeContext, getContextIntegration, getContextUserId } from './change-context';
 import { emitDomainEvent } from './domain-events';
+import { notifyBackupFailed } from './owner-whatsapp-alert';
 import './order-events';
 
 export type AuditActor = {
@@ -197,6 +198,16 @@ export function recordStandaloneAudit(record: AuditRecord): void {
   try {
     const db = record.db ?? getDatabase();
     db.transaction(() => insertAuditRow(db, record))();
+    if (record.action === 'backup.failed') {
+      const dest = record.details?.destination;
+      const errCode = record.details?.error_code;
+      if (dest === 'google_drive' || dest === 'dropbox') {
+        notifyBackupFailed(
+          dest === 'google_drive' ? 'Google Drive' : 'Dropbox',
+          typeof errCode === 'string' ? errCode : null,
+        );
+      }
+    }
   } catch (error) {
     console.error(`[Audit] Could not record ${record.action}:`, error);
   }

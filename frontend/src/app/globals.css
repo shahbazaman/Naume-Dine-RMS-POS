@@ -694,3 +694,51 @@ html[data-demo='true'] body::after {
     -webkit-overflow-scrolling: touch;
   }
 }
+
+/* Organic dripping liquid theme wipe transition */
+@keyframes flo-liquid-wipe-pour {
+  0% {
+    transform: translate3d(0, -100%, 0);
+  }
+  52% {
+    transform: translate3d(0, -2%, 0);
+  }
+  65% {
+    transform: translate3d(0, 0%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0%, 0);
+  }
+}
+@keyframes flo-liquid-wipe-fade {
+  0%,
+  56% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.flo-theme-wipe-overlay {
+  animation: flo-liquid-wipe-fade 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.flo-theme-wipe-curtain {
+  position: fixed;
+  inset: 0;
+  will-change: transform;
+  transform: translate3d(0, -100%, 0);
+}
+.flo-theme-wipe-curtain--main {
+  animation: flo-liquid-wipe-pour 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.flo-theme-wipe-curtain--trail {
+  animation: flo-liquid-wipe-pour 1100ms 45ms cubic-bezier(0.18, 0.9, 0.32, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flo-theme-wipe-overlay,
+  .flo-theme-wipe-curtain--main,
+  .flo-theme-wipe-curtain--trail {
+    animation: none;
+    display: none;
+  }
+}

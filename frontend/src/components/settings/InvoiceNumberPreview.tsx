@@ -44,7 +44,13 @@ export function InvoiceNumberPreview({
       : [
           prefix,
           includePeriod || resetPeriod !== 'never'
-            ? formatInvoicePreviewSegment(resetPeriod, fyStartMonth, fyStartDay, timezone, countryCode)
+            ? formatInvoicePreviewSegment(
+                resetPeriod,
+                fyStartMonth,
+                fyStartDay,
+                timezone,
+                countryCode,
+              )
             : '',
           '0001',
         ]

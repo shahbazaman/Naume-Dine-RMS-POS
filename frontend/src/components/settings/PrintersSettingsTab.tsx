@@ -30,6 +30,7 @@ import { PrinterStatusBadge } from '@/components/settings/PrinterStatusBadge';
 import { formatPrinterSettingsErrorMessage } from '@/lib/printer/warnings';
 import { LANGUAGES, type Language } from '@/lib/i18n';
 import {
+  billTemplateCardDescription,
   isTemplateCardSelected,
   type BillTemplateSelectionSource,
 } from '@/lib/bill-template-picker';
@@ -1503,9 +1504,7 @@ export function PrintersSettingsTab({
                   {card.preview}
                 </pre>
                 <p className="text-xs text-muted-foreground">
-                  {card.source === 'plugin' || card.source === 'merchant' || card.id === 'chaaya'
-                    ? card.description
-                    : t(card.id === 'classic' ? 'billTemplateClassicDesc' : 'billTemplateCompactDesc')}
+                  {billTemplateCardDescription(card, t)}
                 </p>
               </button>
             );

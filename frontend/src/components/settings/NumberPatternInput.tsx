@@ -3,9 +3,58 @@
 import { Ltr } from '@/components/layout/Ltr';
 import {
   formatCustomNumberPattern,
+  INVOICE_PATTERN_PRESETS,
+  NUMBER_PATTERN_PRESETS,
   validateNumberPattern,
   type NumberPatternPreset,
 } from '@shared/order-numbering';
+
+export function OrderNumberPatternBlock({
+  value,
+  isAdmin,
+  onChange,
+}: {
+  value: string;
+  isAdmin: boolean;
+  onChange: (val: string) => void;
+}) {
+  return (
+    <div className="mt-4">
+      <NumberPatternInput
+        label="Custom Order Number Pattern (optional)"
+        value={value}
+        placeholder="{PREFIX}-{YYYY}{MM}{DD}-{SEQ:4} (leave blank for default)"
+        presets={NUMBER_PATTERN_PRESETS}
+        isAdmin={isAdmin}
+        showTokens
+        onChange={onChange}
+      />
+    </div>
+  );
+}
+
+export function InvoiceNumberPatternBlock({
+  value,
+  isAdmin,
+  onChange,
+}: {
+  value: string;
+  isAdmin: boolean;
+  onChange: (val: string) => void;
+}) {
+  return (
+    <div className="md:col-span-2">
+      <NumberPatternInput
+        label="Custom Invoice Number Pattern (optional)"
+        value={value}
+        placeholder="{PREFIX}-{FY}-{SEQ:4} (leave blank for default)"
+        presets={INVOICE_PATTERN_PRESETS}
+        isAdmin={isAdmin}
+        onChange={onChange}
+      />
+    </div>
+  );
+}
 
 interface OrderPreviewProps {
   label: string;
@@ -18,6 +67,23 @@ interface OrderPreviewProps {
   fyStartMonth: number;
   fyStartDay: number;
   countryCode?: string;
+}
+
+export interface OrderPatternProps {
+  prefix: string;
+  orderPattern: string;
+  invoicePattern: string;
+  includeDate: boolean;
+  resetDaily: boolean;
+  sampleOrderDate: string;
+  timezone?: string;
+  fyStartMonth: number;
+  fyStartDay: number;
+  countryCode?: string;
+  isAdmin: boolean;
+  label: string;
+  onOrderPattern: (value: string) => void;
+  onInvoicePattern: (value: string) => void;
 }
 
 export function OrderNumberPreview(p: OrderPreviewProps) {

@@ -2,13 +2,35 @@ import * as path from 'path';
 import type { BrowserWindow, IpcMain, Tray } from 'electron';
 import { nativeImage } from 'electron';
 
-export function registerSetAppIconHandler(options: {
-  ipcMain: IpcMain;
-  getMainWindow: () => BrowserWindow | null;
-  getTray: () => Tray | null;
-  isDev: boolean;
-}): void {
-  const { ipcMain, getMainWindow, getTray, isDev } = options;
+export function buildAboutDetail(opts: {
+  version: string;
+  electron: string;
+  node: string;
+  ip: string;
+  serverPort: number;
+  kdsPort: number;
+  serverAppPort: number;
+}): string {
+  return [
+    `Version: ${opts.version} | Electron: ${opts.electron} | Node: ${opts.node}`,
+    'Developed by Shahbaz',
+    'Instagram: https://www.instagram.com/shahbaz.____?fqnt=aDRtMGQwb2Nqczhy&utm_source=qr',
+    'LinkedIn: https://linkedin.com/in/shahbazaman',
+    'Website: https://portfolio-shahbazaman.vercel.app/',
+    'WhatsApp: https://wa.me/919567194946 (9567194946)',
+    '',
+    'A self-hosted, offline-first Point of Sale system. Your data stays yours.',
+    `POS: http://flo.local:${opts.serverPort} | KDS: http://flo.local:${opts.kdsPort} | Server App: http://flo.local:${opts.serverAppPort}`,
+    `IP fallback — KDS: http://${opts.ip}:${opts.kdsPort} | Server App: http://${opts.ip}:${opts.serverAppPort}`,
+  ].join('\n');
+}
+
+export function registerSetAppIconHandler(
+  ipcMain: IpcMain,
+  getMainWindow: () => BrowserWindow | null,
+  getTray: () => Tray | null,
+  isDev: boolean,
+): void {
   ipcMain.handle('set-app-icon', (event, dataUrl: unknown) => {
     const win = getMainWindow();
     if (!win || win.isDestroyed() || event.sender !== win.webContents) {

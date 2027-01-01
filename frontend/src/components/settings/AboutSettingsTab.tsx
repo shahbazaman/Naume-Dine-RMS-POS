@@ -1,6 +1,6 @@
 'use client';
 
-import { MessageCircle, QrCode, Smartphone } from 'lucide-react';
+import { Globe, MessageCircle, QrCode, Smartphone } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import {
   SettingsSectionCard,
@@ -94,6 +94,15 @@ export function AboutSettingsTab({ moreApps, moreAppsLoading }: AboutSettingsTab
                 <circle cx="4" cy="4" r="2" />
               </svg>
               LinkedIn
+            </a>
+            <a
+              href="https://portfolio-shahbazaman.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-brand hover:text-brand"
+            >
+              <Globe size={18} aria-hidden="true" />
+              Website
             </a>
             <a
               href="https://wa.me/919567194946"

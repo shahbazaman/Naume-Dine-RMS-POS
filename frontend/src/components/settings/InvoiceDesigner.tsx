@@ -95,7 +95,11 @@ const PRESETS: ReadonlyArray<{
     blocks: [
       { kind: 'business-header', visible: true },
       { kind: 'document-meta', visible: true, labels: { title: 'RECEIPT', invoiceNumber: 'Bill' } },
-      { kind: 'item-table', visible: true, labels: { item: 'Item', quantity: 'Qty', amount: 'Amt' } },
+      {
+        kind: 'item-table',
+        visible: true,
+        labels: { item: 'Item', quantity: 'Qty', amount: 'Amt' },
+      },
       { kind: 'tax-breakdown', visible: true },
       { kind: 'totals', visible: true, labels: { grandTotal: 'TOTAL' } },
       { kind: 'customer', visible: false },
@@ -547,13 +551,7 @@ export function InvoiceDesigner({
               {preset.label}
             </Button>
           ))}
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            disabled={busy}
-            onClick={resetAllLabels}
-          >
+          <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={resetAllLabels}>
             <RotateCcw className="size-3.5" />
             Reset Labels
           </Button>

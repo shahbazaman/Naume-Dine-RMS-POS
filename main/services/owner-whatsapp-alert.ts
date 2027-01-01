@@ -26,14 +26,20 @@ export function sendOwnerWhatsAppAlert(title: string, details: string): void {
       kind: 'z_report',
       userId: null,
     }).catch((err) => {
-      console.warn('[OwnerAlert] WhatsApp alert skipped:', err instanceof Error ? err.message : err);
+      console.warn(
+        '[OwnerAlert] WhatsApp alert skipped:',
+        err instanceof Error ? err.message : err,
+      );
     });
   } catch (err) {
     console.warn('[OwnerAlert] Alert error:', err instanceof Error ? err.message : err);
   }
 }
 
-export function notifyBackupFailed(provider: 'Google Drive' | 'Dropbox', errorCode?: string | null): void {
+export function notifyBackupFailed(
+  provider: 'Google Drive' | 'Dropbox',
+  errorCode?: string | null,
+): void {
   const details = `Backup to ${provider} failed${errorCode ? ` (${errorCode})` : ''}. Please check Settings -> Backup & Data and create a local backup.`;
   sendOwnerWhatsAppAlert('BACKUP FAILED ALERT', details);
 }

@@ -126,7 +126,7 @@ import {
   runModalUnlessBackgroundLaunch,
   type TitleBarMode,
 } from './window-options';
-import { registerSetAppIconHandler } from './set-app-icon';
+import { buildAboutDetail, registerSetAppIconHandler } from './set-app-icon';
 import { registerDirectUpdateIpcHandlers } from './update-ipc';
 import {
   applyTitleBarOverlayTheme,
@@ -1288,7 +1288,7 @@ function createTray(): void {
 
     const contextMenu = Menu.buildFromTemplate([
       {
-        label: 'Open Shahbaz',
+        label: 'Open Flo',
         click: () => {
           showMainWindow();
         },
@@ -1627,24 +1627,21 @@ function createMenu(): void {
 }
 
 function showAbout(): void {
-  const ip = getLocalIP();
   const kdsPort = getKdsPort();
   const serverAppPort = getServerAppPort();
   dialog.showMessageBox({
     type: 'info',
     title: 'About Naume RMS and POS',
     message: 'Naume RMS and POS',
-    detail: [
-      `Version: ${app.getVersion()} | Electron: ${process.versions.electron} | Node: ${process.versions.node}`,
-      'Developed by Shahbaz',
-      'Instagram: https://www.instagram.com/shahbaz.____?fqnt=aDRtMGQwb2Nqczhy&utm_source=qr',
-      'LinkedIn: https://linkedin.com/in/shahbazaman',
-      'WhatsApp: https://wa.me/919567194946 (9567194946)',
-      '',
-      'A self-hosted, offline-first Point of Sale system. Your data stays yours.',
-      `POS: http://flo.local:${getServerPort()} | KDS: http://flo.local:${kdsPort} | Server App: http://flo.local:${serverAppPort}`,
-      `IP fallback — KDS: http://${ip}:${kdsPort} | Server App: http://${ip}:${serverAppPort}`,
-    ].join('\n'),
+    detail: buildAboutDetail({
+      version: app.getVersion(),
+      electron: process.versions.electron,
+      node: process.versions.node,
+      ip: getLocalIP(),
+      serverPort: getServerPort(),
+      kdsPort,
+      serverAppPort,
+    }),
   });
 }
 
@@ -1726,8 +1723,18 @@ async function initialize(): Promise<void> {
       if (isShutdownRequested()) return;
 
       console.log('[Flo] Registering IPC handlers...');
-      registerIpcHandlers(shutdownSignal, () => mainWindow, showMainWindow, () => currentEffectiveIsDark);
-      registerSetAppIconHandler({ ipcMain, getMainWindow: () => mainWindow, getTray: () => tray, isDev });
+      registerIpcHandlers(
+        shutdownSignal,
+        () => mainWindow,
+        showMainWindow,
+        () => currentEffectiveIsDark,
+      );
+      registerSetAppIconHandler(
+        ipcMain,
+        () => mainWindow,
+        () => tray,
+        isDev,
+      );
 
       registerDirectUpdateIpcHandlers({
         ipcMain,
