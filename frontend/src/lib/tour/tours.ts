@@ -395,34 +395,6 @@ const PAGE_EXTRAS: Record<string, readonly TourStep[]> = {
       title: 'Export sales',
       body: 'Download the sales as a spreadsheet or PDF to share with your accountant.',
     },
-    {
-      id: 'dashboard-support-button',
-      target: 'support-flo-cafe',
-      title: 'Support FloCafe',
-      body: 'Opens a short note on how to support the free project. Nothing is charged in the app. It is hidden in store builds and while a cart is open.',
-      permission: 'settings.manage',
-      device: 'desktop',
-      practice: {
-        tasks: [
-          {
-            id: 'open-support',
-            text: 'Tap the heart button.',
-            done: { click: 'support-flo-cafe' },
-          },
-        ],
-      },
-    },
-    {
-      id: 'dashboard-support-dialog',
-      target: 'support-flo-cafe-dialog',
-      title: 'Why support FloCafe',
-      body: 'The note explains what the project costs to run and where donations go. Its links open in your browser and nothing is charged in the app. Practice does not open them.',
-      permission: 'settings.manage',
-      device: 'desktop',
-      practiceOnly: true,
-      optional: true,
-      after: ['dialog-close'],
-    },
   ],
   '/channel-orders': [
     {
