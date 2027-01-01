@@ -1207,8 +1207,8 @@ async function main() {
     assertEqual(templateListRes.status, 200, 'manager can list available bill templates');
     assertEqual(
       templateListRes.data.core.join(','),
-      'classic,compact',
-      'core exposes only generic built-in templates',
+      'classic,compact,chaaya',
+      'core exposes built-in templates including chaaya',
     );
     const pluginTemplate = templateListRes.data.plugins.find(
       (entry: any) => entry.id === 'in.gst.tax-invoice.v1',

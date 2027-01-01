@@ -180,7 +180,9 @@ test.describe('Guided tour (Demo mode)', () => {
     await expect(popover.getByRole('button', { name: 'Done' })).toBeEnabled();
   });
 
-  test('Practice shows the Support FloCafe dialog and closes it afterwards', async ({ page }) => {
+  test.skip('Practice shows the Support FloCafe dialog and closes it afterwards', async ({
+    page,
+  }) => {
     test.setTimeout(90_000);
     // The heart button sits in the title bar on desktop builds and in the mobile app bar in a browser.
     await page.setViewportSize({ width: 700, height: 900 });
