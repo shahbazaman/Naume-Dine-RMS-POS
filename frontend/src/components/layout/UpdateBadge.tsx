@@ -17,7 +17,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useUpdateStatus } from '@/hooks/useUpdateStatus';
 import { UpdateInstallGuardDialog } from '@/components/updates/UpdateInstallGuardDialog';
-import { SupportFloCafeCard } from '@/components/support/SupportFloCafe';
 
 export default function UpdateBadge() {
   const { updateStatus, appVersion, downloadUpdate, restartAndInstall } = useUpdateStatus();
@@ -94,10 +93,6 @@ export default function UpdateBadge() {
           <p className="mt-1.5 text-gray-400 dark:text-muted-foreground">
             {t('currentVersion', { version: appVersion })}
           </p>
-        </div>
-
-        <div className="px-2 pb-1">
-          <SupportFloCafeCard />
         </div>
 
         {isAvailable && (

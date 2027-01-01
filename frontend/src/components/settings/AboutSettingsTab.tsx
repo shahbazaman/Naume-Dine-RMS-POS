@@ -30,18 +30,7 @@ export function AboutSettingsTab({ moreApps, moreAppsLoading }: AboutSettingsTab
     <SettingsTabShell>
       <SettingsSectionCard data-setting-section="about-flocafe">
         <SettingsSectionHeader title={t('aboutFloCafe')} className="mb-4" />
-        <p className="text-sm text-muted-foreground mb-3">{t('aboutDescription')}</p>
-        <p className="text-sm text-muted-foreground mb-6">
-          {t('aboutFunding')}{' '}
-          <a
-            href="https://flopos.com/why-free"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-brand underline"
-          >
-            {t('aboutWhyFree')}
-          </a>
-        </p>
+        <p className="text-sm text-muted-foreground mb-6">{t('aboutDescription')}</p>
         <div className="mb-6 rounded-xl border border-border bg-muted/40 p-4">
           <p className="text-sm font-semibold text-foreground mb-3">
             Developed by <span className="text-brand">Shahbaz</span>

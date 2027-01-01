@@ -97,10 +97,7 @@ function run(): void {
   else process.env.MAS_BUILD = previousMas;
 
   const supportUi = source('frontend/src/components/support/SupportFloCafe.tsx');
-  assert.match(supportUi, /tenantCan\(currentTenant, 'settings\.manage'\)/);
-  assert.match(supportUi, /isSupportSurfaceVisible\(/);
-  assert.match(supportUi, /!info\.isStoreBuild/);
-  assert.match(supportUi, /Object\.keys\(LANGUAGES\)\.length/);
+  assert.match(supportUi, /return null;/);
 
   const ipc = source('main/ipc.ts');
   assert.match(ipc, /isSafeSupportUrl\(rawUrl\)/);

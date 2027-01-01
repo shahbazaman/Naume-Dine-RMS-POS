@@ -219,7 +219,7 @@ export function ThemeSync() {
         wipeTimer = setTimeout(() => {
           wipeTimer = null;
           commitTheme(isDark);
-        }, 560);
+        }, 440);
         return;
       }
       commitTheme(isDark);

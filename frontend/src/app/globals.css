@@ -695,50 +695,85 @@ html[data-demo='true'] body::after {
   }
 }
 
-/* Organic dripping liquid theme wipe transition */
-@keyframes flo-liquid-wipe-pour {
+/* Diagonal liquid streak wipe transition (bottom-left → top-right) */
+@keyframes flo-wipe-streak {
   0% {
-    transform: translate3d(0, -100%, 0);
+    transform: translate3d(-115%, 0, 0) scaleX(0.95);
   }
-  52% {
-    transform: translate3d(0, -2%, 0);
+  42% {
+    transform: translate3d(0%, 0, 0) scaleX(1.15);
   }
-  65% {
-    transform: translate3d(0, 0%, 0);
+  58% {
+    transform: translate3d(0%, 0, 0) scaleX(1.15);
   }
   100% {
-    transform: translate3d(0, 0%, 0);
+    transform: translate3d(120%, 0, 0) scaleX(0.9);
   }
 }
-@keyframes flo-liquid-wipe-fade {
+@keyframes flo-wipe-sheet {
   0%,
+  34% {
+    opacity: 0;
+  }
+  44%,
   56% {
     opacity: 1;
   }
+  66%,
   100% {
     opacity: 0;
   }
 }
-.flo-theme-wipe-overlay {
-  animation: flo-liquid-wipe-fade 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+@keyframes flo-wipe-drop {
+  0% {
+    transform: translate3d(-160%, 0, 0) scale(0.4);
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) scale(0.25);
+    opacity: 0;
+  }
 }
-.flo-theme-wipe-curtain {
-  position: fixed;
-  inset: 0;
+.flo-liquid-wipe__stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 175vmax;
+  height: 175vmax;
+  transform: translate(-50%, -50%) rotate(-38deg);
+}
+.flo-liquid-wipe__streak {
+  position: absolute;
+  left: 0;
+  width: 135%;
+  border-radius: 9999px;
   will-change: transform;
-  transform: translate3d(0, -100%, 0);
+  transform: translate3d(-115%, 0, 0);
+  animation-name: flo-wipe-streak;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  animation-fill-mode: forwards;
 }
-.flo-theme-wipe-curtain--main {
-  animation: flo-liquid-wipe-pour 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.flo-liquid-wipe__sheet {
+  position: absolute;
+  inset: -10%;
+  opacity: 0;
+  animation: flo-wipe-sheet 920ms ease-in-out forwards;
 }
-.flo-theme-wipe-curtain--trail {
-  animation: flo-liquid-wipe-pour 1100ms 45ms cubic-bezier(0.18, 0.9, 0.32, 1) forwards;
+.flo-liquid-wipe__drop {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: flo-wipe-drop 860ms cubic-bezier(0.55, 0, 0.45, 1) forwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  .flo-theme-wipe-overlay,
-  .flo-theme-wipe-curtain--main,
-  .flo-theme-wipe-curtain--trail {
-    animation: none;
+  .flo-liquid-wipe {
     display: none;
   }
 }

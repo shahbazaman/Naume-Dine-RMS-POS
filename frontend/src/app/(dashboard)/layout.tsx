@@ -22,7 +22,6 @@ import { normalizePathname } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth';
 import { usePosSettingsStore } from '@/store/pos-settings';
 import api from '@/lib/api';
-import { SupportFloCafeHost } from '@/components/support/SupportFloCafe';
 import { ReviewFloCafeButton } from '@/components/review/ReviewFloCafe';
 import ReviewPromptHost from '@/components/review/ReviewPromptHost';
 import { SoundAlertCenter } from '@/components/sound/SoundAlertCenter';
@@ -145,7 +144,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         )}
         {pathname !== '/kds' && <AiAssistantPanel key={userId ?? 'anon'} />}
         <UpdateAvailableDialog />
-        <SupportFloCafeHost />
         <ReviewPromptHost />
         {!isPos && <ProductAnalyticsDialog />}
         <DiagnosticsPromptCard />

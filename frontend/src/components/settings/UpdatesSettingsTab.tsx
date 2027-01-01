@@ -12,7 +12,6 @@ import {
 } from '@/components/settings/SettingsSectionCard';
 import { SettingsTabShell } from '@/components/settings/SettingsTabShell';
 import { SettingsTabSkeleton } from '@/components/settings/SettingsTabSkeleton';
-import { SupportFloCafeCard } from '@/components/support/SupportFloCafe';
 
 export interface UpdatesSettingsTabProps {
   isAdmin: boolean;
@@ -36,7 +35,6 @@ export function UpdatesSettingsTab({ isAdmin }: UpdatesSettingsTabProps) {
 
   return (
     <SettingsTabShell>
-      <SupportFloCafeCard />
       <SettingsSectionCard data-setting-section="software-updates" className="space-y-4">
         <SettingsSectionHeader
           icon={<RefreshCw size={20} />}
