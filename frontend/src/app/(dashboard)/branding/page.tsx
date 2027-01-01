@@ -67,7 +67,7 @@ export default function BrandingPage() {
       });
       window.dispatchEvent(new CustomEvent(BRANDING_UPDATED_EVENT));
       setMessage(
-        'Branding saved! Your logo and client name now appear in the sidebar and dashboards.',
+        'Branding saved! Your logo and client name now appear in the sidebar, dashboards, browser tab, and desktop app window/tray icon.',
       );
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;

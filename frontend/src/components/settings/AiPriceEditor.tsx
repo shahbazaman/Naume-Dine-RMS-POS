@@ -7,7 +7,7 @@ import api from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import type { AiModelPrice } from '@shared/ai-usage';
 
-const KINDS = ['openrouter', 'openai', 'openai-compatible', 'gemini', 'local'];
+const KINDS = ['openrouter', 'openai', 'anthropic', 'openai-compatible', 'gemini', 'local'];
 const EMPTY = {
   providerKind: 'openrouter',
   modelId: '',

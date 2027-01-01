@@ -1,6 +1,6 @@
 'use client';
 
-import { QrCode, Smartphone } from 'lucide-react';
+import { MessageCircle, QrCode, Smartphone } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import {
   SettingsSectionCard,
@@ -42,6 +42,70 @@ export function AboutSettingsTab({ moreApps, moreAppsLoading }: AboutSettingsTab
             {t('aboutWhyFree')}
           </a>
         </p>
+        <div className="mb-6 rounded-xl border border-border bg-muted/40 p-4">
+          <p className="text-sm font-semibold text-foreground mb-3">
+            Developed by <span className="text-brand">Shahbaz</span>
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href="https://www.instagram.com/shahbaz.____?fqnt=aDRtMGQwb2Nqczhy&utm_source=qr"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-brand hover:text-brand"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+              </svg>
+              Instagram
+            </a>
+            <a
+              href="https://linkedin.com/in/shahbazaman"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-brand hover:text-brand"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                <rect width="4" height="12" x="2" y="9" />
+                <circle cx="4" cy="4" r="2" />
+              </svg>
+              LinkedIn
+            </a>
+            <a
+              href="https://wa.me/919567194946"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-brand hover:text-brand"
+            >
+              <MessageCircle size={18} aria-hidden="true" />
+              WhatsApp (9567194946)
+            </a>
+          </div>
+        </div>
         <div className="space-y-3">
           <a
             href="https://github.com/FreeOpenSourcePOS/FloCafe"

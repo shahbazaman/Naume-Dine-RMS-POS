@@ -32,7 +32,7 @@ import { SHUTDOWN_TIMEOUT_MS } from '../shutdown';
 import { isOfflineMode } from './offline-mode';
 import { clearInMemoryRevokedTokens, clearUserAuthCache } from '../middleware/security';
 import { clearJWTSecretCache } from '../security/jwt-secret';
-import { recordStandaloneAudit } from './audit-log';
+import { notifyBackupFailed } from './owner-whatsapp-alert'; import { recordStandaloneAudit } from './audit-log';
 
 type OAuth2Client = InstanceType<typeof googleAuth.OAuth2>;
 type DriveClient = ReturnType<typeof drive>;
@@ -3723,7 +3723,7 @@ class GoogleDriveService {
       details: { destination: 'google_drive', kind: job.kind, error_code: job.error_code },
       eventData: { destination: 'google_drive', kind: job.kind },
       events: job.state === 'succeeded' ? undefined : ['backup.failed'],
-    });
+    }); if (job.state === 'failed') notifyBackupFailed('Google Drive', job.error_code);
   }
 
   private retentionFromSettings(settings: Record<string, string>): number {

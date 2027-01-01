@@ -302,6 +302,34 @@ export default function SupportPage() {
       </Tabs>
 
       <OnboardingReplayCard />
+
+      <div className="rounded-xl border border-border bg-card p-5 space-y-2">
+        <h2 className="text-base font-semibold text-foreground">
+          Safe Remote Maintenance Guide (Zero Overhead)
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          For security and performance, this POS does not run any hidden background terminal. When
+          remote support or troubleshooting is needed:
+        </p>
+        <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
+          <li>
+            <strong>First step:</strong> Open <strong>Store Doctor</strong> and click{' '}
+            <strong>Copy All Reports</strong>, then paste the report to support or WhatsApp.
+          </li>
+          <li>
+            <strong>Remote desktop (visual help):</strong> Use <strong>RustDesk</strong> only while
+            you actively approve the session.
+          </li>
+          <li>
+            <strong>Private network access:</strong> Use <strong>Tailscale</strong> for encrypted
+            point-to-point access between your devices without exposing ports publicly.
+          </li>
+          <li>
+            <strong>Command-line maintenance (advanced):</strong> Enable OS <strong>SSH</strong>{' '}
+            only on demand when updating Linux/Termux devices.
+          </li>
+        </ul>
+      </div>
     </div>
   );
 }

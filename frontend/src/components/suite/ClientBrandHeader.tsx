@@ -76,6 +76,24 @@ export function useClientBranding(): ClientBranding {
     };
   }, [tenantId]);
 
+  // Apply custom branding logo as browser favicon and desktop window/tray icon.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const logo = branding.client_logo?.startsWith('data:image/') ? branding.client_logo : '';
+    if (logo) {
+      let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+      if (!link) {
+        link = document.createElement('link');
+        link.rel = 'icon';
+        document.head.appendChild(link);
+      }
+      link.href = logo;
+    }
+    if (window.electronAPI?.setAppIcon) {
+      void window.electronAPI.setAppIcon(logo);
+    }
+  }, [branding.client_logo]);
+
   return branding;
 }
 

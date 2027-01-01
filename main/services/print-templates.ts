@@ -1,7 +1,7 @@
 import { getDatabase } from '../db';
 import { loadMerchantPrintTemplateRow } from './merchant-print-templates';
 
-export const CORE_BILL_TEMPLATES = ['classic', 'compact'] as const;
+export const CORE_BILL_TEMPLATES = ['classic', 'compact', 'chaaya'] as const;
 export type CoreBillTemplate = (typeof CORE_BILL_TEMPLATES)[number];
 
 export interface InstalledPrintTemplate {

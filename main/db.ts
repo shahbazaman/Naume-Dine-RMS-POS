@@ -12,7 +12,8 @@ import { SHUTDOWN_TIMEOUT_MS } from './shutdown';
 import { resolveContainedPath } from './lib/path-containment';
 import { serializeMerchantTemplatePayload, validateMerchantTemplateText } from '../shared/print';
 import { ROLE_KEYS } from '../shared/role-permissions';
-import { formatFinancialYearSegment } from '../shared/order-numbering';
+import { formatFinancialYearSegment, validateNumberPattern } from '../shared/order-numbering';
+import { allocateCustomPatternNumber } from './services/custom-number-pattern';
 import {
   businessDateForInstant,
   dateTimeFormat,
@@ -8846,7 +8847,7 @@ export const MIGRATIONS: { version: number; name: string; up: () => void }[] = [
       const rawValue = typeof current?.value === 'string' ? current.value.trim() : '';
       if (rawValue.length > 0 && !(rawValue.startsWith('{') && rawValue.endsWith('}'))) {
         let upgraded: string | null = null;
-        if (['classic', 'compact'].includes(rawValue.toLowerCase())) {
+        if (['classic', 'compact', 'chaaya'].includes(rawValue.toLowerCase())) {
           upgraded = JSON.stringify({ source: 'core', id: rawValue.toLowerCase() });
         } else if (
           db.prepare('SELECT 1 FROM installed_print_templates WHERE template_id = ?').get(rawValue)
@@ -12060,55 +12061,31 @@ function allocateUniqueNumber(
 export function generateOrderNumber(): string {
   const prefix = sanitizedNumberPrefix(getSettingValue('order_number_prefix'), 'ORD');
   const resetDaily = getSettingValue('order_number_reset_daily') !== 'false';
-  const includeDate = orderNumberIncludesDate(
-    getSettingValue('order_number_include_date') !== 'false',
-    resetDaily,
-  );
+  const includeDate = orderNumberIncludesDate(getSettingValue('order_number_include_date') !== 'false', resetDaily);
   const timezone = requireTenantTimezone();
-
-  // Per-day bucket when reset daily, otherwise a single bucket.
+  const customPattern = (getSettingValue('order_number_pattern') || '').trim();
   const dateStamp = dateStampInTimezone(timezone);
   const bucket = resetDaily ? dateStamp : 'ALL';
-  return allocateUniqueNumber(
-    'orders',
-    bucket,
-    'orders',
-    'order_number',
-    [prefix, includeDate ? dateStamp : ''].filter(Boolean),
-  );
+  if (customPattern && !validateNumberPattern(customPattern)) {
+    return allocateCustomPatternNumber({ db, getNextSequence, countryCode: getSettingValue('country'), sequence: 'orders', bucket, table: 'orders', column: 'order_number', pattern: customPattern, prefix, timezone, fyStartMonth: 4, fyStartDay: 1 });
+  }
+  return allocateUniqueNumber('orders', bucket, 'orders', 'order_number', [prefix, includeDate ? dateStamp : ''].filter(Boolean));
 }
 
 export function generateBillNumber(): string {
   const prefix = sanitizedNumberPrefix(getSettingValue('invoice_number_prefix'), 'INV');
   const configuredPeriod = getSettingValue('invoice_number_reset_period') || 'daily';
-  const resetPeriod: InvoiceResetPeriod = ['never', 'daily', 'monthly', 'financial_year'].includes(
-    configuredPeriod,
-  )
-    ? (configuredPeriod as InvoiceResetPeriod)
-    : 'daily';
-  const includePeriod = invoiceNumberIncludesPeriod(
-    getSettingValue('invoice_number_include_period') !== 'false',
-    resetPeriod,
-  );
+  const resetPeriod: InvoiceResetPeriod = ['never', 'daily', 'monthly', 'financial_year'].includes(configuredPeriod) ? (configuredPeriod as InvoiceResetPeriod) : 'daily';
+  const includePeriod = invoiceNumberIncludesPeriod(getSettingValue('invoice_number_include_period') !== 'false', resetPeriod);
   const timezone = requireTenantTimezone();
-  const fyStart = clampFinancialYearStart(
-    getSettingValue('invoice_financial_year_start_month'),
-    getSettingValue('invoice_financial_year_start_day'),
-  );
-  const periodSegment = invoicePeriodSegment(
-    resetPeriod === 'never' ? 'daily' : resetPeriod,
-    timezone,
-    fyStart.month,
-    fyStart.day,
-  );
+  const fyStart = clampFinancialYearStart(getSettingValue('invoice_financial_year_start_month'), getSettingValue('invoice_financial_year_start_day'));
+  const periodSegment = invoicePeriodSegment(resetPeriod === 'never' ? 'daily' : resetPeriod, timezone, fyStart.month, fyStart.day);
   const bucket = resetPeriod === 'never' ? 'ALL' : periodSegment;
-  return allocateUniqueNumber(
-    'bills',
-    bucket,
-    'bills',
-    'bill_number',
-    [prefix, includePeriod ? periodSegment : ''].filter(Boolean),
-  );
+  const customPattern = (getSettingValue('invoice_number_pattern') || '').trim();
+  if (customPattern && !validateNumberPattern(customPattern)) {
+    return allocateCustomPatternNumber({ db, getNextSequence, countryCode: getSettingValue('country'), sequence: 'bills', bucket, table: 'bills', column: 'bill_number', pattern: customPattern, prefix, timezone, fyStartMonth: fyStart.month, fyStartDay: fyStart.day });
+  }
+  return allocateUniqueNumber('bills', bucket, 'bills', 'bill_number', [prefix, includePeriod ? periodSegment : ''].filter(Boolean));
 }
 
 export function now(): string {

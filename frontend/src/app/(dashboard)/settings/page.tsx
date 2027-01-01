@@ -293,6 +293,25 @@ Cash             99
 -----------
   Thank you!`;
 
+const CHAAYA_PREVIEW = `      Chaaya Co
+      8330082455
+--------------------
+Order #: ORD-0001
+Date: 02/01/27 12:45
+Customer: Guest
+Table: T1
+--------------------
+Item     Qty  Amount
+Tea       1  Rs25.00
+--------------------
+TOTAL        Rs25.00
+--------------------
+Cash         Rs25.00
+--------------------
+Cash Recv.   Rs50.00
+Change       Rs25.00
+     Thank you!`;
+
 const TEMPLATE_CARDS: TemplateCard[] = [
   {
     id: 'classic',
@@ -305,6 +324,15 @@ const TEMPLATE_CARDS: TemplateCard[] = [
     id: 'compact',
     nameKey: 'billTemplateCompactName',
     preview: COMPACT_PREVIEW,
+    source: 'core',
+    selectionSource: 'core',
+  },
+  {
+    id: 'chaaya',
+    displayName: 'Chaaya Co Classic',
+    description:
+      'Inbuilt thermal template with phone header, customer below date, bold Item/Qty/Amount, big TOTAL, Cash/Change divider & clean cut.',
+    preview: CHAAYA_PREVIEW,
     source: 'core',
     selectionSource: 'core',
   },
@@ -1857,9 +1885,11 @@ export default function SettingsPage() {
 
   const [savedOrderNumberForm, setSavedOrderNumberForm] = useState<OrderNumberForm>({
     prefix: 'ORD',
+    orderPattern: '',
     includeDate: true,
     resetDaily: true,
     invoicePrefix: 'INV',
+    invoicePattern: '',
     invoiceIncludePeriod: true,
     invoiceResetPeriod: 'daily',
     invoiceFinancialYearStartMonth: 4,
@@ -2025,12 +2055,14 @@ export default function SettingsPage() {
           orderNumberingRes.data.order_number_prefix == null
             ? 'ORD'
             : sanitizeStoredNumberPrefix(orderNumberingRes.data.order_number_prefix),
+        orderPattern: String(orderNumberingRes.data.order_number_pattern || ''),
         includeDate: orderNumberingRes.data.order_number_include_date !== false,
         resetDaily: orderNumberingRes.data.order_number_reset_daily !== false,
         invoicePrefix:
           orderNumberingRes.data.invoice_number_prefix == null
             ? 'INV'
             : sanitizeStoredNumberPrefix(orderNumberingRes.data.invoice_number_prefix),
+        invoicePattern: String(orderNumberingRes.data.invoice_number_pattern || ''),
         invoiceIncludePeriod: orderNumberingRes.data.invoice_number_include_period !== false,
         invoiceResetPeriod: (orderNumberingRes.data.invoice_number_reset_period ||
           'daily') as InvoiceResetPeriod,
@@ -2662,12 +2694,14 @@ export default function SettingsPage() {
             data.order_number_prefix == null
               ? 'ORD'
               : sanitizeStoredNumberPrefix(data.order_number_prefix),
+          orderPattern: String(data.order_number_pattern || ''),
           includeDate: data.order_number_include_date !== false,
           resetDaily: data.order_number_reset_daily !== false,
           invoicePrefix:
             data.invoice_number_prefix == null
               ? 'INV'
               : sanitizeStoredNumberPrefix(data.invoice_number_prefix),
+          invoicePattern: String(data.invoice_number_pattern || ''),
           invoiceIncludePeriod: data.invoice_number_include_period !== false,
           invoiceResetPeriod: (data.invoice_number_reset_period || 'daily') as InvoiceResetPeriod,
           invoiceFinancialYearStartMonth: Number(data.invoice_financial_year_start_month) || 4,
@@ -3908,9 +3942,11 @@ export default function SettingsPage() {
     try {
       await api.put('/settings/order-numbering', {
         order_number_prefix: prefix,
+        order_number_pattern: orderNumberForm.orderPattern.trim(),
         order_number_include_date: orderNumberForm.includeDate,
         order_number_reset_daily: orderNumberForm.resetDaily,
         invoice_number_prefix: invoicePrefix,
+        invoice_number_pattern: orderNumberForm.invoicePattern.trim(),
         invoice_number_include_period: orderNumberForm.invoiceIncludePeriod,
         invoice_number_reset_period: orderNumberForm.invoiceResetPeriod,
         invoice_financial_year_start_month: orderNumberForm.invoiceFinancialYearStartMonth,

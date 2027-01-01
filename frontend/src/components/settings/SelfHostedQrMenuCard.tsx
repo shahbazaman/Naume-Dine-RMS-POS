@@ -42,6 +42,32 @@ export function SelfHostedQrMenuCard() {
     }
   })();
 
+  const isLocalOnlyUrl = (() => {
+    try {
+      const h = new URL(baseUrl.trim()).hostname.toLowerCase();
+      return (
+        h === 'localhost' ||
+        h === '127.0.0.1' ||
+        h === '::1' ||
+        /^192\.168\./.test(h) ||
+        /^10\./.test(h) ||
+        /^172\.(1[6-9]|2\d|3[01])\./.test(h)
+      );
+    } catch {
+      return true;
+    }
+  })();
+
+  const saveAsPublicEbillBase = async () => {
+    try {
+      const origin = new URL(baseUrl.trim()).origin;
+      await api.put('/settings/ebill_public_base_url', { value: origin });
+      toast.success(`Saved ${origin} as this device's E-Bill base URL`);
+    } catch {
+      toast.error('Enter a valid public https:// URL first');
+    }
+  };
+
   const generateQr = async (target = finalUrl) => {
     if (!target) return;
     setLoadingQr(true);
@@ -178,7 +204,27 @@ export function SelfHostedQrMenuCard() {
             <Button size="sm" variant="outline" onClick={() => void downloadStaticHtml()}>
               <FileCode2 className="size-4" /> Export 24×7 Static HTML
             </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => void saveAsPublicEbillBase()}
+              disabled={!finalUrl || isLocalOnlyUrl}
+            >
+              Save as E-Bill URL
+            </Button>
           </div>
+          {isLocalOnlyUrl ? (
+            <p className="rounded-lg border border-amber-300/60 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+              This URL only works on this device or shop Wi-Fi. Each shop/branch must set its own
+              public domain/tunnel URL (e.g. <code>branch1.yourdomain.com</code>) so customer QR
+              menus and E-Bills stay unique per branch and work off-WiFi.
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Unique per device: E-Bill tokens are signed with this device&apos;s own secret key.
+              Give every branch its own public URL so two branches never share the same menu link.
+            </p>
+          )}
           <p className="text-xs text-muted-foreground">
             Works live whenever this store PC is on. For 24×7 viewing when the PC is off, click{' '}
             <strong>Export 24×7 Static HTML</strong> and drop the file onto free GitHub Pages or

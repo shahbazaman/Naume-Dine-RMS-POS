@@ -386,6 +386,7 @@ export function containsUnsupportedClaim(text: string, recordedFacts: readonly s
 export const AI_REGISTRY_PROVIDER_KINDS = [
   'openrouter',
   'openai',
+  'anthropic',
   'openai-compatible',
   'gemini',
   'local',

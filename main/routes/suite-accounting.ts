@@ -330,3 +330,73 @@ ${vouchers}
   res.setHeader('Content-Disposition', 'attachment; filename="tally-vouchers.xml"');
   res.send(xml);
 });
+
+// 1-click CA-ready GSTR-1 B2CS summary export (JSON or CSV)
+suiteAccountingRoutes.get('/gstr1', requirePermission('reports.view'), (req, res) => {
+  const db = getDatabase();
+  const format = String(req.query.format || 'json').toLowerCase();
+  const gstinRow = db.prepare("SELECT value FROM settings WHERE key = 'tax_id'").get() as
+    | { value?: string }
+    | undefined;
+  const now = new Date();
+  const defaultPeriod = `${String(now.getMonth() + 1).padStart(2, '0')}${now.getFullYear()}`;
+  const fp = String(req.query.fp || defaultPeriod).replace(/[^0-9]/g, '').slice(0, 6) || defaultPeriod;
+  const bills = db
+    .prepare(
+      `SELECT bill_number, COALESCE(subtotal, 0) AS subtotal, COALESCE(tax_amount, 0) AS tax_amount,
+              COALESCE(total, 0) AS total_amount, created_at
+       FROM bills WHERE archived_at IS NULL AND payment_status IN ('paid', 'partial') ORDER BY created_at ASC`,
+    )
+    .all() as Array<{
+    bill_number: string;
+    subtotal: number;
+    tax_amount: number;
+    total_amount: number;
+    created_at: string;
+  }>;
+
+  const buckets = new Map<number, { txval: number; cgst: number; sgst: number; total: number }>();
+  for (const b of bills) {
+    const txval = Math.max(0, Number(b.subtotal || 0));
+    const tax = Math.max(0, Number(b.tax_amount || 0));
+    const rate = txval > 0 ? Math.round((tax / txval) * 100) : 0;
+    const prev = buckets.get(rate) || { txval: 0, cgst: 0, sgst: 0, total: 0 };
+    prev.txval += txval;
+    prev.cgst += tax / 2;
+    prev.sgst += tax / 2;
+    prev.total += Number(b.total_amount || 0);
+    buckets.set(rate, prev);
+  }
+  const b2cs = Array.from(buckets.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([rt, v]) => ({
+      typ: 'OE',
+      sply_ty: 'INTRA',
+      rt,
+      txval: Number(v.txval.toFixed(2)),
+      iamt: 0,
+      camt: Number(v.cgst.toFixed(2)),
+      samt: Number(v.sgst.toFixed(2)),
+      csamt: 0,
+      total: Number(v.total.toFixed(2)),
+    }));
+  const gt = Number(bills.reduce((s, b) => s + Number(b.total_amount || 0), 0).toFixed(2));
+
+  if (format === 'csv') {
+    const csvLines = [
+      'Type,SupplyType,GSTRate,TaxableValue,IGST,CGST,SGST,Cess,Total',
+      ...b2cs.map(
+        (r) =>
+          `${r.typ},${r.sply_ty},${r.rt},${r.txval.toFixed(2)},0.00,${r.camt.toFixed(2)},${r.samt.toFixed(2)},0.00,${r.total.toFixed(2)}`,
+      ),
+    ];
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="gstr1-${fp}.csv"`);
+    res.send(csvLines.join('\n') + '\n');
+    return;
+  }
+
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="gstr1-${fp}.json"`);
+  res.json({ gstin: gstinRow?.value || '', fp, gt, cur_gt: gt, bill_count: bills.length, b2cs });
+});

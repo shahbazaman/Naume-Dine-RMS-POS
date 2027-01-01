@@ -10,7 +10,6 @@ import { normalizePathname } from '@/lib/utils';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import ApplicationMenuRow from './ApplicationMenuRow';
 import UpdateBadge from './UpdateBadge';
-import { SupportFloCafeButton } from '@/components/support/SupportFloCafe';
 import { ReviewFloCafeButton } from '@/components/review/ReviewFloCafe';
 import { useDesktopTitleBarSync } from './titlebar-sync';
 
@@ -86,7 +85,6 @@ export default function TitleBar() {
             </button>
           )}
           <ReviewFloCafeButton compact />
-          <SupportFloCafeButton compact />
           <UpdateBadge />
         </div>
       </div>

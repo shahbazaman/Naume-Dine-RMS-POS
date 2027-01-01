@@ -67,7 +67,10 @@ export function aiCatalogueRequest(provider: AiProviderSummary) {
   const headers: Record<string, string> = { ...secret?.headers };
   if (secret?.apiKey) {
     if (provider.kind === 'gemini') headers['x-goog-api-key'] = secret.apiKey;
-    else headers.Authorization = `Bearer ${secret.apiKey}`;
+    else if (provider.kind === 'anthropic') {
+      headers['x-api-key'] = secret.apiKey;
+      headers['anthropic-version'] = '2023-06-01';
+    } else headers.Authorization = `Bearer ${secret.apiKey}`;
   }
   if (provider.kind === 'openai') {
     if (provider.organizationId) headers['OpenAI-Organization'] = provider.organizationId;
@@ -109,7 +112,10 @@ export async function refreshAiModels(
       throw error;
     }
   }
-  if ((provider.kind === 'openai' || provider.kind === 'gemini') && !provider.hasKey) {
+  if (
+    (provider.kind === 'openai' || provider.kind === 'anthropic' || provider.kind === 'gemini') &&
+    !provider.hasKey
+  ) {
     throw new AiError(400, 'Enter an API key first');
   }
   try {

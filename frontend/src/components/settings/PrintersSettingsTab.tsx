@@ -1503,11 +1503,9 @@ export function PrintersSettingsTab({
                   {card.preview}
                 </pre>
                 <p className="text-xs text-muted-foreground">
-                  {card.source === 'plugin' || card.source === 'merchant'
+                  {card.source === 'plugin' || card.source === 'merchant' || card.id === 'chaaya'
                     ? card.description
-                    : card.id === 'classic'
-                      ? t('billTemplateClassicDesc')
-                      : t('billTemplateCompactDesc')}
+                    : t(card.id === 'classic' ? 'billTemplateClassicDesc' : 'billTemplateCompactDesc')}
                 </p>
               </button>
             );

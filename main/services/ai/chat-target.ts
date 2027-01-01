@@ -22,7 +22,9 @@ export type AiChatTarget = {
 };
 
 export function transportFor(kind: AiRegistryProviderKind): AiProviderKind {
-  return kind === 'openai' || kind === 'gemini' ? 'openai-compatible' : kind;
+  return kind === 'openai' || kind === 'anthropic' || kind === 'gemini'
+    ? 'openai-compatible'
+    : kind;
 }
 
 /** Fallbacks only run for a consented provider and a model not known to fail the capability. */
@@ -89,6 +91,12 @@ export function createAiChatProvider({ config, transport }: AiChatTarget): AiPro
     headers: {
       ...(config.organizationId ? { 'OpenAI-Organization': config.organizationId } : {}),
       ...(config.projectId ? { 'OpenAI-Project': config.projectId } : {}),
+      ...(config.kind === 'anthropic'
+        ? {
+            'anthropic-version': '2023-06-01',
+            ...(secret?.apiKey ? { 'x-api-key': secret.apiKey } : {}),
+          }
+        : {}),
       ...secret?.headers,
     },
   });

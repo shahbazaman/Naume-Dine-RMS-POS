@@ -24,7 +24,7 @@ import { clearInMemoryRevokedTokens, clearUserAuthCache } from '../middleware/se
 import { clearJWTSecretCache } from '../security/jwt-secret';
 import { isDemoMode } from '../demo/runtime';
 import { getOfflineModeAbortSignal, isOfflineMode } from './offline-mode';
-import { recordStandaloneAudit, type AuditActor } from './audit-log';
+import { notifyBackupFailed } from './owner-whatsapp-alert'; import { recordStandaloneAudit, type AuditActor } from './audit-log';
 import { createPkcePair, googleDrive, registerDatabaseRestoreParticipant } from './google-drive';
 
 export const DROPBOX_RESTORE_CONFIRMATION = 'RESTORE DROPBOX BACKUP';
@@ -1543,7 +1543,7 @@ class DropboxService {
       details: { destination: 'dropbox', kind: job.kind, error_code: job.error_code },
       eventData: { destination: 'dropbox', kind: job.kind },
       events: job.state === 'failed' ? ['backup.failed'] : undefined,
-    });
+    }); if (job.state === 'failed') notifyBackupFailed('Dropbox', job.error_code);
   }
 
   private isActiveAccountRefresh(accountId: string, refreshTask: Promise<StoredTokens>): boolean {

@@ -13,6 +13,7 @@ import {
   UserCog,
   Settings,
   LogOut,
+  Download,
   ChefHat,
   UserCircle,
   MessageCircle,
@@ -243,6 +244,11 @@ export default function AppSidebar() {
   const tSettings = useTranslations('settings');
   const tTour = useTranslations('tour');
   const branding = useClientBranding();
+  const canCheckUpdates = useSyncExternalStore(
+    () => () => {},
+    () => Boolean(typeof window !== 'undefined' && window.electronAPI?.checkForUpdates),
+    () => false,
+  );
   const demo = useSyncExternalStore(subscribeDemoMode, isDemoMode, () => false);
   const { mode: themeMode, cycle: cycleThemeMode } = useThemeModeToggle();
   const themeModeIcon = themeMode === 'light' ? Sun : themeMode === 'dark' ? Moon : Monitor;
@@ -545,6 +551,19 @@ export default function AppSidebar() {
                   <Palette className="size-4 shrink-0" />
                   <span>{tSettings('themeTitle')}</span>
                 </DropdownMenuItem>
+                {canCheckUpdates && (
+                  <DropdownMenuItem
+                    data-testid="sidebar-check-updates-button"
+                    onSelect={() => {
+                      closeMobile();
+                      window.electronAPI?.checkForUpdates();
+                    }}
+                    className="cursor-pointer flex items-center gap-2"
+                  >
+                    <Download className="size-4 shrink-0" />
+                    <span>Check for Updates</span>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem
                   data-testid="sidebar-change-credentials-button"
                   onClick={() => {

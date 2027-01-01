@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  Copy,
   Database,
   Loader2,
   Plug,
@@ -379,17 +380,50 @@ function StoreDoctorDialogBody({ onClose }: { onClose: () => void }) {
           </div>
         )}
 
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          data-testid="btn-store-doctor-rerun"
-          disabled={loading || runningActionId !== null}
-          onClick={() => void runCheckup()}
-        >
-          <RefreshCw size={14} className={cn('me-1.5', loading && 'animate-spin')} />
-          {t('rerun')}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="btn-store-doctor-copy"
+            disabled={!displayReport}
+            onClick={() => {
+              if (!displayReport) return;
+              const lines = [
+                `Store Doctor Report (${displayReport.overallStatus.toUpperCase()})`,
+                `Pass: ${displayReport.counts.pass} | Warn: ${displayReport.counts.warn} | Fail: ${displayReport.counts.fail}`,
+                `Generated: ${new Date().toISOString()}`,
+                '',
+                ...displayReport.checks.map((c) => {
+                  const title = localizeDoctorText(t, c.titleKey, undefined, c.title);
+                  const summary = localizeDoctorText(t, c.summaryKey, c.summaryParams, c.summary);
+                  const detail = c.detail
+                    ? localizeDoctorText(t, c.detailKey, c.detailParams, c.detail)
+                    : '';
+                  return `[${c.status.toUpperCase()}] ${title}: ${summary}${detail ? ` — ${detail}` : ''}`;
+                }),
+              ];
+              void navigator.clipboard
+                .writeText(lines.join('\n'))
+                .then(() => toast.success('Copied full Store Doctor report'))
+                .catch(() => toast.error('Could not copy report'));
+            }}
+          >
+            <Copy size={14} className="me-1.5" />
+            Copy All Reports
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            data-testid="btn-store-doctor-rerun"
+            disabled={loading || runningActionId !== null}
+            onClick={() => void runCheckup()}
+          >
+            <RefreshCw size={14} className={cn('me-1.5', loading && 'animate-spin')} />
+            {t('rerun')}
+          </Button>
+        </div>
       </div>
 
       {error && (

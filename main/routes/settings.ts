@@ -999,6 +999,8 @@ router.delete(
 
 // ─── Order numbering settings (must come BEFORE /:key wildcard) ─────────────
 
+import { validateOptionalNumberPattern } from '../services/custom-number-pattern';
+
 const INVOICE_RESET_PERIODS = new Set(['never', 'daily', 'monthly', 'financial_year']);
 
 function orderNumberingShape(s: Record<string, string>) {
@@ -1008,23 +1010,14 @@ function orderNumberingShape(s: Record<string, string>) {
   const orderResetDaily = s.order_number_reset_daily !== 'false';
   return {
     order_number_prefix: s.order_number_prefix ?? 'ORD',
-    order_number_include_date: orderNumberIncludesDate(
-      s.order_number_include_date !== 'false',
-      orderResetDaily,
-    ),
+    order_number_pattern: s.order_number_pattern ?? '',
+    order_number_include_date: orderNumberIncludesDate(s.order_number_include_date !== 'false', orderResetDaily),
     order_number_reset_daily: orderResetDaily,
     invoice_number_prefix: s.invoice_number_prefix ?? 'INV',
-    invoice_number_include_period: invoiceNumberIncludesPeriod(
-      s.invoice_number_include_period !== 'false',
-      resetPeriod,
-    ),
+    invoice_number_pattern: s.invoice_number_pattern ?? '',
+    invoice_number_include_period: invoiceNumberIncludesPeriod(s.invoice_number_include_period !== 'false', resetPeriod),
     invoice_number_reset_period: resetPeriod,
-    invoice_financial_year_start_month: parseBoundedInt(
-      s.invoice_financial_year_start_month,
-      1,
-      12,
-      4,
-    ),
+    invoice_financial_year_start_month: parseBoundedInt(s.invoice_financial_year_start_month, 1, 12, 4),
     invoice_financial_year_start_day: parseBoundedInt(s.invoice_financial_year_start_day, 1, 31, 1),
   };
 }
@@ -1059,14 +1052,21 @@ router.put(
     try {
       const {
         order_number_prefix,
+        order_number_pattern,
         order_number_include_date,
         order_number_reset_daily,
         invoice_number_prefix,
+        invoice_number_pattern,
         invoice_number_include_period,
         invoice_number_reset_period,
         invoice_financial_year_start_month,
         invoice_financial_year_start_day,
       } = req.body;
+
+      const orderPatErr = validateOptionalNumberPattern(order_number_pattern, 'order_number_pattern');
+      if (orderPatErr) return res.status(400).json({ error: orderPatErr });
+      const invPatErr = validateOptionalNumberPattern(invoice_number_pattern, 'invoice_number_pattern');
+      if (invPatErr) return res.status(400).json({ error: invPatErr });
 
       if (
         order_number_prefix !== undefined &&
@@ -1115,9 +1115,11 @@ router.put(
       auditedSettings('order_numbering', () => {
         upsertSettings(db, {
           order_number_prefix,
+          order_number_pattern: typeof order_number_pattern === 'string' ? order_number_pattern.trim() : undefined,
           order_number_include_date: boolFlag(order_number_include_date),
           order_number_reset_daily: boolFlag(order_number_reset_daily),
           invoice_number_prefix,
+          invoice_number_pattern: typeof invoice_number_pattern === 'string' ? invoice_number_pattern.trim() : undefined,
           invoice_number_include_period: boolFlag(invoice_number_include_period),
           invoice_number_reset_period,
           invoice_financial_year_start_month,

@@ -98,11 +98,19 @@ export interface BusinessForm {
   receiptLogoRaster?: string;
 }
 
+import {
+  NumberPatternInput,
+  OrderNumberPreview,
+} from '@/components/settings/NumberPatternInput';
+import { INVOICE_PATTERN_PRESETS, NUMBER_PATTERN_PRESETS } from '@shared/order-numbering';
+
 export interface OrderNumberForm {
   prefix: string;
+  orderPattern: string;
   includeDate: boolean;
   resetDaily: boolean;
   invoicePrefix: string;
+  invoicePattern: string;
   invoiceIncludePeriod: boolean;
   invoiceResetPeriod: InvoiceResetPeriod;
   invoiceFinancialYearStartMonth: number;
@@ -725,22 +733,29 @@ export function GeneralSettingsTab({
               <p className="font-medium text-foreground">{orderNumberForm.prefix || '-'}</p>
             )}
           </div>
-          <div>
-            <label className="block text-sm text-muted-foreground mb-1">
-              {t('orderNumberPreview')}
-            </label>
-            <p className="font-mono font-medium text-foreground px-3 py-2 bg-muted rounded-lg border border-border">
-              <Ltr>
-                {[
-                  orderNumberForm.prefix,
-                  orderNumberForm.includeDate || orderNumberForm.resetDaily ? sampleOrderDate : '',
-                  '0001',
-                ]
-                  .filter(Boolean)
-                  .join('-')}
-              </Ltr>
-            </p>
-          </div>
+          <OrderNumberPreview
+            label={t('orderNumberPreview')}
+            prefix={orderNumberForm.prefix}
+            pattern={orderNumberForm.orderPattern}
+            includeDate={orderNumberForm.includeDate}
+            resetDaily={orderNumberForm.resetDaily}
+            sampleOrderDate={sampleOrderDate}
+            timezone={form.timezone}
+            fyStartMonth={orderNumberForm.invoiceFinancialYearStartMonth}
+            fyStartDay={orderNumberForm.invoiceFinancialYearStartDay}
+            countryCode={form.countryCode}
+          />
+        </div>
+        <div className="mt-4">
+          <NumberPatternInput
+            label="Custom Order Number Pattern (optional)"
+            value={orderNumberForm.orderPattern}
+            placeholder="{PREFIX}-{YYYY}{MM}{DD}-{SEQ:4} (leave blank for default)"
+            presets={NUMBER_PATTERN_PRESETS}
+            isAdmin={isAdmin}
+            showTokens
+            onChange={(val) => { markHydrationTouched('orderPattern'); setOrderNumberForm((p) => ({ ...p, orderPattern: val })); }}
+          />
         </div>
 
         <div className="mt-5 pt-5 border-t border-border space-y-3">
@@ -817,6 +832,7 @@ export function GeneralSettingsTab({
             <InvoiceNumberPreview
               label={t('invoiceNumberPreview')}
               prefix={orderNumberForm.invoicePrefix}
+              pattern={orderNumberForm.invoicePattern}
               includePeriod={orderNumberForm.invoiceIncludePeriod}
               resetPeriod={orderNumberForm.invoiceResetPeriod}
               fyStartMonth={orderNumberForm.invoiceFinancialYearStartMonth}
@@ -824,6 +840,16 @@ export function GeneralSettingsTab({
               timezone={form.timezone}
               countryCode={form.countryCode}
             />
+            <div className="md:col-span-2">
+              <NumberPatternInput
+                label="Custom Invoice Number Pattern (optional)"
+                value={orderNumberForm.invoicePattern}
+                placeholder="{PREFIX}-{FY}-{SEQ:4} (leave blank for default)"
+                presets={INVOICE_PATTERN_PRESETS}
+                isAdmin={isAdmin}
+                onChange={(val) => { markHydrationTouched('invoicePattern'); setOrderNumberForm((p) => ({ ...p, invoicePattern: val })); }}
+              />
+            </div>
             <div>
               <label className="block text-sm text-muted-foreground mb-1">
                 {t('invoiceResetPeriod')}

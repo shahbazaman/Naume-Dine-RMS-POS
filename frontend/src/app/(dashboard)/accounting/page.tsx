@@ -91,6 +91,16 @@ export default function AccountingPage() {
     URL.revokeObjectURL(url);
   };
 
+  const downloadGstr1 = async (format: 'json' | 'csv') => {
+    const res = await api.get(`/suite/accounting/gstr1?format=${format}`, { responseType: 'blob' });
+    const url = URL.createObjectURL(res.data);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gstr1-summary.${format}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-4 p-1 sm:space-y-5 sm:p-3 md:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -110,6 +120,12 @@ export default function AccountingPage() {
           </Button>
           <Button size="sm" className="bg-blue-600 text-white" onClick={() => void downloadTally()}>
             <Download className="size-4" /> Export Tally XML
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => void downloadGstr1('json')}>
+            <Download className="size-4" /> GSTR-1 JSON
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => void downloadGstr1('csv')}>
+            <Download className="size-4" /> GSTR-1 CSV
           </Button>
         </div>
       </div>

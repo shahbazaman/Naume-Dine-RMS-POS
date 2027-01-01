@@ -343,6 +343,64 @@ export default function ImportDataPage() {
           )}
         </div>
       )}
+
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
+        <div>
+          <h2 className="text-base font-semibold text-foreground">
+            Branch Profile Clone (60-Second New Branch Setup)
+          </h2>
+          <p className="text-xs text-muted-foreground">
+            Export store settings, numbering patterns, branding, categories, and menu items as one
+            JSON bundle — excludes orders, bills, customers, payments, passwords, and API keys.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={async () => {
+              try {
+                const res = await api.get('/suite/extras/branch-profile/export', {
+                  responseType: 'blob',
+                });
+                const url = URL.createObjectURL(res.data as Blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'branch-profile.json';
+                a.click();
+                URL.revokeObjectURL(url);
+                toast.success('Exported branch profile bundle');
+              } catch {
+                toast.error('Failed to export branch profile');
+              }
+            }}
+          >
+            <Download className="size-4" /> Export Branch Profile
+          </Button>
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-muted">
+            <Upload className="size-4" /> Import Branch Profile
+            <input
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                try {
+                  const bundle = JSON.parse(await file.text());
+                  const res = await api.post('/suite/extras/branch-profile/import', bundle);
+                  toast.success(
+                    `Imported ${res.data.settingsUpdated} settings, ${res.data.categoriesAdded} categories, ${res.data.productsAdded} products`,
+                  );
+                } catch {
+                  toast.error('Invalid branch profile JSON file');
+                }
+              }}
+            />
+          </label>
+        </div>
+      </div>
     </div>
   );
 }

@@ -69,7 +69,7 @@ export {
   toPrinterOperationError,
 };
 
-type CoreBillTemplate = 'classic' | 'compact';
+type CoreBillTemplate = 'classic' | 'compact' | 'chaaya';
 
 function nativeFallbackCapabilities(
   capabilities?: ThermalPrinterCapabilities,
@@ -154,14 +154,14 @@ function resolveCoreBillTemplate(
   source: 'core' | 'pack' | 'merchant' | null,
 ): CoreBillTemplate | null {
   if (source !== 'core') return null;
-  if (value === 'classic' || value === 'compact') return value;
+  if (value === 'classic' || value === 'compact' || value === 'chaaya') return value;
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return null;
   try {
     const selection = JSON.parse(trimmed) as { source?: unknown; id?: unknown };
-    return selection.source === 'core' && (selection.id === 'classic' || selection.id === 'compact')
-      ? selection.id
+    return selection.source === 'core' && ['classic', 'compact', 'chaaya'].includes(String(selection.id))
+      ? (selection.id as CoreBillTemplate)
       : null;
   } catch {
     return null;

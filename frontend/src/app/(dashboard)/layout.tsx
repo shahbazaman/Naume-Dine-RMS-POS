@@ -22,7 +22,7 @@ import { normalizePathname } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth';
 import { usePosSettingsStore } from '@/store/pos-settings';
 import api from '@/lib/api';
-import { SupportFloCafeButton, SupportFloCafeHost } from '@/components/support/SupportFloCafe';
+import { SupportFloCafeHost } from '@/components/support/SupportFloCafe';
 import { ReviewFloCafeButton } from '@/components/review/ReviewFloCafe';
 import ReviewPromptHost from '@/components/review/ReviewPromptHost';
 import { SoundAlertCenter } from '@/components/sound/SoundAlertCenter';
@@ -119,7 +119,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </span>
               <div className="ms-auto flex shrink-0 items-center gap-1">
                 <ReviewFloCafeButton />
-                <SupportFloCafeButton />
               </div>
             </div>
             {!isPos && <GlobalNotifications />}

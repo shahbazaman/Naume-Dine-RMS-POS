@@ -117,6 +117,7 @@ export interface ElectronAPI {
   windowReady: (payload: { epoch: number }) => Promise<ElectronActionResult | ElectronIpcError>;
 
   // Updates
+  setAppIcon?: (dataUrl: string) => Promise<ElectronActionResult>;
   onUpdateStatus: (callback: (status: UpdateStatus) => void) => () => void;
   getUpdateStatus: () => Promise<{
     status: UpdateStatus['status'];

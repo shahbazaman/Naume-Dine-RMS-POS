@@ -126,6 +126,7 @@ import {
   runModalUnlessBackgroundLaunch,
   type TitleBarMode,
 } from './window-options';
+import { registerSetAppIconHandler } from './set-app-icon';
 import { registerDirectUpdateIpcHandlers } from './update-ipc';
 import {
   applyTitleBarOverlayTheme,
@@ -1262,7 +1263,7 @@ function createTray(): void {
         },
       ]);
 
-      tray.setToolTip(`${isDemoMode() ? DEMO_TITLE_PREFIX : ''}Flo Cafe`);
+      tray.setToolTip(`${isDemoMode() ? DEMO_TITLE_PREFIX : ''}Naume RMS and POS`);
       tray.setContextMenu(linuxMenu);
       // Single-click also shows the window on Linux (no double-click standard).
       tray.on('click', () => {
@@ -1287,7 +1288,7 @@ function createTray(): void {
 
     const contextMenu = Menu.buildFromTemplate([
       {
-        label: 'Open Flo',
+        label: 'Open Shahbaz',
         click: () => {
           showMainWindow();
         },
@@ -1575,7 +1576,7 @@ function createMenu(): void {
       label: 'Window',
       submenu: [
         {
-          label: 'Flo Cafe',
+          label: 'Naume RMS and POS',
           click: () => {
             if (showMainWindow() && !isBackgroundLaunch()) mainWindow?.focus();
           },
@@ -1631,22 +1632,18 @@ function showAbout(): void {
   const serverAppPort = getServerAppPort();
   dialog.showMessageBox({
     type: 'info',
-    title: 'About Flo',
-    message: 'Flo Cafe',
+    title: 'About Naume RMS and POS',
+    message: 'Naume RMS and POS',
     detail: [
-      `Version: ${app.getVersion()}`,
-      `Electron: ${process.versions.electron}`,
-      `Node: ${process.versions.node}`,
+      `Version: ${app.getVersion()} | Electron: ${process.versions.electron} | Node: ${process.versions.node}`,
+      'Developed by Shahbaz',
+      'Instagram: https://www.instagram.com/shahbaz.____?fqnt=aDRtMGQwb2Nqczhy&utm_source=qr',
+      'LinkedIn: https://linkedin.com/in/shahbazaman',
+      'WhatsApp: https://wa.me/919567194946 (9567194946)',
       '',
-      'A self-hosted, offline-first Point of Sale system.',
-      'Your data stays yours.',
-      '',
-      `POS URL: http://flo.local:${getServerPort()}`,
-      `KDS URL: http://flo.local:${kdsPort}`,
-      `Server App URL: http://flo.local:${serverAppPort}`,
-      '',
-      `KDS IP fallback: http://${ip}:${kdsPort}`,
-      `Server App IP fallback: http://${ip}:${serverAppPort}`,
+      'A self-hosted, offline-first Point of Sale system. Your data stays yours.',
+      `POS: http://flo.local:${getServerPort()} | KDS: http://flo.local:${kdsPort} | Server App: http://flo.local:${serverAppPort}`,
+      `IP fallback — KDS: http://${ip}:${kdsPort} | Server App: http://${ip}:${serverAppPort}`,
     ].join('\n'),
   });
 }
@@ -1729,12 +1726,8 @@ async function initialize(): Promise<void> {
       if (isShutdownRequested()) return;
 
       console.log('[Flo] Registering IPC handlers...');
-      registerIpcHandlers(
-        shutdownSignal,
-        () => mainWindow,
-        showMainWindow,
-        () => currentEffectiveIsDark,
-      );
+      registerIpcHandlers(shutdownSignal, () => mainWindow, showMainWindow, () => currentEffectiveIsDark);
+      registerSetAppIconHandler({ ipcMain, getMainWindow: () => mainWindow, getTray: () => tray, isDev });
 
       registerDirectUpdateIpcHandlers({
         ipcMain,

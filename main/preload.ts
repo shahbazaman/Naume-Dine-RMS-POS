@@ -40,6 +40,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // Pushes resolved dark mode state to main for native title bar updates.
   setThemeEffective: (isDark: boolean) => ipcRenderer.invoke('set-theme-effective', isDark),
+  setAppIcon: (dataUrl: string) => ipcRenderer.invoke('set-app-icon', dataUrl),
 
   getKdsInfo: () => ipcRenderer.invoke('get-kds-info'),
   openKdsWindow: () => ipcRenderer.invoke('open-kds-window'),

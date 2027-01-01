@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useSyncExternalStore } from 'react';
-import { ChefHat, KeyRound, LogOut, Moon, Sun, Wifi, WifiOff } from 'lucide-react';
+import { ChefHat, KeyRound, LogOut, Moon, RotateCcw, Sun, Volume2, VolumeX, Wifi, WifiOff } from 'lucide-react';
 import { useTranslations } from 'use-intl';
 import type { ConnectionMode } from '@/hooks/useKdsConnection';
 import type { KdsViewMode } from '@/hooks/useKdsView';
@@ -49,6 +49,10 @@ export interface KdsHeaderProps {
   onChangeView: (mode: KdsViewMode) => void;
   onOpenCredentials?: () => void;
   onLogout: () => void;
+  voiceEnabled?: boolean;
+  onToggleVoice?: () => void;
+  bumpedCount?: number;
+  onRecallLastBumped?: () => void;
 }
 
 export function KdsHeader({
@@ -60,6 +64,10 @@ export function KdsHeader({
   onChangeView,
   onOpenCredentials,
   onLogout,
+  voiceEnabled,
+  onToggleVoice,
+  bumpedCount = 0,
+  onRecallLastBumped,
 }: KdsHeaderProps) {
   const t = useTranslations('kds');
   const tAuth = useTranslations('auth');
@@ -134,6 +142,34 @@ export function KdsHeader({
               {t('viewKanban')}
             </button>
           </div>
+
+          {onToggleVoice && (
+            <button
+              type="button"
+              data-testid="kds-voice-toggle"
+              onClick={onToggleVoice}
+              className={`min-w-11 min-h-11 p-2 hover:bg-muted rounded-lg ms-1 ${
+                voiceEnabled ? 'text-brand' : 'text-slate-700 dark:text-slate-300'
+              }`}
+              title={voiceEnabled ? 'Voice callout ON (click to mute)' : 'Voice callout OFF (click to enable)'}
+              aria-label="Toggle voice callout"
+            >
+              {voiceEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
+            </button>
+          )}
+
+          {onRecallLastBumped && bumpedCount > 0 && (
+            <button
+              type="button"
+              data-testid="kds-recall-bumped"
+              onClick={onRecallLastBumped}
+              className="min-h-11 px-2.5 py-1 flex items-center gap-1 rounded-lg border border-amber-400/70 bg-amber-50 text-xs font-medium text-amber-800 hover:bg-amber-100 dark:bg-amber-950/40 dark:text-amber-200 ms-1"
+              title="Recall last bumped item back to preparing"
+            >
+              <RotateCcw size={15} />
+              <span>Recall ({bumpedCount})</span>
+            </button>
+          )}
 
           <TourHelpButton
             route="/kds"

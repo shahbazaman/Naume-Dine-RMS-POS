@@ -35,6 +35,7 @@ export { AI_PROVIDERS_ADOPTED_SETTING_KEY };
 
 const DEFAULT_BASE_URLS: Partial<Record<AiRegistryProviderKind, string>> = {
   openai: 'https://api.openai.com/v1',
+  anthropic: 'https://api.anthropic.com/v1',
   gemini: 'https://generativelanguage.googleapis.com/v1beta',
 };
 

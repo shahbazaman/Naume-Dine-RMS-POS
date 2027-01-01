@@ -12,7 +12,7 @@ import {
 
 export type PaperSize = 'thermal58' | 'thermal80';
 export type PrinterPrintMode = 'escpos' | 'browser';
-export type CoreBillTemplate = 'classic' | 'compact';
+export type CoreBillTemplate = 'classic' | 'compact' | 'chaaya';
 export type BillTemplate = CoreBillTemplate | (string & {});
 export type AutoLockMinutes = 0 | 1 | 5 | 15 | 30;
 export type ServiceModel = 'qsr' | 'finedine' | 'hybrid';

@@ -9,7 +9,14 @@ import { Button } from '@/components/ui/button';
 import { AiChatModelSection } from './AiChatModelSection';
 import { SettingsSectionCard, SettingsSectionHeader } from './SettingsSectionCard';
 
-type Kind = 'openrouter' | 'openai' | 'gemini' | 'openai-compatible' | 'local' | 'flo-credits';
+type Kind =
+  | 'openrouter'
+  | 'openai'
+  | 'anthropic'
+  | 'gemini'
+  | 'openai-compatible'
+  | 'local'
+  | 'flo-credits';
 type AddableKind = Exclude<Kind, 'flo-credits'>;
 type Provider = {
   id: string;
@@ -23,7 +30,7 @@ type Provider = {
 };
 
 const NEEDS_ADDRESS: AddableKind[] = ['openai-compatible', 'local'];
-const HOSTED: AddableKind[] = ['openrouter', 'openai', 'gemini'];
+const HOSTED: AddableKind[] = ['openrouter', 'openai', 'anthropic', 'gemini'];
 const NONE = { providerId: '', model: '' };
 const EMPTY = { kind: 'openrouter' as AddableKind, name: '', baseUrl: '', apiKey: '' };
 const INPUT = 'w-full rounded-lg border border-border bg-background p-2 disabled:opacity-60';
@@ -88,6 +95,7 @@ export function AiProvidersCard({ isActive }: { isActive: boolean }) {
     ({
       openrouter: 'OpenRouter',
       openai: 'OpenAI',
+      anthropic: 'Claude (Anthropic)',
       gemini: 'Google Gemini',
       'openai-compatible': t('compatible'),
       local: t('local'),
@@ -242,7 +250,9 @@ export function AiProvidersCard({ isActive }: { isActive: boolean }) {
             value={draft.kind}
             onChange={(event) => setDraft({ ...EMPTY, kind: event.target.value as AddableKind })}
           >
-            {(['openrouter', 'openai', 'gemini', 'openai-compatible', 'local'] as const).map(
+            {(
+              ['openrouter', 'openai', 'anthropic', 'gemini', 'openai-compatible', 'local'] as const
+            ).map(
               (kind) => (
                 <option key={kind} value={kind}>
                   {typeName(kind)}

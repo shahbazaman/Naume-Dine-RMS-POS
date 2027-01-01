@@ -15,6 +15,7 @@ import {
 import { getCurrencyFractionDigits, getCurrencyMinorUnitFactor } from '../countries';
 import { cloudSync } from '../services/cloud-sync';
 import { notifyKdsUpdate } from '../services/kds';
+import { notifyVoidOrRefund } from '../services/owner-whatsapp-alert';
 import { isOperationReference, serializeOperationFailure } from '../lib/operation-failure';
 
 const router = Router();
@@ -389,6 +390,16 @@ router.post('/', requirePermission('refunds.initiate'), async (req: Request, res
     if (orderChanged) {
       notifyKdsUpdate();
     }
+    notifyVoidOrRefund({
+      action: 'Refund',
+      reference: String(result.bill?.bill_number || billId),
+      amount:
+        amountCents !== undefined
+          ? amountCents / getCurrencyMinorUnitFactor(getTenantCurrency(db))
+          : Number(result.refund?.amount ?? 0),
+      actor: (req as Request & { user?: { name?: string } }).user?.name || null,
+      reason: body.reason ? String(body.reason) : null,
+    });
     res.status(201).json(result);
   } catch (error: any) {
     res.locals.postHogError = error;

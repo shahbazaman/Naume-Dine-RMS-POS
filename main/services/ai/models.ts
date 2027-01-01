@@ -96,7 +96,16 @@ export function parseAiModelList(kind: string, body: unknown): AiModelInfo[] {
     if (kind === 'openrouter') return openRouterModel(raw) ?? [];
     if (kind === 'gemini') return geminiModel(raw) ?? [];
     const id = string(raw.id, 200);
-    return id ? [bare(id, null)] : [];
+    if (!id) return [];
+    if (kind === 'anthropic') {
+      const model = bare(id, string(raw.display_name, 200));
+      model.evidence = 'metadata';
+      model.capabilities.chat = 'supported';
+      model.capabilities.vision = 'supported';
+      model.tools = 'supported';
+      return [model];
+    }
+    return [bare(id, null)];
   });
 }
 

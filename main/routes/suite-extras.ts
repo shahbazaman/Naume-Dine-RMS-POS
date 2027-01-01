@@ -316,3 +316,173 @@ suiteExtrasRoutes.put(
     });
   },
 );
+
+// Branch Profile Clone Bundle (settings + branding + categories + products; excludes orders/bills/customers/secrets)
+const CLONE_SAFE_SETTINGS = new Set([
+  'order_number_prefix',
+  'order_number_pattern',
+  'order_number_include_date',
+  'order_number_reset_daily',
+  'invoice_number_prefix',
+  'invoice_number_pattern',
+  'invoice_number_include_period',
+  'invoice_number_reset_period',
+  'invoice_financial_year_start_month',
+  'invoice_financial_year_start_day',
+  'bill_template',
+  'bill_footer_message',
+  'service_model',
+  'tables_required',
+  'billing_type',
+  'tax_enabled',
+  'tax_inclusive',
+  'loyalty_enabled',
+  'global_cashback_percent',
+  'loyalty_fractional_points',
+  'auto_86_enabled',
+  'owner_alert_void_enabled',
+  'owner_alert_threshold',
+  'split_checks_enabled',
+]);
+
+suiteExtrasRoutes.get(
+  '/branch-profile/export',
+  requirePermission('settings.manage'),
+  (_req: Request, res: Response) => {
+    const db = getDatabase();
+    const settingRows = db.prepare('SELECT key, value FROM settings').all() as Array<{
+      key: string;
+      value: string;
+    }>;
+    const settings = Object.fromEntries(
+      settingRows.filter((r) => CLONE_SAFE_SETTINGS.has(r.key)).map((r) => [r.key, r.value]),
+    );
+    const brandingRows = db
+      .prepare('SELECT key, value FROM pp_inventory_settings WHERE key IN (?, ?, ?)')
+      .all(...BRANDING_KEYS) as Array<{ key: string; value: string }>;
+    const branding = Object.fromEntries(brandingRows.map((r) => [r.key, r.value]));
+    const categories = db
+      .prepare(
+        'SELECT name, description, sort_order, color FROM categories WHERE deleted_at IS NULL ORDER BY sort_order ASC, name ASC',
+      )
+      .all();
+    const products = db
+      .prepare(
+        `SELECT p.name, p.price, p.description, p.sort_order, p.sku, p.barcode, p.hsn_code, c.name AS category_name
+         FROM products p LEFT JOIN categories c ON c.id = p.category_id
+         WHERE p.deleted_at IS NULL
+         ORDER BY p.sort_order ASC, p.name ASC`,
+      )
+      .all();
+    const bundle = {
+      format: 'naume-branch-profile-v1',
+      exportedAt: nowIso(),
+      settings,
+      branding,
+      categories,
+      products,
+    };
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="branch-profile.json"');
+    res.send(JSON.stringify(bundle, null, 2));
+  },
+);
+
+suiteExtrasRoutes.post(
+  '/branch-profile/import',
+  requirePermission('settings.manage'),
+  (req: Request, res: Response) => {
+    const bundle = req.body;
+    if (!bundle || bundle.format !== 'naume-branch-profile-v1') {
+      return res.status(400).json({ error: 'Invalid branch profile file format.' });
+    }
+    const db = getDatabase();
+    const ts = nowIso();
+    let settingsUpdated = 0;
+    let categoriesAdded = 0;
+    let productsAdded = 0;
+    const tx = db.transaction(() => {
+      const upsertSetting = db.prepare(
+        `INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+      );
+      for (const [k, v] of Object.entries(bundle.settings || {})) {
+        if (!CLONE_SAFE_SETTINGS.has(k) || typeof v !== 'string') continue;
+        upsertSetting.run(k, v, ts);
+        settingsUpdated++;
+      }
+      if (bundle.branding && typeof bundle.branding === 'object') {
+        const upsertBrand = db.prepare(
+          `INSERT INTO pp_inventory_settings (key, value, updated_at) VALUES (?, ?, ?)
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+        );
+        for (const k of BRANDING_KEYS) {
+          const val = (bundle.branding as Record<string, unknown>)[k];
+          if (typeof val === 'string' && (k !== 'branding_client_logo' || isSafeLogoUrl(val))) {
+            upsertBrand.run(k, val, ts);
+          }
+        }
+      }
+      const catIdByName = new Map<string, string | number>();
+      for (const c of db
+        .prepare('SELECT id, name FROM categories WHERE deleted_at IS NULL')
+        .all() as Array<{
+        id: string | number;
+        name: string;
+      }>) {
+        catIdByName.set(c.name.toLowerCase(), c.id);
+      }
+      for (const c of Array.isArray(bundle.categories) ? bundle.categories : []) {
+        const name = String(c?.name || '').trim();
+        if (!name || catIdByName.has(name.toLowerCase())) continue;
+        const newCatId = randomUUID();
+        db.prepare(
+          'INSERT INTO categories (id, name, description, sort_order, color, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 1, ?, ?)',
+        ).run(
+          newCatId,
+          name,
+          String(c.description || ''),
+          Number(c.sort_order || 0),
+          String(c.color || ''),
+          ts,
+          ts,
+        );
+        catIdByName.set(name.toLowerCase(), newCatId);
+        categoriesAdded++;
+      }
+      const existingProducts = new Set(
+        (
+          db.prepare('SELECT name FROM products WHERE deleted_at IS NULL').all() as Array<{
+            name: string;
+          }>
+        ).map((p) => p.name.toLowerCase()),
+      );
+      for (const p of Array.isArray(bundle.products) ? bundle.products : []) {
+        const name = String(p?.name || '').trim();
+        if (!name || existingProducts.has(name.toLowerCase())) continue;
+        const catId = p.category_name
+          ? (catIdByName.get(String(p.category_name).toLowerCase()) ?? null)
+          : null;
+        db.prepare(
+          'INSERT INTO products (id, name, price, description, category_id, sort_order, sku, barcode, hsn_code, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)',
+        ).run(
+          randomUUID(),
+          name,
+          Math.max(0, Number(p.price || 0)),
+          String(p.description || ''),
+          catId,
+          Number(p.sort_order || 0),
+          p.sku ? String(p.sku) : null,
+          p.barcode ? String(p.barcode) : null,
+          p.hsn_code ? String(p.hsn_code) : null,
+          ts,
+          ts,
+        );
+        existingProducts.add(name.toLowerCase());
+        productsAdded++;
+      }
+    });
+    tx();
+    res.json({ imported: true, settingsUpdated, categoriesAdded, productsAdded });
+  },
+);
