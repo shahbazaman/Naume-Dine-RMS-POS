@@ -380,13 +380,13 @@ export function adjustProductStock(
     stockAfter,
   });
 
-  // Auto-86: sync product availability when tracked stock hits zero or is restocked.
+  // Auto-86 (opt-in via settings.auto_86_enabled = 'true'): sync product availability when tracked stock hits zero or is restocked.
   if (!addonId && !variantId && options.productId != null) {
     try {
       const auto86 = db
         .prepare("SELECT value FROM settings WHERE key = 'auto_86_enabled'")
         .get() as { value?: string } | undefined;
-      if (auto86?.value !== 'false') {
+      if (auto86?.value === 'true') {
         if (stockAfter <= 0 && stockBefore > 0) {
           db.prepare('UPDATE products SET is_active = 0, updated_at = ? WHERE id = ?').run(
             updatedAt,

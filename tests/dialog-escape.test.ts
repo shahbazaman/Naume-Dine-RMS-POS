@@ -51,6 +51,7 @@ const OWN_HANDLING = new Set([
   'components/layout/StatusBar.tsx',
 ]);
 const NOT_DIALOGS = new Set([
+  'components/layout/ThemeWipeOverlay.tsx',
   'components/tour/TourHost.tsx',
   'components/ui/dialog.tsx',
   'components/ui/drawer.tsx',
