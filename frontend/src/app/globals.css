@@ -695,85 +695,32 @@ html[data-demo='true'] body::after {
   }
 }
 
-/* Diagonal liquid streak wipe transition (bottom-left → top-right) */
-@keyframes flo-wipe-streak {
-  0% {
-    transform: translate3d(-115%, 0, 0) scaleX(0.95);
-  }
-  42% {
-    transform: translate3d(0%, 0, 0) scaleX(1.15);
-  }
-  58% {
-    transform: translate3d(0%, 0, 0) scaleX(1.15);
-  }
-  100% {
-    transform: translate3d(120%, 0, 0) scaleX(0.9);
-  }
+/* Organic ink-blot theme reveal using native View Transitions (old theme under new clipped blob) */
+html[data-flo-ink-transition='1'],
+html[data-flo-ink-transition='1'] * {
+  transition: none !important;
 }
-@keyframes flo-wipe-sheet {
-  0%,
-  34% {
-    opacity: 0;
-  }
-  44%,
-  56% {
+@keyframes flo-ink-hold {
+  from {
     opacity: 1;
   }
-  66%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes flo-wipe-drop {
-  0% {
-    transform: translate3d(-160%, 0, 0) scale(0.4);
-    opacity: 0;
-  }
-  28% {
+  to {
     opacity: 1;
   }
-  68% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(240%, 0, 0) scale(0.25);
-    opacity: 0;
-  }
 }
-.flo-liquid-wipe__stage {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 175vmax;
-  height: 175vmax;
-  transform: translate(-50%, -50%) rotate(-38deg);
+html[data-flo-ink-transition='1']::view-transition-old(root),
+html[data-flo-ink-transition='1']::view-transition-new(root) {
+  animation: flo-ink-hold 1150ms linear both;
+  mix-blend-mode: normal;
 }
-.flo-liquid-wipe__streak {
-  position: absolute;
-  left: 0;
-  width: 135%;
-  border-radius: 9999px;
-  will-change: transform;
-  transform: translate3d(-115%, 0, 0);
-  animation-name: flo-wipe-streak;
-  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  animation-fill-mode: forwards;
+html[data-flo-ink-transition='1']::view-transition-old(root) {
+  z-index: 1;
 }
-.flo-liquid-wipe__sheet {
-  position: absolute;
-  inset: -10%;
-  opacity: 0;
-  animation: flo-wipe-sheet 920ms ease-in-out forwards;
-}
-.flo-liquid-wipe__drop {
-  position: absolute;
-  border-radius: 9999px;
-  opacity: 0;
-  will-change: transform, opacity;
-  animation: flo-wipe-drop 860ms cubic-bezier(0.55, 0, 0.45, 1) forwards;
+html[data-flo-ink-transition='1']::view-transition-new(root) {
+  z-index: 2;
 }
 @media (prefers-reduced-motion: reduce) {
-  .flo-liquid-wipe {
-    display: none;
+  html[data-flo-ink-transition='1']::view-transition-new(root) {
+    animation: none;
   }
 }

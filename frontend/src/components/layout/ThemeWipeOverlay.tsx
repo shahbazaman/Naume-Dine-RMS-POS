@@ -1,122 +1,210 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
-export const THEME_WIPE_EVENT = 'flo:theme-wipe';
+type Point = { x: number; y: number };
+type RecordedOrigin = Point & { at: number };
 
-type WipeDetail = { targetDark: boolean };
-type WipeState = { id: number; targetDark: boolean } | null;
-
-const WIPE_DURATION_MS = 950;
-
-export function triggerThemeWipe(targetDark: boolean): void {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent<WipeDetail>(THEME_WIPE_EVENT, { detail: { targetDark } }));
-}
-
-// Diagonal rounded liquid streaks matching the Alex Deakin wipe reference:
-// staggered pill fingers sweep bottom-left → top-right, fuse solid, then peel away.
-const STREAKS: ReadonlyArray<{
-  y: number;
-  h: number;
-  delay: number;
-  dur: number;
-  lead: number;
-}> = [
-  { y: -14, h: 16, delay: 0, dur: 900, lead: 4 },
-  { y: 0, h: 18, delay: 45, dur: 880, lead: 14 },
-  { y: 15, h: 13, delay: 15, dur: 910, lead: 8 },
-  { y: 26, h: 20, delay: 65, dur: 870, lead: 18 },
-  { y: 44, h: 15, delay: 25, dur: 900, lead: 6 },
-  { y: 57, h: 22, delay: 0, dur: 890, lead: 20 },
-  { y: 76, h: 14, delay: 55, dur: 880, lead: 12 },
-  { y: 88, h: 18, delay: 20, dur: 900, lead: 16 },
-  { y: 103, h: 22, delay: 40, dur: 890, lead: 10 },
-];
+const ORIGIN_MAX_AGE_MS = 1500;
+const TRANSITION_DURATION_MS = 1150;
+const KEYFRAME_COUNT = 54;
+const BLOB_SAMPLES = 96;
 
 const DROPLETS: ReadonlyArray<{
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  delay: number;
+  angle: number;
+  lead: number;
+  size: number;
+  maxPx: number;
+  drift: number;
+  start: number;
+  end: number;
 }> = [
-  { x: 64, y: 18, w: 6, h: 2.2, delay: 90 },
-  { x: 76, y: 34, w: 4.5, h: 1.8, delay: 140 },
-  { x: 58, y: 62, w: 7, h: 2.4, delay: 75 },
-  { x: 82, y: 74, w: 5, h: 2.0, delay: 120 },
-  { x: 70, y: 86, w: 6, h: 2.1, delay: 160 },
+  { angle: -1.42, lead: 1.19, size: 0.068, maxPx: 20, drift: 0.08, start: 0.03, end: 0.88 },
+  { angle: -0.95, lead: 1.12, size: 0.048, maxPx: 15, drift: -0.06, start: 0.05, end: 0.92 },
+  { angle: -0.58, lead: 1.24, size: 0.062, maxPx: 18, drift: 0.07, start: 0.04, end: 0.9 },
+  { angle: -0.22, lead: 1.14, size: 0.042, maxPx: 13, drift: -0.08, start: 0.06, end: 0.94 },
+  { angle: 0.14, lead: 1.22, size: 0.072, maxPx: 22, drift: 0.05, start: 0.04, end: 0.89 },
+  { angle: 0.52, lead: 1.1, size: 0.05, maxPx: 16, drift: -0.07, start: 0.07, end: 0.93 },
+  { angle: 0.92, lead: 1.25, size: 0.058, maxPx: 17, drift: 0.06, start: 0.05, end: 0.91 },
+  { angle: 1.38, lead: 1.15, size: 0.066, maxPx: 19, drift: -0.05, start: 0.06, end: 0.87 },
+  { angle: 1.85, lead: 1.2, size: 0.046, maxPx: 14, drift: 0.08, start: 0.08, end: 0.9 },
+  { angle: 2.32, lead: 1.13, size: 0.07, maxPx: 21, drift: -0.06, start: 0.04, end: 0.88 },
+  { angle: 2.78, lead: 1.23, size: 0.054, maxPx: 16, drift: 0.07, start: 0.05, end: 0.92 },
+  { angle: -2.72, lead: 1.16, size: 0.06, maxPx: 18, drift: -0.07, start: 0.06, end: 0.9 },
+  { angle: -2.25, lead: 1.21, size: 0.044, maxPx: 14, drift: 0.05, start: 0.07, end: 0.94 },
+  { angle: -1.82, lead: 1.11, size: 0.064, maxPx: 19, drift: -0.05, start: 0.03, end: 0.89 },
 ];
 
-export function ThemeWipeOverlay() {
-  const [wipe, setWipe] = useState<WipeState>(null);
+type ViewTransitionLike = {
+  ready: Promise<void>;
+  finished: Promise<void>;
+};
 
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const onWipe = (event: Event) => {
-      const detail = (event as CustomEvent<WipeDetail>).detail;
-      if (!detail || typeof detail.targetDark !== 'boolean') return;
-      if (
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ) {
-        return;
+let lastPointerOrigin: RecordedOrigin | null = null;
+let activeAnimation: Animation | null = null;
+let activeRunId = 0;
+
+function resolveOrigin(): Point {
+  if (typeof window === 'undefined') return { x: 0, y: 0 };
+  if (lastPointerOrigin && Date.now() - lastPointerOrigin.at <= ORIGIN_MAX_AGE_MS) {
+    return { x: lastPointerOrigin.x, y: lastPointerOrigin.y };
+  }
+  const toggle = document.querySelector<HTMLElement>(
+    '[data-testid="sidebar-theme-toggle"], [data-testid="kds-theme-toggle"]',
+  );
+  if (toggle) {
+    const rect = toggle.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    }
+  }
+  return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+}
+
+function easeInk(t: number): number {
+  const smooth = t * t * (3 - 2 * t);
+  return 0.65 * smooth + 0.35 * t;
+}
+
+function fmt(n: number): string {
+  return n.toFixed(1);
+}
+
+function buildBlobPoints(ox: number, oy: number, baseR: number, p: number): Point[] {
+  // Multi-harmonic rounded scallops match the organic liquid ink-blot edge; soften past the corners.
+  const wobble = 1 - Math.max(0, (p - 0.88) / 0.12) * 0.55;
+  const pts: Point[] = [];
+  for (let i = 0; i < BLOB_SAMPLES; i += 1) {
+    const theta = (i / BLOB_SAMPLES) * Math.PI * 2;
+    const ripple =
+      0.068 * Math.sin(9 * theta + p * 0.7) +
+      0.048 * Math.sin(15 * theta - p * 1.15) +
+      0.028 * Math.cos(23 * theta + p * 0.55);
+    const r = Math.max(0, baseR * (1 + wobble * ripple));
+    pts.push({ x: ox + Math.cos(theta) * r, y: oy + Math.sin(theta) * r });
+  }
+  return pts;
+}
+
+function closedSmoothPath(pts: Point[]): string {
+  const n = pts.length;
+  let d = `M ${fmt(pts[0].x)} ${fmt(pts[0].y)}`;
+  for (let i = 0; i < n; i += 1) {
+    const p0 = pts[(i - 1 + n) % n];
+    const p1 = pts[i];
+    const p2 = pts[(i + 1) % n];
+    const p3 = pts[(i + 2) % n];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${fmt(cp1x)} ${fmt(cp1y)} ${fmt(cp2x)} ${fmt(cp2y)} ${fmt(p2.x)} ${fmt(p2.y)}`;
+  }
+  return `${d} Z`;
+}
+
+function buildInkClipPath(ox: number, oy: number, maxR: number, rawP: number): string {
+  const p = easeInk(rawP);
+  // 1.18x overshoot ensures every corner clears even at inward scalloped troughs.
+  const baseR = Math.max(0.5, maxR * 1.18 * p);
+  let path = closedSmoothPath(buildBlobPoints(ox, oy, baseR, rawP));
+
+  for (const drop of DROPLETS) {
+    const angle = drop.angle + drop.drift * rawP;
+    const dist = baseR * drop.lead;
+    const cx = ox + Math.cos(angle) * dist;
+    const cy = oy + Math.sin(angle) * dist;
+    let scale = 0;
+    if (rawP > drop.start && rawP < drop.end) {
+      const fadeIn = Math.min(1, (rawP - drop.start) / 0.08);
+      const fadeOut = Math.min(1, (drop.end - rawP) / 0.14);
+      scale = fadeIn * fadeOut;
+    }
+    const dr = Math.min(drop.maxPx, Math.max(0, baseR * drop.size * scale));
+    path += ` M ${fmt(cx + dr)} ${fmt(cy)} A ${fmt(dr)} ${fmt(dr)} 0 1 0 ${fmt(cx - dr)} ${fmt(cy)} A ${fmt(dr)} ${fmt(dr)} 0 1 0 ${fmt(cx + dr)} ${fmt(cy)} Z`;
+  }
+  return `path('${path}')`;
+}
+
+export function runInkBlotThemeTransition(commitTheme: () => void, onComplete?: () => void): void {
+  const doc = document as Document & {
+    startViewTransition?: (cb: () => void) => ViewTransitionLike;
+  };
+  if (typeof doc.startViewTransition !== 'function') {
+    commitTheme();
+    onComplete?.();
+    return;
+  }
+
+  const origin = resolveOrigin();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const maxR = Math.hypot(Math.max(origin.x, vw - origin.x), Math.max(origin.y, vh - origin.y));
+  const html = document.documentElement;
+
+  const runId = ++activeRunId;
+  if (activeAnimation) {
+    activeAnimation.cancel();
+    activeAnimation = null;
+  }
+
+  html.dataset.floInkTransition = '1';
+  const cleanup = () => {
+    if (runId !== activeRunId) return;
+    if (activeAnimation) {
+      activeAnimation.cancel();
+      activeAnimation = null;
+    }
+    delete html.dataset.floInkTransition;
+    onComplete?.();
+  };
+
+  let transition: ViewTransitionLike;
+  try {
+    transition = doc.startViewTransition(() => {
+      commitTheme();
+    });
+  } catch {
+    cleanup();
+    commitTheme();
+    return;
+  }
+
+  transition.ready
+    .then(() => {
+      if (runId !== activeRunId) return;
+      const clipPath: string[] = [];
+      for (let i = 0; i <= KEYFRAME_COUNT; i += 1) {
+        clipPath.push(buildInkClipPath(origin.x, origin.y, maxR, i / KEYFRAME_COUNT));
       }
-      if (timer) clearTimeout(timer);
-      setWipe({ id: Date.now(), targetDark: detail.targetDark });
-      timer = setTimeout(() => setWipe(null), WIPE_DURATION_MS);
+      activeAnimation = html.animate(
+        { clipPath },
+        {
+          duration: TRANSITION_DURATION_MS,
+          easing: 'linear',
+          fill: 'forwards',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      );
+    })
+    .catch(() => {
+      // View transition aborted (e.g. tab hidden); theme is already committed.
+    });
+
+  transition.finished.finally(cleanup);
+}
+
+/** Captures the last pointer click position so ink-blot theme reveals bloom from the clicked control. */
+export function ThemeWipeOverlay() {
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      lastPointerOrigin = { x: event.clientX, y: event.clientY, at: Date.now() };
     };
-    window.addEventListener(THEME_WIPE_EVENT, onWipe);
+    window.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true });
     return () => {
-      window.removeEventListener(THEME_WIPE_EVENT, onWipe);
-      if (timer) clearTimeout(timer);
+      window.removeEventListener('pointerdown', onPointerDown, { capture: true });
     };
   }, []);
 
-  if (!wipe) return null;
-
-  // Use CSS oklch values so no raw hex colors trip the color ratchet.
-  const fill = wipe.targetDark ? 'oklch(0.145 0 0)' : 'oklch(1 0 0)';
-  const edgeFill = wipe.targetDark ? 'oklch(0.22 0 0)' : 'oklch(0.955 0 0)';
-
-  return (
-    <div
-      key={wipe.id}
-      aria-hidden="true"
-      className="flo-liquid-wipe pointer-events-none fixed inset-0 z-[9999] overflow-hidden"
-    >
-      <div className="flo-liquid-wipe__stage">
-        {STREAKS.map((s, idx) => (
-          <div
-            key={idx}
-            className="flo-liquid-wipe__streak"
-            style={{
-              top: `${s.y}%`,
-              height: `${s.h}%`,
-              background: fill,
-              boxShadow: `0 0 0 2px ${edgeFill}`,
-              animationDuration: `${s.dur}ms`,
-              animationDelay: `${s.delay}ms`,
-              marginLeft: `${-s.lead}%`,
-            }}
-          />
-        ))}
-        <div className="flo-liquid-wipe__sheet" style={{ background: fill }} />
-        {DROPLETS.map((d, idx) => (
-          <div
-            key={`d-${idx}`}
-            className="flo-liquid-wipe__drop"
-            style={{
-              left: `${d.x}%`,
-              top: `${d.y}%`,
-              width: `${d.w}%`,
-              height: `${d.h}%`,
-              background: fill,
-              animationDelay: `${d.delay}ms`,
-            }}
-          />
-        ))}
-      </div>
-    </div>
-  );
+  return null;
 }

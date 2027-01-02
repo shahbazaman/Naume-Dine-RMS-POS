@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useThemeMode, THEME_REHYDRATION_EVENT } from '@/store/theme';
-import { triggerThemeWipe } from '@/components/layout/ThemeWipeOverlay';
+import { runInkBlotThemeTransition } from '@/components/layout/ThemeWipeOverlay';
 import type { ThemeMode } from '@/store/theme';
 import api from '@/lib/api';
 
@@ -185,8 +185,7 @@ export function ThemeSync() {
         ? window.matchMedia('(prefers-color-scheme: dark)')
         : null;
 
-    let wipeTimer: ReturnType<typeof setTimeout> | null = null;
-    const commitTheme = (isDark: boolean) => {
+    const commitTheme = (isDark: boolean, deferChrome = false) => {
       html.classList.toggle('dark', isDark);
       if (window.electronAPI || authoritative.current || useThemeMode.getState().serverSynced) {
         try {
@@ -195,8 +194,10 @@ export function ThemeSync() {
           // Best-effort mirror.
         }
       }
-      // Fire-and-forget: never block the renderer on chrome re-painting.
-      window.electronAPI?.setThemeEffective(isDark)?.catch(() => {});
+      if (!deferChrome) {
+        // Fire-and-forget: never block the renderer on chrome re-painting.
+        window.electronAPI?.setThemeEffective(isDark)?.catch(() => {});
+      }
     };
 
     const apply = () => {
@@ -210,30 +211,22 @@ export function ThemeSync() {
         useThemeMode.getState().userSelected &&
         !reducedMotion;
       lastEffectiveDark.current = isDark;
-      if (wipeTimer) {
-        clearTimeout(wipeTimer);
-        wipeTimer = null;
-      }
       if (shouldWipe) {
-        triggerThemeWipe(isDark);
-        wipeTimer = setTimeout(() => {
-          wipeTimer = null;
-          commitTheme(isDark);
-        }, 440);
+        runInkBlotThemeTransition(
+          () => commitTheme(isDark, true),
+          () => {
+            window.electronAPI?.setThemeEffective(isDark)?.catch(() => {});
+          },
+        );
         return;
       }
       commitTheme(isDark);
     };
 
     apply();
-    if (mode !== 'system' || !media) {
-      return () => {
-        if (wipeTimer) clearTimeout(wipeTimer);
-      };
-    }
+    if (mode !== 'system' || !media) return;
     media.addEventListener('change', apply);
     return () => {
-      if (wipeTimer) clearTimeout(wipeTimer);
       media.removeEventListener('change', apply);
     };
   }, [mode, hydrated]);
