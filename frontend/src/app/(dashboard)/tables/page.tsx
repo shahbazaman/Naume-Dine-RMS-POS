@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import api from '@/lib/api';
+import { WaitlistPanel } from '@/components/tables/WaitlistPanel';
 import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
 import {
@@ -1382,6 +1383,9 @@ export default function TablesPage() {
         onClose={() => setRemoval(null)}
         onDone={() => void fetchTables()}
       />
+      <div className="mt-6">
+        <WaitlistPanel />
+      </div>
     </div>
   );
 }

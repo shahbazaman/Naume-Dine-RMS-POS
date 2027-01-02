@@ -401,6 +401,102 @@ export function petpoojaSuiteTables(db: Database.Database): void {
     CREATE INDEX IF NOT EXISTS idx_pp_journal_date ON pp_journal_entries(entry_date);
     CREATE INDEX IF NOT EXISTS idx_pp_due_status ON pp_due_payments(status);
     CREATE INDEX IF NOT EXISTS idx_pp_ql_user ON pp_user_quick_links(user_id);
+
+    CREATE TABLE IF NOT EXISTS pp_feedback_ratings (
+      id TEXT PRIMARY KEY,
+      feedback_id TEXT NOT NULL,
+      target_type TEXT NOT NULL,
+      target_id TEXT,
+      target_name TEXT NOT NULL,
+      rating INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS pp_supply_batches (
+      id TEXT PRIMARY KEY,
+      supply_id TEXT,
+      supply_name TEXT NOT NULL,
+      batch_code TEXT,
+      quantity REAL NOT NULL DEFAULT 0,
+      unit TEXT NOT NULL DEFAULT 'pcs',
+      expiry_date TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'active',
+      notes TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS pp_waitlist (
+      id TEXT PRIMARY KEY,
+      guest_name TEXT NOT NULL,
+      guest_phone TEXT,
+      pax INTEGER NOT NULL DEFAULT 2,
+      quoted_wait_mins INTEGER NOT NULL DEFAULT 15,
+      status TEXT NOT NULL DEFAULT 'waiting',
+      notes TEXT,
+      notified_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS pp_gift_cards (
+      id TEXT PRIMARY KEY,
+      code TEXT NOT NULL UNIQUE,
+      recipient_name TEXT,
+      recipient_phone TEXT,
+      initial_balance REAL NOT NULL DEFAULT 0,
+      balance REAL NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'active',
+      expires_at TEXT,
+      notes TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS pp_gift_card_ledger (
+      id TEXT PRIMARY KEY,
+      card_id TEXT NOT NULL,
+      delta REAL NOT NULL,
+      balance_after REAL NOT NULL,
+      kind TEXT NOT NULL,
+      reference TEXT,
+      actor_id TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS pp_shift_rosters (
+      id TEXT PRIMARY KEY,
+      staff_name TEXT NOT NULL,
+      shift_date TEXT NOT NULL,
+      start_time TEXT NOT NULL,
+      end_time TEXT NOT NULL,
+      hourly_rate REAL NOT NULL DEFAULT 0,
+      role_label TEXT,
+      notes TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS pp_aggregator_connectors (
+      provider TEXT PRIMARY KEY,
+      display_name TEXT NOT NULL,
+      mode TEXT NOT NULL DEFAULT 'middleware',
+      middleware_preset TEXT NOT NULL DEFAULT 'urbanpiper',
+      api_base_url TEXT NOT NULL DEFAULT '',
+      store_id TEXT NOT NULL DEFAULT '',
+      api_key TEXT NOT NULL DEFAULT '',
+      webhook_secret TEXT NOT NULL DEFAULT '',
+      menu_sync_enabled INTEGER NOT NULL DEFAULT 0,
+      enabled INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'disconnected',
+      last_event_at TEXT,
+      last_error TEXT,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_pp_fb_ratings_fb ON pp_feedback_ratings(feedback_id);
+    CREATE INDEX IF NOT EXISTS idx_pp_batches_expiry ON pp_supply_batches(expiry_date);
+    CREATE INDEX IF NOT EXISTS idx_pp_waitlist_status ON pp_waitlist(status);
+    CREATE INDEX IF NOT EXISTS idx_pp_gc_code ON pp_gift_cards(code);
+    CREATE INDEX IF NOT EXISTS idx_pp_shift_date ON pp_shift_rosters(shift_date);
   `);
 
   const ts = new Date().toISOString();

@@ -87,6 +87,8 @@ import { suiteExtrasRoutes } from './suite-extras';
 import { suiteBranchesRoutes } from './suite-branches';
 import { suiteImportRoutes } from './suite-import';
 import { suiteModernRoutes } from './suite-modern';
+import { suiteGrowthRoutes, publicFeedbackRoutes } from './suite-growth';
+import { suiteCloudAggregatorRoutes, aggregatorWebhookRoutes } from './suite-cloud-aggregators';
 import { publicQrMenuRoutes } from './public-qr-menu';
 import { ebillRoutes } from './ebill';
 
@@ -178,6 +180,10 @@ export function registerRoutes(app: Express): void {
   app.use('/api/suite/branches', suiteBranchesRoutes);
   app.use('/api/suite/import', suiteImportRoutes);
   app.use('/api/suite/modern', suiteModernRoutes);
+  app.use('/api/suite/growth', suiteGrowthRoutes);
+  app.use('/api/suite/growth', suiteCloudAggregatorRoutes);
+  app.use('/api/feedback-public', publicFeedbackRoutes);
+  app.use('/api/webhooks/aggregator', aggregatorWebhookRoutes);
   app.use('/api/qr-menu', publicQrMenuRoutes);
   app.use('/api/ebill', ebillRoutes);
   app.use('/api/kds', kdsRoutes);

@@ -1,6 +1,8 @@
 'use client';
 
 import BirthdayPerkSetting from '@/components/customers/BirthdayPerkSetting';
+import { GiftCardsPanel } from '@/components/customers/GiftCardsPanel';
+import { FeedbackAnalyticsCard } from '@/components/settings/FeedbackAnalyticsCard';
 import BirthdaysThisWeek from '@/components/customers/BirthdaysThisWeek';
 import CustomerProfileSection from '@/components/pos/CustomerProfileSection';
 import { useCustomerProfileForm } from '@/hooks/use-customer-profile-form';
@@ -856,6 +858,10 @@ export default function CustomersPage() {
           setRefreshKey((key) => key + 1);
         }}
       />
+      <div className="mt-6 space-y-4">
+        <GiftCardsPanel />
+        <FeedbackAnalyticsCard />
+      </div>
     </div>
   );
 }

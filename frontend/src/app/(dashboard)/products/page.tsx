@@ -1,6 +1,7 @@
 'use client';
 
 import { SearchParamSync } from '@/components/ai/SearchParamSync';
+import { SkuMarkupHelper } from '@/components/products/SkuMarkupHelper';
 import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import api from '@/lib/api';
@@ -3250,6 +3251,9 @@ export default function ProductsPage() {
         }}
       />
       <PrintMenuModal open={showPrintMenuModal} onOpenChange={setShowPrintMenuModal} />
+      <div className="mt-4">
+        <SkuMarkupHelper />
+      </div>
       {ConfirmDialog}
     </div>
   );

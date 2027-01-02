@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Copy, Download, ExternalLink, FileCode2, Printer, QrCode } from 'lucide-react';
 import api from '@/lib/api';
+import { QrMenuSpecialsCard } from './QrMenuSpecialsCard';
 import { useAuthStore } from '@/store/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -231,6 +232,9 @@ export function SelfHostedQrMenuCard() {
             Cloudflare Pages.
           </p>
         </div>
+      </div>
+      <div className="mt-4">
+        <QrMenuSpecialsCard />
       </div>
     </SettingsSectionCard>
   );

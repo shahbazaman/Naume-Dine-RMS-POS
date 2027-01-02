@@ -34,6 +34,7 @@ interface PublicMenuItem {
   dietaryTags: string[];
   soldOut: boolean;
   hasImage: boolean;
+  featured?: boolean;
   variants: PublicMenuVariant[];
   addons: Array<{ groupName: string; options: PublicMenuAddon[] }>;
 }
@@ -45,12 +46,20 @@ interface PublicMenuCategory {
   sortOrder: number;
 }
 
+interface PublicMenuPromoBanner {
+  enabled: boolean;
+  title: string;
+  subtitle: string;
+}
+
 interface PublicMenuPayload {
   storeName: string;
   logoDataUrl: string | null;
   currencySymbol: string;
   categories: PublicMenuCategory[];
   items: PublicMenuItem[];
+  featuredIds: string[];
+  promoBanner: PublicMenuPromoBanner;
   generatedAt: string;
 }
 
@@ -215,12 +224,40 @@ export function buildPublicMenuPayload(): PublicMenuPayload {
       };
     });
 
+  let featuredIds: string[] = [];
+  let promoBanner: PublicMenuPromoBanner = { enabled: false, title: '', subtitle: '' };
+  try {
+    const parsed = JSON.parse(readBrandingSetting('qr_menu_featured_ids') || '[]');
+    if (Array.isArray(parsed)) featuredIds = parsed.map(String);
+  } catch {
+    featuredIds = [];
+  }
+  try {
+    const parsed = JSON.parse(readBrandingSetting('qr_menu_promo_banner') || '{}');
+    if (parsed && typeof parsed === 'object') {
+      promoBanner = {
+        enabled: Boolean(parsed.enabled),
+        title: String(parsed.title || ''),
+        subtitle: String(parsed.subtitle || ''),
+      };
+    }
+  } catch {
+    // Keep defaults
+  }
+  const featuredSet = new Set(featuredIds);
+  const itemsWithFeatured = items.map((item) => ({
+    ...item,
+    featured: featuredSet.has(item.id),
+  }));
+
   return {
     storeName,
     logoDataUrl,
     currencySymbol,
     categories,
-    items,
+    items: itemsWithFeatured,
+    featuredIds,
+    promoBanner,
     generatedAt: new Date().toISOString(),
   };
 }

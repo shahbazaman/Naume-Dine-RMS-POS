@@ -23,6 +23,7 @@ interface PublicMenuItem {
   dietaryTags: string[];
   soldOut: boolean;
   hasImage: boolean;
+  featured?: boolean;
   variants: PublicMenuVariant[];
   addons: Array<{ groupName: string; options: PublicMenuAddon[] }>;
 }
@@ -40,6 +41,8 @@ interface PublicMenuPayload {
   currencySymbol: string;
   categories: PublicMenuCategory[];
   items: PublicMenuItem[];
+  featuredIds?: string[];
+  promoBanner?: { enabled: boolean; title: string; subtitle: string };
 }
 
 function money(val: number, symbol: string): string {
@@ -198,6 +201,41 @@ export default function PublicQrMenuPage() {
       </header>
 
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-5">
+        {menu.promoBanner?.enabled && (menu.promoBanner.title || menu.promoBanner.subtitle) && (
+          <div className="rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-center">
+            {menu.promoBanner.title && (
+              <div className="text-sm font-bold text-foreground">{menu.promoBanner.title}</div>
+            )}
+            {menu.promoBanner.subtitle && (
+              <div className="text-xs text-muted-foreground mt-0.5">
+                {menu.promoBanner.subtitle}
+              </div>
+            )}
+          </div>
+        )}
+        {menu.items.some((i) => i.featured) && activeCat === 'all' && !search.trim() && (
+          <section className="space-y-2.5">
+            <h2 className="text-sm font-bold text-foreground">★ Chef Specials & Best Sellers</h2>
+            <div className="flex gap-3 overflow-x-auto pb-2 snap-x">
+              {menu.items
+                .filter((i) => i.featured)
+                .map((item) => (
+                  <div
+                    key={`feat-${item.id}`}
+                    className="min-w-44 shrink-0 snap-start rounded-xl border border-amber-500/40 bg-card p-3 shadow-sm space-y-1"
+                  >
+                    <span className="inline-block rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
+                      Chef&apos;s Special
+                    </span>
+                    <div className="text-sm font-semibold leading-tight">{item.name}</div>
+                    <div className="text-xs font-bold text-primary">
+                      {money(item.price, menu.currencySymbol)}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </section>
+        )}
         {filteredSections.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
             {menu.items.length === 0

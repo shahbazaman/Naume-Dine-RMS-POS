@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import api from '@/lib/api';
+import { ShiftPayrollPanel } from '@/components/staff/ShiftPayrollPanel';
 import { Button } from '@/components/ui/button';
 import toast from 'react-hot-toast';
 import { Plus, X, Edit, RotateCcw, Eye, EyeOff, KeyRound } from 'lucide-react';
@@ -743,6 +744,9 @@ export default function StaffPage() {
           </div>
         </Overlay>
       )}
+      <div className="mt-6">
+        <ShiftPayrollPanel />
+      </div>
     </div>
   );
 }

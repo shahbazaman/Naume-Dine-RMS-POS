@@ -79,6 +79,7 @@ const PUBLIC_PATHS = [
   '/customer-display',
   '/qr-menu',
   '/ebill',
+  '/feedback',
   '/trust',
   '/auth/login',
   '/auth/register',
