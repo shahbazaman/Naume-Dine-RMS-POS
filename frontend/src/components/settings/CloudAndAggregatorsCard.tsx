@@ -21,6 +21,7 @@ interface AggregatorRow {
 }
 
 export function CloudAndAggregatorsCard() {
+  const [expanded, setExpanded] = useState(false);
   const [cloudMode, setCloudMode] = useState<'localhost' | 'cloud'>('localhost');
   const [remoteUrl, setRemoteUrl] = useState('');
   const [testing, setTesting] = useState(false);
@@ -52,6 +53,7 @@ export function CloudAndAggregatorsCard() {
   }, []);
 
   useEffect(() => {
+    if (!expanded) return;
     let cancelled = false;
     Promise.all([api.get('/suite/growth/cloud-config'), api.get('/suite/growth/aggregators')])
       .then(([cRes, aRes]) => {
@@ -64,7 +66,7 @@ export function CloudAndAggregatorsCard() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [expanded]);
 
   const saveCloud = async () => {
     try {
@@ -129,14 +131,49 @@ export function CloudAndAggregatorsCard() {
     }
   };
 
+  if (!expanded) {
+    return (
+      <div className="rounded-xl border bg-card p-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Cloud className="size-4 text-primary" />
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">
+              Cloud Server & Delivery Aggregators
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Switch between Localhost & Cloud, and configure Zomato, Swiggy, Uber Eats & DoorDash
+              connectors.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground"
+        >
+          Configure
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-xl border bg-card p-4 space-y-4">
       <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <Cloud className="size-4 text-primary" />
-          <h3 className="text-sm font-semibold text-foreground">
-            Cloud Server Connection (Localhost vs Always-On Cloud)
-          </h3>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Cloud className="size-4 text-primary" />
+            <h3 className="text-sm font-semibold text-foreground">
+              Cloud Server Connection (Localhost vs Always-On Cloud)
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => setExpanded(false)}
+            className="rounded border px-2 py-0.5 text-xs hover:bg-muted"
+          >
+            Hide
+          </button>
         </div>
         <p className="text-xs text-muted-foreground">
           Run locally for 100% offline-first billing, or connect an always-on HTTPS cloud host so
