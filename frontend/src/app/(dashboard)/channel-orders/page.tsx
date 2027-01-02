@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useTranslations } from 'use-intl';
 import { CloudAndAggregatorsCard } from '@/components/settings/CloudAndAggregatorsCard';
+import { DeliveryZonesCard } from '@/components/channel-orders/DeliveryZonesCard';
 import type { ChannelOrder } from '@shared/channel-orders';
 import type { TableAssist } from '@shared/table-qr';
 import { PartnerOfflineNotice } from '@/components/orders/PartnerOfflineNotice';
@@ -193,8 +194,9 @@ export default function ChannelOrdersPage() {
       {orders?.map((order) => (
         <ChannelOrderCard key={order.id} order={order} onChange={load} />
       ))}
-      <div className="pt-4">
+      <div className="pt-4 space-y-3">
         <CloudAndAggregatorsCard />
+        <DeliveryZonesCard />
       </div>
     </main>
   );

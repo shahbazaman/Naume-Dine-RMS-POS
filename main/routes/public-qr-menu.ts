@@ -109,7 +109,7 @@ export function buildPublicMenuPayload(): PublicMenuPayload {
   const logoDataUrl = rawLogo.startsWith('data:image/') ? rawLogo : null;
   const currencySymbol = getSettingValue('currency_symbol') || '₹';
 
-  const categories = db
+  const rawCategories = db
     .prepare(
       `SELECT id, name, COALESCE(description, '') AS description, COALESCE(sort_order, 0) AS sortOrder
        FROM categories
@@ -117,6 +117,32 @@ export function buildPublicMenuPayload(): PublicMenuPayload {
        ORDER BY sort_order ASC, name ASC`,
     )
     .all() as PublicMenuCategory[];
+
+  // Time-of-day menu scheduling: hide a category only when an enabled schedule exists and now is outside it.
+  let hiddenCategoryIds = new Set<string>();
+  try {
+    const schedules = db
+      .prepare(
+        'SELECT category_id, start_time, end_time FROM pp_category_schedules WHERE enabled = 1',
+      )
+      .all() as Array<{ category_id: string; start_time: string; end_time: string }>;
+    if (schedules.length > 0) {
+      const now = new Date();
+      const cur = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      hiddenCategoryIds = new Set(
+        schedules
+          .filter((s) =>
+            s.start_time <= s.end_time
+              ? cur < s.start_time || cur > s.end_time
+              : cur < s.start_time && cur > s.end_time,
+          )
+          .map((s) => s.category_id),
+      );
+    }
+  } catch {
+    // Table may not exist before suite init.
+  }
+  const categories = rawCategories.filter((c) => !hiddenCategoryIds.has(c.id));
 
   const activeCategoryIds = new Set(categories.map((c) => c.id));
 

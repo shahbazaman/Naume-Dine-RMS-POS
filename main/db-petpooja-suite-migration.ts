@@ -497,6 +497,77 @@ export function petpoojaSuiteTables(db: Database.Database): void {
     CREATE INDEX IF NOT EXISTS idx_pp_waitlist_status ON pp_waitlist(status);
     CREATE INDEX IF NOT EXISTS idx_pp_gc_code ON pp_gift_cards(code);
     CREATE INDEX IF NOT EXISTS idx_pp_shift_date ON pp_shift_rosters(shift_date);
+
+    CREATE TABLE IF NOT EXISTS pp_sales_targets (
+      id TEXT PRIMARY KEY,
+      daily_target REAL NOT NULL DEFAULT 0,
+      monthly_target REAL NOT NULL DEFAULT 0,
+      alert_enabled INTEGER NOT NULL DEFAULT 0,
+      alert_after_hour INTEGER NOT NULL DEFAULT 18,
+      alert_sent_date TEXT,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS pp_supply_price_history (
+      id TEXT PRIMARY KEY,
+      supply_id TEXT,
+      supply_name TEXT NOT NULL,
+      unit_cost REAL NOT NULL DEFAULT 0,
+      unit TEXT NOT NULL DEFAULT 'pcs',
+      vendor_name TEXT,
+      recorded_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS pp_category_schedules (
+      category_id TEXT PRIMARY KEY,
+      category_name TEXT NOT NULL,
+      start_time TEXT NOT NULL,
+      end_time TEXT NOT NULL,
+      enabled INTEGER NOT NULL DEFAULT 1,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS pp_channel_prices (
+      id TEXT PRIMARY KEY,
+      product_id TEXT NOT NULL,
+      channel TEXT NOT NULL,
+      price REAL NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL,
+      UNIQUE(product_id, channel)
+    );
+
+    CREATE TABLE IF NOT EXISTS pp_delivery_zones (
+      id TEXT PRIMARY KEY,
+      zone_name TEXT NOT NULL,
+      pincodes TEXT NOT NULL DEFAULT '',
+      min_km REAL NOT NULL DEFAULT 0,
+      max_km REAL NOT NULL DEFAULT 5,
+      delivery_fee REAL NOT NULL DEFAULT 0,
+      min_order REAL NOT NULL DEFAULT 0,
+      eta_mins INTEGER NOT NULL DEFAULT 30,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS pp_aggregator_payouts (
+      id TEXT PRIMARY KEY,
+      provider TEXT NOT NULL,
+      period_from TEXT NOT NULL,
+      period_to TEXT NOT NULL,
+      gross_sales REAL NOT NULL DEFAULT 0,
+      commission_pct REAL NOT NULL DEFAULT 0,
+      commission_amount REAL NOT NULL DEFAULT 0,
+      gst_tds_amount REAL NOT NULL DEFAULT 0,
+      discounts_ads_amount REAL NOT NULL DEFAULT 0,
+      net_expected REAL NOT NULL DEFAULT 0,
+      actual_received REAL NOT NULL DEFAULT 0,
+      notes TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_pp_sph_name ON pp_supply_price_history(supply_name, recorded_at);
+    CREATE INDEX IF NOT EXISTS idx_pp_cp_prod ON pp_channel_prices(product_id);
+    CREATE INDEX IF NOT EXISTS idx_pp_payout_prov ON pp_aggregator_payouts(provider, period_from);
   `);
 
   const ts = new Date().toISOString();

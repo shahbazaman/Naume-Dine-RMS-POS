@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { OpsIntelligencePanel } from '@/components/insights/OpsIntelligencePanel';
 import {
   BarChart3,
   LineChart,
@@ -301,6 +302,9 @@ export default function InsightsPage() {
             </Button>
           </CardContent>
         </Card>
+      </div>
+      <div className="mt-6">
+        <OpsIntelligencePanel />
       </div>
     </div>
   );

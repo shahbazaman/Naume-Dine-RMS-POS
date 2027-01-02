@@ -2,6 +2,7 @@
 
 import { SearchParamSync } from '@/components/ai/SearchParamSync';
 import { SkuMarkupHelper } from '@/components/products/SkuMarkupHelper';
+import { CatalogToolsPanel } from '@/components/products/CatalogToolsPanel';
 import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import api from '@/lib/api';
@@ -3251,8 +3252,9 @@ export default function ProductsPage() {
         }}
       />
       <PrintMenuModal open={showPrintMenuModal} onOpenChange={setShowPrintMenuModal} />
-      <div className="mt-4">
+      <div className="mt-4 space-y-3">
         <SkuMarkupHelper />
+        <CatalogToolsPanel />
       </div>
       {ConfirmDialog}
     </div>
