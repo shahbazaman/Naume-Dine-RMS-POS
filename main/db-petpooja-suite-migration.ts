@@ -568,6 +568,21 @@ export function petpoojaSuiteTables(db: Database.Database): void {
     CREATE INDEX IF NOT EXISTS idx_pp_sph_name ON pp_supply_price_history(supply_name, recorded_at);
     CREATE INDEX IF NOT EXISTS idx_pp_cp_prod ON pp_channel_prices(product_id);
     CREATE INDEX IF NOT EXISTS idx_pp_payout_prov ON pp_aggregator_payouts(provider, period_from);
+
+    CREATE TABLE IF NOT EXISTS pp_custom_clouds (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      provider_type TEXT NOT NULL DEFAULT 's3',
+      endpoint_url TEXT NOT NULL DEFAULT '',
+      bucket_or_folder TEXT NOT NULL DEFAULT '',
+      access_key TEXT NOT NULL DEFAULT '',
+      secret_key TEXT NOT NULL DEFAULT '',
+      notes TEXT,
+      is_active INTEGER NOT NULL DEFAULT 1,
+      last_tested_at TEXT,
+      last_status TEXT,
+      created_at TEXT NOT NULL
+    );
   `);
 
   const ts = new Date().toISOString();

@@ -264,6 +264,24 @@ export function PaymentMethodsSettings({
                 <Plus size={14} className="me-1" />
                 {tCommon('add')}
               </Button>
+              {isAdmin &&
+                !methods.some((m) => m.name.trim().toLowerCase() === 'upi' && m.is_active) && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={async () => {
+                      try {
+                        await api.post('/suite/growth/quick-enable-upi', {});
+                        toast.success('UPI & Split Checks enabled');
+                        await load();
+                      } catch {
+                        toast.error(t('saveFailed'));
+                      }
+                    }}
+                  >
+                    + Enable UPI & Split Checks
+                  </Button>
+                )}
             </div>
           )}
         </div>

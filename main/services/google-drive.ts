@@ -8,6 +8,7 @@ import * as crypto from 'node:crypto';
 import { Readable } from 'node:stream';
 import { once } from 'node:events';
 import { auth as googleAuth, drive } from '@googleapis/drive';
+import { readStoredGoogleDriveCredentials } from './cloud-credentials';
 import QRCode from 'qrcode';
 import { isSafeExternalUrl } from '../security/url-allowlist';
 import {
@@ -583,11 +584,10 @@ function getClientCredentials(): { clientId: string; clientSecret: string } | nu
         }
       }
     } catch {
-      // Fall through to null on read or parse error
+      // Fall through to DB lookup or null on read or parse error
     }
   }
-
-  return null;
+  return readStoredGoogleDriveCredentials();
 }
 
 export function isGoogleDriveConfigured(): boolean {

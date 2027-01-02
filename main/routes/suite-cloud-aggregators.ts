@@ -260,3 +260,298 @@ aggregatorWebhookRoutes.post('/:provider', (req: Request, res: Response) => {
   }
   res.status(202).json({ ok: true, provider, external_order_id: externalId });
 });
+
+// ─── Backup Cloud Keys & Secrets (Google Drive / Dropbox / Custom Clouds) ───
+suiteCloudAggregatorRoutes.get(
+  '/backup-credentials',
+  requirePermission('settings.manage'),
+  (_req, res) => {
+    res.json({
+      google_drive_has_client_id: Boolean(
+        readInvSetting('google_drive_client_id') || process.env.GOOGLE_DRIVE_CLIENT_ID,
+      ),
+      google_drive_has_client_secret: Boolean(
+        readInvSetting('google_drive_client_secret') || process.env.GOOGLE_DRIVE_CLIENT_SECRET,
+      ),
+      dropbox_has_app_key: Boolean(
+        readInvSetting('dropbox_app_key') || process.env.DROPBOX_APP_KEY,
+      ),
+      dropbox_has_app_secret: Boolean(
+        readInvSetting('dropbox_app_secret') || process.env.DROPBOX_APP_SECRET,
+      ),
+    });
+  },
+);
+
+suiteCloudAggregatorRoutes.put(
+  '/backup-credentials',
+  requirePermission('settings.manage'),
+  (req, res) => {
+    const keys = [
+      ['google_drive_client_id', req.body?.google_drive_client_id],
+      ['google_drive_client_secret', req.body?.google_drive_client_secret],
+      ['dropbox_app_key', req.body?.dropbox_app_key],
+      ['dropbox_app_secret', req.body?.dropbox_app_secret],
+    ] as const;
+    for (const [k, raw] of keys) {
+      if (typeof raw === 'string' && raw.trim().length > 0) {
+        writeInvSetting(k, raw.trim());
+      }
+    }
+    res.json({ ok: true });
+  },
+);
+
+suiteCloudAggregatorRoutes.get(
+  '/custom-clouds',
+  requirePermission('settings.manage'),
+  (_req, res) => {
+    const rows = getDatabase()
+      .prepare('SELECT * FROM pp_custom_clouds ORDER BY created_at DESC')
+      .all() as Array<Record<string, unknown>>;
+    res.json(
+      rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        provider_type: r.provider_type,
+        endpoint_url: r.endpoint_url,
+        bucket_or_folder: r.bucket_or_folder,
+        has_access_key: Boolean(r.access_key),
+        has_secret_key: Boolean(r.secret_key),
+        notes: r.notes,
+        last_tested_at: r.last_tested_at,
+        last_status: r.last_status,
+      })),
+    );
+  },
+);
+
+suiteCloudAggregatorRoutes.post(
+  '/custom-clouds',
+  requirePermission('settings.manage'),
+  (req, res) => {
+    const name = String(req.body?.name || '').trim();
+    const safeUrl = validateSafeRemoteUrl(String(req.body?.endpoint_url || ''));
+    if (!name || !safeUrl) {
+      return res.status(400).json({ error: 'Name and valid http(s) endpoint URL required.' });
+    }
+    const id = `cld-${randomUUID().slice(0, 8)}`;
+    getDatabase()
+      .prepare(
+        `INSERT INTO pp_custom_clouds (id, name, provider_type, endpoint_url, bucket_or_folder, access_key, secret_key, notes, is_active, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+      )
+      .run(
+        id,
+        name.slice(0, 120),
+        String(req.body?.provider_type || 's3').slice(0, 40),
+        safeUrl,
+        String(req.body?.bucket_or_folder || '')
+          .trim()
+          .slice(0, 160),
+        String(req.body?.access_key || '').trim(),
+        String(req.body?.secret_key || '').trim(),
+        req.body?.notes ? String(req.body.notes).trim().slice(0, 300) : null,
+        suiteNowIso(),
+      );
+    res.status(201).json({ id, ok: true });
+  },
+);
+
+suiteCloudAggregatorRoutes.post(
+  '/custom-clouds/:id/test',
+  requirePermission('settings.manage'),
+  async (req, res) => {
+    const db = getDatabase();
+    const row = db
+      .prepare('SELECT id, endpoint_url FROM pp_custom_clouds WHERE id = ?')
+      .get(String(req.params.id)) as { id: string; endpoint_url: string } | undefined;
+    if (!row) return res.status(404).json({ error: 'Cloud connection not found' });
+    const safe = validateSafeRemoteUrl(row.endpoint_url);
+    if (!safe) return res.status(400).json({ ok: false, error: 'Invalid endpoint URL' });
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    try {
+      const r = await fetch(safe, { method: 'HEAD', signal: ctrl.signal });
+      const status = r.status < 500 ? `reachable (${r.status})` : `error (${r.status})`;
+      db.prepare(
+        'UPDATE pp_custom_clouds SET last_tested_at = ?, last_status = ? WHERE id = ?',
+      ).run(suiteNowIso(), status, row.id);
+      res.json({ ok: r.status < 500, status });
+    } catch (err) {
+      const status = err instanceof Error ? err.message : 'unreachable';
+      db.prepare(
+        'UPDATE pp_custom_clouds SET last_tested_at = ?, last_status = ? WHERE id = ?',
+      ).run(suiteNowIso(), status, row.id);
+      res.json({ ok: false, status });
+    } finally {
+      clearTimeout(timer);
+    }
+  },
+);
+
+suiteCloudAggregatorRoutes.delete(
+  '/custom-clouds/:id',
+  requirePermission('settings.manage'),
+  (req, res) => {
+    getDatabase().prepare('DELETE FROM pp_custom_clouds WHERE id = ?').run(String(req.params.id));
+    res.json({ ok: true });
+  },
+);
+
+// ─── 1-Click Enable UPI & Split Checks (Fresh Installs) ─────────────────────
+suiteCloudAggregatorRoutes.post(
+  '/quick-enable-upi',
+  requirePermission('settings.manage'),
+  (_req, res) => {
+    const db = getDatabase();
+    const now = suiteNowIso();
+    const existing = db
+      .prepare("SELECT id FROM payment_methods WHERE name = 'UPI' COLLATE NOCASE")
+      .get() as { id: number } | undefined;
+    if (existing) {
+      db.prepare('UPDATE payment_methods SET is_active = 1, updated_at = ? WHERE id = ?').run(
+        now,
+        existing.id,
+      );
+    } else {
+      db.prepare(
+        'INSERT INTO payment_methods (name, is_active, sort_order, created_at, updated_at) VALUES (?, 1, 1, ?, ?)',
+      ).run('UPI', now, now);
+    }
+    db.prepare(
+      `INSERT INTO settings (key, value, updated_at) VALUES ('split_checks_enabled', 'true', ?)
+     ON CONFLICT(key) DO UPDATE SET value = 'true', updated_at = excluded.updated_at`,
+    ).run(now);
+    res.json({ ok: true });
+  },
+);
+
+// ─── Backup Cloud Keys & Secrets (Google Drive / Dropbox / Custom Clouds) ───
+suiteCloudAggregatorRoutes.get('/backup-credentials', requirePermission('settings.manage'), (_req, res) => {
+  res.json({
+    google_drive_has_client_id: Boolean(readInvSetting('google_drive_client_id') || process.env.GOOGLE_DRIVE_CLIENT_ID),
+    google_drive_has_client_secret: Boolean(readInvSetting('google_drive_client_secret') || process.env.GOOGLE_DRIVE_CLIENT_SECRET),
+    dropbox_has_app_key: Boolean(readInvSetting('dropbox_app_key') || process.env.DROPBOX_APP_KEY),
+    dropbox_has_app_secret: Boolean(readInvSetting('dropbox_app_secret') || process.env.DROPBOX_APP_SECRET),
+  });
+});
+
+suiteCloudAggregatorRoutes.put('/backup-credentials', requirePermission('settings.manage'), (req, res) => {
+  const keys = [
+    ['google_drive_client_id', req.body?.google_drive_client_id],
+    ['google_drive_client_secret', req.body?.google_drive_client_secret],
+    ['dropbox_app_key', req.body?.dropbox_app_key],
+    ['dropbox_app_secret', req.body?.dropbox_app_secret],
+  ] as const;
+  for (const [k, raw] of keys) {
+    if (typeof raw === 'string' && raw.trim().length > 0) {
+      writeInvSetting(k, raw.trim());
+    }
+  }
+  res.json({ ok: true });
+});
+
+suiteCloudAggregatorRoutes.get('/custom-clouds', requirePermission('settings.manage'), (_req, res) => {
+  const rows = getDatabase()
+    .prepare('SELECT * FROM pp_custom_clouds ORDER BY created_at DESC')
+    .all() as Array<Record<string, unknown>>;
+  res.json(
+    rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      provider_type: r.provider_type,
+      endpoint_url: r.endpoint_url,
+      bucket_or_folder: r.bucket_or_folder,
+      has_access_key: Boolean(r.access_key),
+      has_secret_key: Boolean(r.secret_key),
+      notes: r.notes,
+      last_tested_at: r.last_tested_at,
+      last_status: r.last_status,
+    })),
+  );
+});
+
+suiteCloudAggregatorRoutes.post('/custom-clouds', requirePermission('settings.manage'), (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  const safeUrl = validateSafeRemoteUrl(String(req.body?.endpoint_url || ''));
+  if (!name || !safeUrl) {
+    return res.status(400).json({ error: 'Name and valid http(s) endpoint URL required.' });
+  }
+  const id = `cld-${randomUUID().slice(0, 8)}`;
+  getDatabase()
+    .prepare(
+      `INSERT INTO pp_custom_clouds (id, name, provider_type, endpoint_url, bucket_or_folder, access_key, secret_key, notes, is_active, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
+    )
+    .run(
+      id,
+      name.slice(0, 120),
+      String(req.body?.provider_type || 's3').slice(0, 40),
+      safeUrl,
+      String(req.body?.bucket_or_folder || '').trim().slice(0, 160),
+      String(req.body?.access_key || '').trim(),
+      String(req.body?.secret_key || '').trim(),
+      req.body?.notes ? String(req.body.notes).trim().slice(0, 300) : null,
+      suiteNowIso(),
+    );
+  res.status(201).json({ id, ok: true });
+});
+
+suiteCloudAggregatorRoutes.post('/custom-clouds/:id/test', requirePermission('settings.manage'), async (req, res) => {
+  const db = getDatabase();
+  const row = db
+    .prepare('SELECT id, endpoint_url FROM pp_custom_clouds WHERE id = ?')
+    .get(String(req.params.id)) as { id: string; endpoint_url: string } | undefined;
+  if (!row) return res.status(404).json({ error: 'Cloud connection not found' });
+  const safe = validateSafeRemoteUrl(row.endpoint_url);
+  if (!safe) return res.status(400).json({ ok: false, error: 'Invalid endpoint URL' });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const r = await fetch(safe, { method: 'HEAD', signal: ctrl.signal });
+    const status = r.status < 500 ? `reachable (${r.status})` : `error (${r.status})`;
+    db.prepare('UPDATE pp_custom_clouds SET last_tested_at = ?, last_status = ? WHERE id = ?').run(
+      suiteNowIso(),
+      status,
+      row.id,
+    );
+    res.json({ ok: r.status < 500, status });
+  } catch (err) {
+    const status = err instanceof Error ? err.message : 'unreachable';
+    db.prepare('UPDATE pp_custom_clouds SET last_tested_at = ?, last_status = ? WHERE id = ?').run(
+      suiteNowIso(),
+      status,
+      row.id,
+    );
+    res.json({ ok: false, status });
+  } finally {
+    clearTimeout(timer);
+  }
+});
+
+suiteCloudAggregatorRoutes.delete('/custom-clouds/:id', requirePermission('settings.manage'), (req, res) => {
+  getDatabase().prepare('DELETE FROM pp_custom_clouds WHERE id = ?').run(String(req.params.id));
+  res.json({ ok: true });
+});
+
+// ─── 1-Click Enable UPI & Split Checks (Fresh Installs) ─────────────────────
+suiteCloudAggregatorRoutes.post('/quick-enable-upi', requirePermission('settings.manage'), (_req, res) => {
+  const db = getDatabase();
+  const now = suiteNowIso();
+  const existing = db
+    .prepare("SELECT id FROM payment_methods WHERE name = 'UPI' COLLATE NOCASE")
+    .get() as { id: number } | undefined;
+  if (existing) {
+    db.prepare('UPDATE payment_methods SET is_active = 1, updated_at = ? WHERE id = ?').run(now, existing.id);
+  } else {
+    db.prepare(
+      'INSERT INTO payment_methods (name, is_active, sort_order, created_at, updated_at) VALUES (?, 1, 1, ?, ?)',
+    ).run('UPI', now, now);
+  }
+  db.prepare(
+    `INSERT INTO settings (key, value, updated_at) VALUES ('split_checks_enabled', 'true', ?)
+     ON CONFLICT(key) DO UPDATE SET value = 'true', updated_at = excluded.updated_at`,
+  ).run(now);
+  res.json({ ok: true });
+});

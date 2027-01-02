@@ -1,10 +1,10 @@
 /** Optional Dropbox App Folder integration for off-device database backups. */
-
 import { app, safeStorage, shell } from 'electron';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as http from 'node:http';
 import * as path from 'node:path';
+import { readDropboxFallbackAppKey } from './cloud-credentials';
 import {
   createBackup,
   clearDropboxRestoreBinding,
@@ -302,13 +302,7 @@ function configuredAppKey(): string | null {
   const key = process.env.DROPBOX_APP_KEY?.trim();
   if (key) return key;
   if (process.env.ELECTRON_RUN_AS_NODE === '1') return null;
-  try {
-    const file = path.join(__dirname, '../../dropbox-client.json');
-    const parsed = JSON.parse(fs.readFileSync(file, 'utf8')) as { appKey?: string };
-    return parsed.appKey?.trim() || null;
-  } catch {
-    return null;
-  }
+  return readDropboxFallbackAppKey();
 }
 
 export function isDropboxConfigured(): boolean {

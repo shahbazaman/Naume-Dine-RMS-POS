@@ -10,6 +10,7 @@ import {
   SettingsSectionHeader,
 } from '@/components/settings/SettingsSectionCard';
 import { useConfirm } from '@/hooks/use-confirm';
+import { CloudCredentialsCard } from '@/components/settings/CloudCredentialsCard';
 
 type ProviderStatus = {
   configured: boolean;
@@ -213,6 +214,7 @@ export function CloudBackupCard({ canManageDropbox }: { canManageDropbox: boolea
           )}
         </div>
       )}
+      {canManageDropbox && <CloudCredentialsCard onSaved={() => void refresh(true)} />}
       <p className="flex items-start gap-2 text-xs text-muted-foreground">
         <HardDrive size={14} className="mt-0.5 shrink-0" /> {t('cloudBackupLocalSafetyCopies')}
       </p>
